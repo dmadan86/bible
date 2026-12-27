@@ -41,5 +41,5 @@ esac
 
 export MAESTRO_CLI_NO_ANALYTICS=1
 maestro test -e APP_ID="$app_id" \
-  --format junit --output "$report/results.xml" --debug-output "$report" \
+  --format junit --output "$report/results.xml" --debug-output "$report" --flatten-debug-output \
   "$root/e2e/flows"

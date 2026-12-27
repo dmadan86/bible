@@ -11,6 +11,7 @@ import 'package:bible_app/reader/verse_block.dart';
 import 'package:bible_app/settings/settings.dart';
 import 'package:bible_app/shell/navigation_item.dart';
 import 'package:bible_app/theme/app_colors.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -243,6 +244,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(container.read(readerProvider).place.chapter, 24);
     handle.dispose();
+  });
+
+  testWidgets('screen readers get the title and verse 1 separately', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await openReader(tester);
+    expect(find.semantics.byLabel('A Psalm of David.'), findsWidgets);
+    expect(
+      find.semantics.byLabel(
+        'Verse 1. The LORD is my shepherd; I shall not want.',
+      ),
+      findsOne,
+    );
+    handle.dispose();
+  });
+
+  testWidgets('system bars are dark', (tester) async {
+    await openReader(tester);
+    expect(
+      SystemChrome.latestStyle?.systemNavigationBarColor,
+      const Color(0xFF000000),
+    );
+    expect(SystemChrome.latestStyle?.statusBarIconBrightness, Brightness.light);
   });
 
   testWidgets('one-chapter books have no scrubber', (tester) async {

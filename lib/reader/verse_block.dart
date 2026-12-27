@@ -41,6 +41,8 @@ class VerseBlock extends StatelessWidget {
       color: selected ? colors.text : colors.textDim,
     );
     return Semantics(
+      // Its own stop for screen readers, apart from any heading above it.
+      container: true,
       button: onTap != null,
       selected: selected,
       label: 'Verse ${verse.number}. ${verse.text}',
@@ -172,6 +174,7 @@ class HeadingText extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Semantics(
+        container: true,
         header: true,
         label: heading.text,
         excludeSemantics: true,
