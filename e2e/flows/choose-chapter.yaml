@@ -1,0 +1,23 @@
+appId: ${APP_ID}
+name: Any chapter opens, in another translation
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Read'
+    timeout: 60000
+- tapOn: 'Read'
+- extendedWaitUntil:
+    visible: 'Verse 1\. The LORD is my shepherd.*'
+    timeout: 60000
+- tapOn: 'Psalm 23\sKJV.*'
+- tapOn: 'World English Bible'
+- scrollUntilVisible:
+    element: 'John'
+    timeout: 60000
+- tapOn: 'John'
+- tapOn: 'Chapter 15'
+- extendedWaitUntil:
+    visible: 'John 15\sWEB.*'
+    timeout: 20000
+- assertVisible: 'Verse 1\. .*true vine.*'

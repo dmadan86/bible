@@ -1,0 +1,42 @@
+appId: ${APP_ID}
+name: Swipe mode, text size and place survive a restart
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Read'
+    timeout: 60000
+- tapOn: 'Read'
+- extendedWaitUntil:
+    visible: 'Verse 1\. The LORD is my shepherd.*'
+    timeout: 60000
+- tapOn: 'Reading settings'
+- tapOn: 'Swipe'
+- assertVisible:
+    text: 'Swipe'
+    selected: true
+- tapOn: 'Larger text'
+- assertVisible: 'Text size 17'
+- tapOn:
+    point: 50%, 12%
+- assertNotVisible: 'Text size 17'
+- swipe:
+    start: 85%, 50%
+    end: 15%, 50%
+- extendedWaitUntil:
+    visible: 'Psalm 24\sKJV.*'
+    timeout: 20000
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Read'
+    timeout: 60000
+- tapOn: 'Read'
+- extendedWaitUntil:
+    visible: 'Psalm 24\sKJV.*'
+    timeout: 60000
+- tapOn: 'Reading settings'
+- assertVisible:
+    text: 'Swipe'
+    selected: true
+- assertVisible: 'Text size 17'

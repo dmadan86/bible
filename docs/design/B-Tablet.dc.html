@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B · Tablet · Thread</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=Literata:opsz,wght@7..72,400;7..72,500&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+a{color:#F2B544}a:hover{color:#FFD27A}
+</style>
+</helmet>
+<div style="width: 1024px; height: 768px; box-sizing: border-box; overflow: hidden; background: #000000; color: #ECEAE4; font-family: 'IBM Plex Sans', system-ui, sans-serif; display: flex">
+
+<nav aria-label="Main" style="flex-shrink: 0; width: 76px; box-sizing: border-box; padding: 18px 0; border-right: 1px solid #26272B; display: flex; flex-direction: column; align-items: center; gap: 8px">
+<a href="B-Home.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 60px; min-height: 56px; font-size: 11.5px; font-weight: 500; color: #A3A199; text-decoration: none">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A3A199" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Home</a>
+<a href="#" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 60px; min-height: 56px; font-size: 11.5px; font-weight: 600; color: #F2B544; text-decoration: none">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2B544" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1z"/><path d="M12 6v14"/></svg>Read</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 60px; min-height: 56px; font-size: 11.5px; font-weight: 500; color: #A3A199; text-decoration: none">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A3A199" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0116 0v2"/><rect x="3" y="14" width="4" height="6" rx="1.5"/><rect x="17" y="14" width="4" height="6" rx="1.5"/></svg>Listen</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 60px; min-height: 56px; font-size: 11.5px; font-weight: 500; color: #A3A199; text-decoration: none">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A3A199" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"/></svg>Plans</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; width: 60px; min-height: 56px; font-size: 11.5px; font-weight: 500; color: #A3A199; text-decoration: none">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A3A199" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Mine</a>
+</nav>
+
+<main style="flex-grow: 1; min-width: 0; position: relative; display: flex; flex-direction: column">
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 14px 36px 2px 28px">
+<button aria-label="Choose book and chapter" style="display: flex; align-items: baseline; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; color: #ECEAE4">
+<span style="font-family: Literata, Georgia, serif; font-size: 26px; font-weight: 500">Psalm 23</span>
+<span style="font-size: 13px; font-weight: 600; letter-spacing: 0.06em; color: #F2B544">KJV</span>
+</button>
+<button aria-label="Text size and theme" style="width: 44px; height: 44px; border: 0; background: none; color: #ECEAE4; font-family: Literata, Georgia, serif; font-size: 19px">Aa</button>
+</header>
+<div aria-hidden="true" style="position: absolute; top: 84px; right: 10px; bottom: 96px; width: 20px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 10px; line-height: 1; color: #A3A199"><span>1</span><div style="flex-grow: 1; width: 1px; background: #35363B; position: relative"><div style="position: absolute; top: 15%; left: -4px; width: 9px; height: 9px; border-radius: 50%; background: #F2B544"></div></div><span>150</span></div>
+<div style="flex-grow: 1; min-height: 0; padding: 0 36px 0 20px; display: flex; flex-direction: column; gap: 7px; font-family: Literata, Georgia, serif; font-size: 18px; line-height: 1.45; color: #C4C1B8">
+<p style="margin: 0 0 4px 8px; font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; color: #A3A199">A PSALM OF DAVID</p>
+<p style="margin: 0; padding: 8px; border-radius: 10px; background: #2A2110; color: #ECEAE4; display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 6px; align-items: baseline"><span style="font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; font-weight: 600; color: #F2B544">1</span><span style="display: block"><span style="display: block">The L<span style="font-size: 0.8em; letter-spacing: 0.06em">ORD</span> is my <span style="border-bottom: 2px solid #F2B544">shepherd</span>;</span><span style="display: block">I shall not want.</span></span></p>
+<p style="margin: 0; padding: 0 8px; display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 6px; align-items: baseline"><span style="font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: #A3A199">2</span><span style="display: block"><span style="display: block">He maketh me to lie down in green pastures:</span><span style="display: block">he leadeth me beside the still waters.</span></span></p>
+<p style="margin: 0; padding: 0 8px; display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 6px; align-items: baseline"><span style="font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: #A3A199">3</span><span style="display: block"><span style="display: block">He restoreth my soul:</span><span style="display: block">he leadeth me in the paths of righteousness</span><span style="display: block">for his name's sake.</span></span></p>
+<p style="margin: 0; padding: 0 8px; display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 6px; align-items: baseline"><span style="font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: #A3A199">4</span><span style="display: block"><span style="display: block">Yea, though I walk through the valley</span><span style="display: block">of the shadow of death,</span><span style="display: block">I will fear no evil: for thou art with me;</span><span style="display: block">thy rod and thy staff they comfort me.</span></span></p>
+<p style="margin: 0; padding: 0 8px; display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 6px; align-items: baseline"><span style="font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: #A3A199">5</span><span style="display: block"><span style="display: block">Thou preparest a table before me</span><span style="display: block">in the presence of mine enemies:</span><span style="display: block">thou anointest my head with oil;</span><span style="display: block">my cup runneth over.</span></span></p>
+<p style="margin: 0; padding: 0 8px; display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 6px; align-items: baseline"><span style="font-family: 'IBM Plex Sans', sans-serif; font-size: 12px; color: #A3A199">6</span><span style="display: block"><span style="display: block">Surely goodness and mercy shall follow me</span><span style="display: block">all the days of my life:</span><span style="display: block">and I will dwell in the house of the L<span style="font-size: 0.8em; letter-spacing: 0.06em">ORD</span></span><span style="display: block">for ever.</span></span></p>
+</div>
+<div aria-label="Audio player" style="display: flex; align-items: center; gap: 14px; margin: 0 36px 18px 20px; padding: 6px 14px 6px 6px; border-radius: 28px; background: #1C1D20">
+<button aria-label="Play Psalm 23" style="flex-shrink: 0; width: 44px; height: 44px; border: 0; border-radius: 22px; background: #F2B544">
+<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="#1A1300"><path d="M7 4l13 8-13 8z"/></svg></button>
+<p style="margin: 0; flex-shrink: 0; font-size: 13.5px; font-weight: 500">Follow along</p>
+<div aria-hidden="true" style="flex-grow: 1; height: 3px; border-radius: 2px; background: #35363B"><div style="width: 8%; height: 3px; border-radius: 2px; background: #F2B544"></div></div>
+<button aria-label="Playback speed" style="flex-shrink: 0; min-width: 44px; min-height: 44px; border: 0; background: none; color: #ECEAE4; font-size: 14px; font-weight: 600">1×</button>
+</div>
+</main>
+
+<aside aria-label="Thread: the shepherd" style="flex-shrink: 0; width: 448px; box-sizing: border-box; padding: 22px 28px 14px; background: #0E0F11; border-left: 1px solid #26272B; display: flex; flex-direction: column">
+<div style="display: flex; align-items: baseline; justify-content: space-between">
+<p style="margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 0.1em; color: #A3A199">THREAD</p>
+<p style="margin: 0; font-size: 12px; color: #A3A199">Genesis to Revelation</p>
+</div>
+<h2 style="margin: 4px 0 0; font-family: Literata, Georgia, serif; font-size: 30px; font-weight: 500; line-height: 1.15">The shepherd</h2>
+<p style="margin: 4px 0 12px; font-size: 14px; color: #A3A199">One word, nine places. Tap any to read it in context.</p>
+
+<div style="flex-grow: 1; display: flex; flex-direction: column">
+<sc-for list="{{ nodes }}" as="n" hint-placeholder-count="9">
+<a href="#" style="flex: 1 1 0; display: grid; grid-template-columns: 112px 22px minmax(0, 1fr); column-gap: 10px; align-items: center; text-decoration: none">
+<span style="text-align: right; font-size: 13px; font-weight: {{ n.refWeight }}; color: {{ n.refColor }}">{{ n.ref }}</span>
+<span aria-hidden="true" style="align-self: stretch; position: relative; display: block"><span style="position: absolute; left: 10px; top: 0; bottom: 0; width: 2px; background: #5A4A22"></span><span style="position: absolute; left: {{ n.dotLeft }}; top: 50%; width: {{ n.dotSize }}; height: {{ n.dotSize }}; margin-top: {{ n.dotTop }}; box-sizing: border-box; border-radius: 50%; border: 2px solid #F2B544; background: {{ n.dotFill }}"></span></span>
+<span style="font-family: Literata, Georgia, serif; font-size: {{ n.textSize }}; line-height: 1.3; color: {{ n.textColor }}">{{ n.text }}</span>
+</a>
+</sc-for>
+</div>
+
+<div role="toolbar" aria-label="Thread actions" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 10px; padding-top: 8px; border-top: 1px solid #26272B">
+<button style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; border: 0; background: none; color: #ECEAE4; font-size: 11.5px">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ECEAE4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14v12H9l-4 4z"/></svg>Note</button>
+<button style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; border: 0; background: none; color: #F2B544; font-size: 11.5px; font-weight: 600">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="#F2B544" stroke="#F2B544" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Saved</button>
+<button style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; border: 0; background: none; color: #ECEAE4; font-size: 11.5px">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ECEAE4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/></svg>Remind</button>
+<button style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; border: 0; background: none; color: #ECEAE4; font-size: 11.5px">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ECEAE4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Calendar</button>
+<button style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; border: 0; background: none; color: #ECEAE4; font-size: 11.5px">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ECEAE4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"/></svg>Share</button>
+</div>
+</aside>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1024,"height":768}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const places = [
+      ['Genesis 49:24', 'the shepherd, the stone of Israel'],
+      ['Psalm 23:1', 'The LORD is my shepherd', true],
+      ['Psalm 80:1', 'Give ear, O Shepherd of Israel'],
+      ['Isaiah 40:11', 'He shall feed his flock like a shepherd'],
+      ['Ezekiel 34:12', 'so will I seek out my sheep'],
+      ['John 10:11', 'I am the good shepherd'],
+      ['Hebrews 13:20', 'that great shepherd of the sheep'],
+      ['1 Peter 2:25', 'the Shepherd and Bishop of your souls'],
+      ['Revelation 7:17', 'the Lamb … shall feed them']
+    ];
+    const nodes = places.map((p) => ({
+      ref: p[0], text: p[1],
+      refWeight: p[2] ? 600 : 500,
+      refColor: p[2] ? '#F2B544' : '#A3A199',
+      textColor: p[2] ? '#ECEAE4' : '#C4C1B8',
+      textSize: p[2] ? '19px' : '16px',
+      dotSize: p[2] ? '18px' : '10px',
+      dotLeft: p[2] ? '2px' : '6px',
+      dotTop: p[2] ? '-9px' : '-5px',
+      dotFill: p[2] ? '#F2B544' : '#0E0F11'
+    }));
+    return { nodes };
+  }
+}
+</script>
+</body>
+</html>

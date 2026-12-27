@@ -1,0 +1,21 @@
+appId: ${APP_ID}
+name: Scrolling runs on into the next chapter
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Read'
+    timeout: 60000
+- tapOn: 'Read'
+- extendedWaitUntil:
+    visible: 'Verse 1\. The LORD is my shepherd.*'
+    timeout: 60000
+- repeat:
+    times: 6
+    while:
+      notVisible: 'Psalm (24|25|26|27)\sKJV.*'
+    commands:
+      - swipe:
+          start: 50%, 75%
+          end: 50%, 25%
+- assertVisible: 'Psalm (24|25|26|27)\sKJV.*'

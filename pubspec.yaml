@@ -1,0 +1,44 @@
+name: bible_app
+description: A calm, reading-first Bible with study depth one tap away.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0 # MIT
+  flutter_svg: ^2.6.0 # MIT
+  go_router: ^18.2.1 # BSD-3-Clause
+  material_ui: ^1.14.0 # BSD-3-Clause
+  meta: ^1.19.0 # BSD-3-Clause
+  path: ^1.9.1 # BSD-3-Clause
+  path_provider: ^2.1.7 # BSD-3-Clause
+  shared_preferences: ^2.5.6 # BSD-3-Clause
+  sqlite3: ^3.9.4 # MIT, bundles SQLite with FTS5
+
+dev_dependencies:
+  archive: ^4.8.3 # MIT
+  crypto: ^3.0.8 # BSD-3-Clause
+  flutter_lints: ^6.0.0 # BSD-3-Clause
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/bible/
+    - assets/content/
+    - assets/fonts/literata/OFL.txt
+    - assets/fonts/ibm_plex_sans/OFL.txt
+  # Variable fonts: FontWeight sets the wght axis, AppType sets opsz.
+  fonts:
+    - family: Literata
+      fonts:
+        - asset: assets/fonts/literata/Literata.ttf
+    - family: IBM Plex Sans
+      fonts:
+        - asset: assets/fonts/ibm_plex_sans/IBMPlexSans.ttf

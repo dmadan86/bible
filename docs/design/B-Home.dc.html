@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B · Phone · Home</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&amp;family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button{font:inherit;cursor:pointer}
+a{color:#F2B544}a:hover{color:#FFD27A}
+</style>
+</helmet>
+<div style="width: 390px; height: 1580px; box-sizing: border-box; overflow: hidden; background: #000000; color: #ECEAE4; font-family: 'IBM Plex Sans', system-ui, sans-serif; display: flex; flex-direction: column">
+
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px 20px">
+<h1 style="margin: 0; font-family: Literata, Georgia, serif; font-size: 26px; font-weight: 500">Home</h1>
+<div style="display: flex; gap: 6px">
+<button aria-label="Search" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: #1C1D20">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ECEAE4" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg></button>
+<button aria-label="Reminders" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: #1C1D20">
+<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ECEAE4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"></path><path d="M10 21h4"></path></svg></button>
+</div>
+</header>
+
+<main style="flex-grow: 1; min-height: 0; display: flex; flex-direction: column; gap: 30px; padding-top: 6px">
+
+<div style="display: flex; gap: 12px; padding-left: 20px; overflow: hidden">
+<a href="B-Tablet.dc.html" style="flex-shrink: 0; position: relative; width: 330px; height: 204px; box-sizing: border-box; padding: 20px 22px; border-radius: 14px; background: #F2B544; color: #1A1300; text-decoration: none; display: flex; flex-direction: column; overflow: hidden">
+<span style="font-size: 11.5px; font-weight: 600; letter-spacing: 0.12em">THREAD</span>
+<span style="margin-top: 8px; width: 200px; font-family: Literata, Georgia, serif; font-size: 30px; font-weight: 600; line-height: 1.08">One word, nine places</span>
+<span style="margin-top: 8px; width: 190px; font-size: 13.5px; line-height: 1.35">Follow the shepherd from Genesis to Revelation.</span>
+<span style="margin-top: auto; align-self: flex-start; display: flex; align-items: center; min-height: 40px; padding: 0 18px; border-radius: 20px; background: #1A1300; color: #F2B544; font-size: 13.5px; font-weight: 600">Start reading</span>
+<span aria-hidden="true" style="position: absolute; top: 0; bottom: 0; right: 46px; width: 2px; background: #1A1300"></span>
+<span aria-hidden="true" style="position: absolute; top: 26px; right: 41px; width: 12px; height: 12px; box-sizing: border-box; border: 2px solid #1A1300; border-radius: 50%; background: #F2B544"></span>
+<span aria-hidden="true" style="position: absolute; top: 58px; right: 36px; width: 22px; height: 22px; border-radius: 50%; background: #1A1300"></span>
+<span aria-hidden="true" style="position: absolute; top: 100px; right: 41px; width: 12px; height: 12px; box-sizing: border-box; border: 2px solid #1A1300; border-radius: 50%; background: #F2B544"></span>
+<span aria-hidden="true" style="position: absolute; top: 132px; right: 41px; width: 12px; height: 12px; box-sizing: border-box; border: 2px solid #1A1300; border-radius: 50%; background: #F2B544"></span>
+<span aria-hidden="true" style="position: absolute; top: 164px; right: 41px; width: 12px; height: 12px; box-sizing: border-box; border: 2px solid #1A1300; border-radius: 50%; background: #F2B544"></span>
+</a>
+<a href="#" aria-label="Next: Advent readings" style="flex-shrink: 0; width: 330px; height: 204px; border-radius: 14px; background: #1F5E5A; text-decoration: none"></a>
+</div>
+
+<section aria-label="Pick up where you left off" style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0 20px; font-size: 20px; font-weight: 600">Pick up where you left off</h2>
+<div style="display: flex; gap: 12px; padding-left: 20px; overflow: hidden">
+<sc-for list="{{ s1 }}" as="c" hint-placeholder-count="3">
+<a href="B-Phone.dc.html" style="flex-shrink: 0; width: 124px; display: flex; flex-direction: column; gap: 8px; color: #ECEAE4; text-decoration: none">
+<span style="height: 176px; box-sizing: border-box; padding: 12px 12px 10px; border-radius: 6px; background: {{ c.bg }}; color: {{ c.fg }}; display: flex; flex-direction: column">
+<span style="font-size: 9.5px; font-weight: 600; letter-spacing: 0.14em">{{ c.sec }}</span>
+<span style="margin-top: auto; font-family: Literata, Georgia, serif; font-size: {{ c.bigSize }}; font-weight: 600; line-height: 0.95; letter-spacing: -0.01em">{{ c.big }}</span>
+<span style="margin-top: 6px; padding-top: 6px; border-top: 1.5px solid {{ c.fg }}; font-size: 11px; font-weight: 500">{{ c.sub }}</span>
+</span>
+<span style="align-self: flex-start; padding: 4px 9px; border-radius: 6px; background: #1C1D20; font-size: 12.5px; font-weight: 500">{{ c.tag }}</span>
+<span style="font-size: 12px; color: #A3A199">{{ c.meta }}</span>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="Psalms for the night" style="display: flex; flex-direction: column; gap: 12px">
+<div style="margin: 0 20px"><p style="margin: 0; font-size: 14px; color: #A3A199">When sleep won't come</p><h2 style="margin: 2px 0 0; font-size: 20px; font-weight: 600">Psalms for the night</h2></div>
+<div style="display: flex; gap: 12px; padding-left: 20px; overflow: hidden">
+<sc-for list="{{ s2 }}" as="c" hint-placeholder-count="3">
+<a href="#" style="flex-shrink: 0; width: 124px; display: flex; flex-direction: column; gap: 8px; color: #ECEAE4; text-decoration: none">
+<span style="height: 176px; box-sizing: border-box; padding: 12px 12px 10px; border-radius: 6px; background: {{ c.bg }}; color: {{ c.fg }}; display: flex; flex-direction: column">
+<span style="font-size: 9.5px; font-weight: 600; letter-spacing: 0.14em">{{ c.sec }}</span>
+<span style="margin-top: auto; font-family: Literata, Georgia, serif; font-size: {{ c.bigSize }}; font-weight: 600; line-height: 0.95; letter-spacing: -0.01em">{{ c.big }}</span>
+<span style="margin-top: 6px; padding-top: 6px; border-top: 1.5px solid {{ c.fg }}; font-size: 11px; font-weight: 500">{{ c.sub }}</span>
+</span>
+<span style="align-self: flex-start; padding: 4px 9px; border-radius: 6px; background: #1C1D20; font-size: 12.5px; font-weight: 500">{{ c.tag }}</span>
+<span style="font-size: 12px; color: #A3A199">{{ c.meta }}</span>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="Because you read Psalm 23" style="display: flex; flex-direction: column; gap: 12px">
+<div style="margin: 0 20px; display: flex; align-items: center; justify-content: space-between"><h2 style="margin: 0; font-size: 20px; font-weight: 600">Because you read Psalm 23</h2>
+<a href="B-Tablet.dc.html" aria-label="See the whole thread" style="display: flex; align-items: center; justify-content: center; width: 44px; height: 32px"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ECEAE4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"></path></svg></a></div>
+<div style="display: flex; gap: 12px; padding-left: 20px; overflow: hidden">
+<sc-for list="{{ s3 }}" as="c" hint-placeholder-count="3">
+<a href="#" style="flex-shrink: 0; width: 124px; display: flex; flex-direction: column; gap: 8px; color: #ECEAE4; text-decoration: none">
+<span style="height: 176px; box-sizing: border-box; padding: 12px 12px 10px; border-radius: 6px; background: {{ c.bg }}; color: {{ c.fg }}; display: flex; flex-direction: column">
+<span style="font-size: 9.5px; font-weight: 600; letter-spacing: 0.14em">{{ c.sec }}</span>
+<span style="margin-top: auto; font-family: Literata, Georgia, serif; font-size: {{ c.bigSize }}; font-weight: 600; line-height: 0.95; letter-spacing: -0.01em">{{ c.big }}</span>
+<span style="margin-top: 6px; padding-top: 6px; border-top: 1.5px solid {{ c.fg }}; font-size: 11px; font-weight: 500">{{ c.sub }}</span>
+</span>
+<span style="align-self: flex-start; padding: 4px 9px; border-radius: 6px; background: #1C1D20; font-size: 12.5px; font-weight: 500">{{ c.tag }}</span>
+<span style="font-size: 12px; color: #A3A199">{{ c.meta }}</span>
+</a>
+</sc-for>
+</div>
+</section>
+
+<section aria-label="Top 10 in India this week" style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0 20px; font-size: 20px; font-weight: 600">Top 10 in India this week</h2>
+<div style="display: flex; gap: 12px; padding-left: 20px; overflow: hidden">
+<sc-for list="{{ s4 }}" as="c" hint-placeholder-count="3">
+<a href="#" style="flex-shrink: 0; width: 124px; display: flex; flex-direction: column; gap: 8px; color: #ECEAE4; text-decoration: none">
+<span style="height: 176px; box-sizing: border-box; padding: 12px 12px 10px; border-radius: 6px; background: {{ c.bg }}; color: {{ c.fg }}; display: flex; flex-direction: column">
+<span style="display: flex; justify-content: space-between; font-size: 9.5px; font-weight: 600; letter-spacing: 0.14em"><span>{{ c.sec }}</span><span>NO. {{ c.rank }}</span></span>
+<span style="margin-top: auto; font-family: Literata, Georgia, serif; font-size: {{ c.bigSize }}; font-weight: 600; line-height: 0.95; letter-spacing: -0.01em">{{ c.big }}</span>
+<span style="margin-top: 6px; padding-top: 6px; border-top: 1.5px solid {{ c.fg }}; font-size: 11px; font-weight: 500">{{ c.sub }}</span>
+</span>
+<span style="align-self: flex-start; padding: 4px 9px; border-radius: 6px; background: #1C1D20; font-size: 12.5px; font-weight: 500">{{ c.tag }}</span>
+<span style="font-size: 12px; color: #A3A199">{{ c.meta }}</span>
+</a>
+</sc-for>
+</div>
+</section>
+
+</main>
+
+<nav aria-label="Main" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); padding: 6px 6px 14px; border-top: 1px solid #26272B; background: #000000">
+<a href="#" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; font-size: 11.5px; font-weight: 600; color: #F2B544; text-decoration: none">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#F2B544" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"></path></svg>Home</a>
+<a href="B-Phone.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; font-size: 11.5px; font-weight: 500; color: #A3A199; text-decoration: none">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A3A199" stroke-width="2" stroke-linejoin="round"><path d="M4 5c3-1 5-1 8 1 3-2 5-2 8-1v14c-3-1-5-1-8 1-3-2-5-2-8-1z"></path><path d="M12 6v14"></path></svg>Read</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; font-size: 11.5px; font-weight: 500; color: #A3A199; text-decoration: none">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A3A199" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0116 0v2"></path><rect x="3" y="14" width="4" height="6" rx="1.5"></rect><rect x="17" y="14" width="4" height="6" rx="1.5"></rect></svg>Listen</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; font-size: 11.5px; font-weight: 500; color: #A3A199; text-decoration: none">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A3A199" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M5 12h14M5 18h9"></path></svg>Plans</a>
+<a href="#" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 48px; font-size: 11.5px; font-weight: 500; color: #A3A199; text-decoration: none">
+<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#A3A199" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v16l-6-4-6 4z"></path></svg>Mine</a>
+</nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1580}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const POET = ['#F2B544', '#1A1300'], GOSP = ['#8E2B2B', '#FBEDE2'], PROPH = ['#1F5E5A', '#E6F3EF'], LETT = ['#2F3E8C', '#E8ECFB'];
+    const card = (kind, sec, big, sub, tag, meta, rank) => ({
+      bg: kind[0], fg: kind[1], sec, big, sub, tag, meta, rank,
+      bigSize: big.length <= 3 ? '64px' : big.length <= 5 ? '38px' : '27px'
+    });
+    return {
+      s1: [
+        card(POET, 'POETRY', '23', 'Psalms', 'Psalm 23', '23 of 150'),
+        card(GOSP, 'GOSPEL', 'John', 'Chapter 15', 'the vine', '15 of 21'),
+        card(LETT, 'LETTER', 'Romans', 'Chapter 8', 'no condemnation', '8 of 16'),
+        card(PROPH, 'PROPHET', 'Isaiah', 'Chapter 40', 'comfort', '40 of 66')
+      ],
+      s2: [
+        card(POET, 'PSALM', '91', 'Under his wings', 'refuge', '16 verses'),
+        card(POET, 'PSALM', '4', 'Lay me down in peace', 'sleep', '8 verses'),
+        card(POET, 'PSALM', '121', 'My help cometh', 'help', '8 verses'),
+        card(POET, 'PSALM', '46', 'A very present help', 'strength', '11 verses')
+      ],
+      s3: [
+        card(GOSP, 'GOSPEL', 'John', 'Chapter 10', 'good shepherd', '42 verses'),
+        card(PROPH, 'PROPHET', 'Ezekiel', 'Chapter 34', 'seeks the lost', '31 verses'),
+        card(GOSP, 'GOSPEL', 'Luke', 'Chapter 15', 'lost sheep', '32 verses'),
+        card(PROPH, 'PROPHET', 'Isaiah', 'Chapter 40', 'gathers lambs', '31 verses')
+      ],
+      s4: [
+        card(POET, 'PSALM', '91', 'Under his wings', 'refuge', '16 verses', 1),
+        card(POET, 'PSALM', '23', 'My shepherd', 'trust', '6 verses', 2),
+        card(GOSP, 'GOSPEL', 'John', 'Chapter 3', 'born again', '36 verses', 3),
+        card(LETT, 'LETTER', 'Romans', 'Chapter 8', 'no condemnation', '39 verses', 4)
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

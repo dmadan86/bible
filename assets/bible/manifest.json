@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "translations": [
+    {
+      "id": "kjv",
+      "abbreviation": "KJV",
+      "name": "King James Version",
+      "licence": "Public domain. In the United Kingdom printing is subject to letters patent held by the Crown.",
+      "details_url": "https://ebible.org/Scriptures/details.php?id=eng-kjv2006",
+      "verses": 31102,
+      "sha256": "3f0c89d11d16eeef0301b966cff7b9ed64aa64a5819dd0082fd5d132e5f45d1b",
+      "source": {
+        "url": "https://ebible.org/Scriptures/eng-kjv2006_usfm.zip",
+        "downloaded": "2026-12-27",
+        "sha256": "66d1480f2ce891547d0006cde812eafca759876d74d928b161770475a1e2e56e"
+      }
+    },
+    {
+      "id": "web",
+      "abbreviation": "WEB",
+      "name": "World English Bible",
+      "licence": "Public domain. \"World English Bible\" is a trademark of eBible.org.",
+      "details_url": "https://ebible.org/Scriptures/details.php?id=engwebp",
+      "verses": 31098,
+      "sha256": "258cadb59a9214ce5bf6c584d94267d5e27ff3f98f656a72a87bb4fc5280f76e",
+      "source": {
+        "url": "https://ebible.org/Scriptures/engwebp_usfm.zip",
+        "downloaded": "2026-12-27",
+        "sha256": "b9d3c346ca744451a0061599d800125107ac5ffbfda0a45cbb3a068e3c00c003"
+      }
+    },
+    {
+      "id": "bsb",
+      "abbreviation": "BSB",
+      "name": "Berean Standard Bible",
+      "licence": "Public domain.",
+      "details_url": "https://ebible.org/Scriptures/details.php?id=engbsb",
+      "verses": 31086,
+      "sha256": "1571874edd4203edc4481e513b40f6bba75d0a73187da99ae11fb61506babd59",
+      "source": {
+        "url": "https://ebible.org/Scriptures/engbsb_usfm.zip",
+        "downloaded": "2026-12-27",
+        "sha256": "8395a360cc148d4fb79ec5cb1dfa58d0b5972c0c848d8b443067ccac91baec1c"
+      }
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "version": 1,
+  "note": "Seed for curated Home shelves. References use USFM book codes. Tags and captions are editorial sample copy; verse counts are factual.",
+  "collections": [
+    {
+      "id": "psalms-for-the-night",
+      "eyebrow": "When sleep won't come",
+      "title": "Psalms for the night",
+      "items": [
+        { "ref": "PSA.91", "section": "poetry", "label": "PSALM", "big": "91", "caption": "Under his wings", "tag": "refuge", "verses": 16 },
+        { "ref": "PSA.4", "section": "poetry", "label": "PSALM", "big": "4", "caption": "Lay me down in peace", "tag": "sleep", "verses": 8 },
+        { "ref": "PSA.121", "section": "poetry", "label": "PSALM", "big": "121", "caption": "My help cometh", "tag": "help", "verses": 8 },
+        { "ref": "PSA.46", "section": "poetry", "label": "PSALM", "big": "46", "caption": "A very present help", "tag": "strength", "verses": 11 }
+      ]
+    }
+  ],
+  "sections": {
+    "poetry": { "background": "#F2B544", "text": "#1A1300" },
+    "gospel": { "background": "#8E2B2B", "text": "#FBEDE2" },
+    "prophet": { "background": "#1F5E5A", "text": "#E6F3EF" },
+    "letter": { "background": "#2F3E8C", "text": "#E8ECFB" }
+  }
+}

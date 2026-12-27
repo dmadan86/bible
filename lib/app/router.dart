@@ -1,0 +1,36 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import '../reader/reader_screen.dart';
+import '../screens/placeholder_screen.dart';
+import '../shell/app_shell.dart';
+import '../shell/destination.dart';
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final router = GoRouter(
+    initialLocation: Destination.home.path,
+    routes: [
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            AppShell(navigationShell: navigationShell),
+        branches: [
+          // Branch order must follow Destination.values; AppShell relies on it.
+          for (final destination in Destination.values)
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: destination.path,
+                  builder: (context, state) => switch (destination) {
+                    Destination.read => const ReaderScreen(),
+                    _ => PlaceholderScreen(title: destination.label),
+                  },
+                ),
+              ],
+            ),
+        ],
+      ),
+    ],
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});

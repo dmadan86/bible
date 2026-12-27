@@ -1,0 +1,192 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../bible/chapter.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_type.dart';
+import 'scripture_text.dart';
+
+/// One verse: number in a hanging column, text in its printed lines.
+class VerseBlock extends StatelessWidget {
+  const VerseBlock({
+    required this.verse,
+    required this.textSize,
+    this.headings = const [],
+    this.selected = false,
+    this.onTap,
+    super.key,
+  });
+
+  /// The block reaches this far beyond the text on both sides, which is the
+  /// room the highlight of a selected verse needs.
+  static const bleed = 8.0;
+
+  static const _numberWidth = 18.0;
+  static const _numberGap = 6.0;
+  static const _turnover = 20.0;
+
+  final Verse verse;
+  final double textSize;
+
+  /// Labels that fall in the middle of this verse.
+  final List<Heading> headings;
+  final bool selected;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    final style = AppType.serif(
+      size: textSize,
+      height: 1.45,
+      color: selected ? colors.text : colors.textDim,
+    );
+    return Semantics(
+      button: onTap != null,
+      selected: selected,
+      label: 'Verse ${verse.number}. ${verse.text}',
+      onTap: onTap,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: bleed,
+            vertical: selected ? 8 : 0,
+          ),
+          decoration: BoxDecoration(
+            color: selected ? colors.accentTint : null,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              SizedBox(
+                width: _numberWidth,
+                // Three digits, or large system text, shrink to the column.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    '${verse.number}',
+                    style: AppType.sans(
+                      size: 11.5,
+                      weight: selected ? FontWeight.w600 : FontWeight.w400,
+                      color: selected ? colors.accent : colors.textMuted,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: _numberGap),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    for (final line in verse.lines) ...[
+                      for (final heading in headings)
+                        if (heading.offset == line.start && line.start > 0)
+                          HeadingText(heading),
+                      if (line.isPoetry)
+                        _HangingLine(
+                          text: line.text,
+                          style: style,
+                          indent: _turnover,
+                        )
+                      else
+                        Text.rich(
+                          TextSpan(children: scriptureSpans(line.text, style)),
+                          style: style,
+                        ),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A line of poetry whose overflow is indented, as in a printed Bible.
+class _HangingLine extends StatelessWidget {
+  const _HangingLine({
+    required this.text,
+    required this.style,
+    required this.indent,
+  });
+
+  final String text;
+  final TextStyle style;
+  final double indent;
+
+  @override
+  Widget build(BuildContext context) {
+    final resolved = DefaultTextStyle.of(context).style.merge(style);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final painter = TextPainter(
+          text: TextSpan(
+            style: resolved,
+            children: scriptureSpans(text, resolved),
+          ),
+          textDirection: TextDirection.ltr,
+          textScaler: MediaQuery.textScalerOf(context),
+        )..layout(maxWidth: constraints.maxWidth);
+        final end = painter.getLineBoundary(const TextPosition(offset: 0)).end;
+        painter.dispose();
+        final first = text.substring(0, end).trimRight();
+        final rest = text.substring(end).trimLeft();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text.rich(
+              TextSpan(children: scriptureSpans(first, style)),
+              style: style,
+            ),
+            if (rest.isNotEmpty)
+              Padding(
+                padding: EdgeInsets.only(left: indent),
+                child: Text.rich(
+                  TextSpan(children: scriptureSpans(rest, style)),
+                  style: style,
+                ),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class HeadingText extends StatelessWidget {
+  const HeadingText(this.heading, {super.key});
+
+  final Heading heading;
+
+  @override
+  Widget build(BuildContext context) {
+    final isTranslators = heading.kind == HeadingKind.section;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Semantics(
+        header: true,
+        label: heading.text,
+        excludeSemantics: true,
+        child: Text(
+          isTranslators
+              ? heading.text
+              : heading.text.toUpperCase().replaceFirst(RegExp(r'\.$'), ''),
+          style: AppType.sans(
+            size: 12,
+            weight: FontWeight.w500,
+            letterSpacing: isTranslators ? 0 : 1.2,
+            color: AppColors.of(context).textMuted,
+          ),
+        ),
+      ),
+    );
+  }
+}

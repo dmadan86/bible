@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.sqlite binary
+*.ttf binary
+*.png binary
+*.ico binary
+*.jar binary

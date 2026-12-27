@@ -1,0 +1,21 @@
+appId: ${APP_ID}
+name: A verse can be selected and cleared
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible: 'Read'
+    timeout: 60000
+- tapOn: 'Read'
+- extendedWaitUntil:
+    visible: 'Verse 1\. The LORD is my shepherd.*'
+    timeout: 60000
+- tapOn: 'Verse 4\. Yea.*'
+- assertVisible:
+    text: 'Verse 4\. Yea.*'
+    selected: true
+- tapOn: 'Verse 4\. Yea.*'
+- assertVisible:
+    text: 'Verse 4\. Yea.*'
+    selected: false
+- takeScreenshot: e2e-report/reader

@@ -1,0 +1,153 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../theme/accent_theme.dart';
+import '../theme/app_colors.dart';
+import '../theme/app_type.dart';
+import '../widgets/app_sheet.dart';
+import '../widgets/choice_chips.dart';
+import 'settings.dart';
+
+Future<void> showReadingSettings(BuildContext context) =>
+    showAppSheet(context, builder: (_) => const _ReadingSettings());
+
+class _ReadingSettings extends ConsumerWidget {
+  const _ReadingSettings();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = AppColors.of(context);
+    final settings = ref.watch(settingsProvider);
+    final controller = ref.read(settingsProvider.notifier);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _Label('Moving through the text'),
+          ChoiceChips(
+            values: ReadingMode.values,
+            selected: settings.readingMode,
+            label: (mode) => mode.label,
+            onSelected: controller.setReadingMode,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            settings.readingMode.description,
+            style: AppType.sans(
+              size: 13,
+              height: 1.35,
+              color: colors.textMuted,
+            ),
+          ),
+          const _Label('Text size'),
+          Row(
+            spacing: 8,
+            children: [
+              _SizeButton(
+                label: 'Smaller text',
+                size: 15,
+                onPressed: settings.textSize > Settings.minTextSize
+                    ? () => controller.setTextSize(settings.textSize - 1)
+                    : null,
+              ),
+              Semantics(
+                liveRegion: true,
+                label: 'Text size ${settings.textSize}',
+                excludeSemantics: true,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 32),
+                  child: Text(
+                    '${settings.textSize}',
+                    textAlign: TextAlign.center,
+                    style: AppType.sans(size: 15, color: colors.text),
+                  ),
+                ),
+              ),
+              _SizeButton(
+                label: 'Larger text',
+                size: 22,
+                onPressed: settings.textSize < Settings.maxTextSize
+                    ? () => controller.setTextSize(settings.textSize + 1)
+                    : null,
+              ),
+            ],
+          ),
+          const _Label('Accent'),
+          ChoiceChips(
+            values: AccentTheme.values,
+            selected: settings.accent,
+            label: (accent) => accent.label,
+            onSelected: controller.setAccent,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Label extends StatelessWidget {
+  const _Label(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 20, bottom: 10),
+      child: Semantics(
+        header: true,
+        child: Text(
+          text,
+          style: AppType.sans(size: 14, color: AppColors.of(context).textMuted),
+        ),
+      ),
+    );
+  }
+}
+
+class _SizeButton extends StatelessWidget {
+  const _SizeButton({
+    required this.label,
+    required this.size,
+    required this.onPressed,
+  });
+
+  final String label;
+  final double size;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Semantics(
+      button: true,
+      enabled: onPressed != null,
+      label: label,
+      excludeSemantics: true,
+      onTap: onPressed,
+      child: Material(
+        color: colors.surface,
+        shape: const CircleBorder(),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onPressed,
+          child: SizedBox.square(
+            dimension: 48,
+            child: Center(
+              child: Text(
+                'A',
+                textScaler: TextScaler.noScaling,
+                style: AppType.serif(
+                  size: size,
+                  color: onPressed == null ? colors.track : colors.text,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
