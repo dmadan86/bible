@@ -63,24 +63,28 @@ class VerseRow extends StatelessWidget {
               Row(
                 spacing: 8,
                 children: [
-                  Flexible(
-                    child: Text(
-                      title,
-                      style: AppType.sans(
-                        size: 13,
-                        weight: FontWeight.w600,
-                        color: colors.accent,
-                      ),
+                  Expanded(
+                    child: Row(
+                      spacing: 8,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title,
+                            style: AppType.sans(
+                              size: 13,
+                              weight: FontWeight.w600,
+                              color: colors.accent,
+                            ),
+                          ),
+                        ),
+                        ...signs,
+                      ],
                     ),
                   ),
-                  ...signs,
                   if (detail case final detail?)
-                    Expanded(
-                      child: Text(
-                        detail,
-                        textAlign: TextAlign.end,
-                        style: AppType.sans(size: 12, color: colors.textMuted),
-                      ),
+                    Text(
+                      detail,
+                      style: AppType.sans(size: 12, color: colors.textMuted),
                     ),
                 ],
               ),

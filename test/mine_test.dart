@@ -77,12 +77,18 @@ void main() {
             .compareTo(tester.getTopLeft(places[b]!).dy),
       );
     expect(shown(), ['Genesis', 'Psalm', 'John']);
+    final dates = find.textContaining(RegExp(r', 20\d\d$'));
+    expect(dates, findsNWidgets(3));
+    for (var i = 0; i < 3; i++) {
+      expect(tester.getTopRight(dates.at(i)).dx, phone.width - 20);
+    }
     for (final (order, expected) in [
       ('Oldest first', ['John', 'Psalm', 'Genesis']),
       ('Order of the Bible', ['Genesis', 'Psalm', 'John']),
     ]) {
       await tester.tap(find.bySemanticsLabel(RegExp('^Sort')));
       await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(BottomSheet)).width, phone.width);
       await choose(tester, order);
       expect(shown(), expected, reason: order);
     }
