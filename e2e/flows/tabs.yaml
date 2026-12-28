@@ -1,11 +1,7 @@
 appId: ${APP_ID}
 name: Every tab opens
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: 'Home'
-    timeout: 60000
+- runFlow: ../steps/fresh-start.yaml
 - tapOn: 'Listen'
 - assertVisible:
     text: 'Listen'

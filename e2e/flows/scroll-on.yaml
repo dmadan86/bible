@@ -1,11 +1,7 @@
 appId: ${APP_ID}
 name: Scrolling runs on into the next chapter
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: 'Read'
-    timeout: 60000
+- runFlow: ../steps/fresh-start.yaml
 - tapOn: 'Read'
 - extendedWaitUntil:
     visible: 'Verse 1\. The LORD is my shepherd.*'

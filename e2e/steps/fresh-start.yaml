@@ -1,0 +1,11 @@
+appId: ${APP_ID}
+name: Start the app as if it was just installed
+---
+- stopApp
+- clearState
+# Android can still be removing the old task, and would then kill the new process.
+- evalScript: ${var until = Date.now() + 3000; while (Date.now() < until) {}}
+- launchApp
+- extendedWaitUntil:
+    visible: 'Read'
+    timeout: 60000

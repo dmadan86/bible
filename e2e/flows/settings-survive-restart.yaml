@@ -1,11 +1,7 @@
 appId: ${APP_ID}
 name: Swipe mode, text size and place survive a restart
 ---
-- launchApp:
-    clearState: true
-- extendedWaitUntil:
-    visible: 'Read'
-    timeout: 60000
+- runFlow: ../steps/fresh-start.yaml
 - tapOn: 'Read'
 - extendedWaitUntil:
     visible: 'Verse 1\. The LORD is my shepherd.*'
