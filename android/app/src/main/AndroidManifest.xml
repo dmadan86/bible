@@ -56,6 +56,10 @@
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
         </intent>
+        <!-- The voice that reads chapters aloud. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
         <!-- Opens a new event in the calendar app. -->
         <intent>
             <action android:name="android.intent.action.INSERT"/>

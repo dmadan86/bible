@@ -36,12 +36,7 @@ void main() {
 
   testWidgets('phone has four tabs along the bottom', (tester) async {
     await pumpApp(tester, size: phone);
-    expect(navigationLabels(tester), [
-      'Home',
-      'Read',
-      'Listen',
-      'Mine',
-    ]);
+    expect(navigationLabels(tester), ['Home', 'Read', 'Listen', 'Mine']);
     expect(tester.getTopLeft(navigationItem('Home')).dy, greaterThan(700));
   });
 
@@ -69,7 +64,10 @@ void main() {
       await tester.pumpAndSettle();
       expect(selectedLabel(tester), label);
       // Once in the rail and once as the visible screen title.
-      if (label != 'Read') expect(find.text(label), findsNWidgets(2));
+      // Read and Listen show the name of the chapter instead.
+      if (!{'Read', 'Listen'}.contains(label)) {
+        expect(find.text(label), findsNWidgets(2));
+      }
     }
   });
 

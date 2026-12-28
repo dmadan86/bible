@@ -7,10 +7,12 @@ import 'package:bible_app/device/backup_files.dart';
 import 'package:bible_app/device/calendar.dart';
 import 'package:bible_app/device/notifications.dart';
 import 'package:bible_app/device/sharing.dart';
+import 'package:bible_app/device/voice.dart';
 import 'package:bible_app/user/reminder.dart';
 
 /// Stands in for the system and records what the app asks of it.
-class FakeDevice implements Notifications, CalendarApp, Sharing, BackupFiles {
+class FakeDevice
+    implements Notifications, CalendarApp, Sharing, BackupFiles, Voice {
   FakeDevice({this.allow = true, this.failing = false});
 
   final bool allow;
@@ -24,6 +26,39 @@ class FakeDevice implements Notifications, CalendarApp, Sharing, BackupFiles {
 
   /// Files saved by the app. The last one is what it opens again.
   final files = <String, Uint8List>{};
+
+  /// What was read aloud, and at which speeds reading started.
+  final spoken = <String>[];
+  final speeds = <double>[];
+  bool screenKeptOn = false;
+  Completer<void>? _speaking;
+
+  /// Lets the voice come to the end of what it is saying.
+  void finishSpeaking() {
+    final speaking = _speaking;
+    _speaking = null;
+    speaking!.complete();
+  }
+
+  @override
+  Future<bool> start(double speed) async {
+    if (!allow) return false;
+    speeds.add(speed);
+    return screenKeptOn = true;
+  }
+
+  @override
+  Future<void> speak(String text) {
+    if (failing) throw Exception('no');
+    spoken.add(text);
+    return (_speaking = Completer<void>()).future;
+  }
+
+  @override
+  Future<void> stop() async {
+    if (_speaking != null) finishSpeaking();
+    screenKeptOn = false;
+  }
 
   @override
   Stream<Reference> get opened => taps.stream;

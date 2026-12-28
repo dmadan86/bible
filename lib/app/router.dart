@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../home/home_screen.dart';
+import '../listen/listen_screen.dart';
 import '../mine/mine_screen.dart';
 import '../reader/reader_screen.dart';
 import '../screens/placeholder_screen.dart';
@@ -30,6 +31,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                     child: switch (destination) {
                       Destination.home => const HomeScreen(),
                       Destination.read => const ReaderScreen(),
+                      Destination.listen => const ListenScreen(),
                       Destination.mine => const MineScreen(),
                       _ => PlaceholderScreen(title: destination.label),
                     },
