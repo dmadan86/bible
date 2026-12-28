@@ -47,7 +47,9 @@ Next: search, then plans. The milestones are in [the build brief](docs/BUILD_BRI
 
 ## Your data
 
-Your place, the chapters you have read, your highlights, bookmarks, notes and reminders, and your settings are stored on your device. The app has no accounts, analytics, ads or network calls.
+Your place, the chapters you have read, your highlights, bookmarks, notes and reminders, and your settings are stored on your device. The app has no accounts, analytics or ads.
+
+Releases can send crash reports to [Sentry](https://sentry.io), and do so only after you turn that on in the reading settings. A report says where in the code the app stopped and on what kind of device. It leaves out the text of the error, since that could quote a note. Builds without a `SENTRY_DSN` can't send anything, and that includes the ones made from this repository as it is: `flutter build <target> --dart-define=SENTRY_DSN=<address>` adds it.
 
 ## The Bible text
 

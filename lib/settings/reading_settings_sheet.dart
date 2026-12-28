@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../device/crash_reports.dart';
 import '../theme/accent_theme.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
@@ -81,6 +82,28 @@ class _ReadingSettings extends ConsumerWidget {
             label: (accent) => accent.label,
             onSelected: controller.setAccent,
           ),
+          if (ref.watch(crashReporterProvider).available) ...[
+            const _Label('Crash reports'),
+            ChoiceChips(
+              values: const [false, true],
+              selected: ref.watch(crashReportsProvider),
+              label: (on) => on ? 'Send' : "Don't send",
+              onSelected: (on) => ref
+                  .read(crashReportsProvider.notifier)
+                  .agree(to: on)
+                  .ignore(),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'When the app crashes, sends where in the app it happened and '
+              'the kind of device. Never your notes or what you read.',
+              style: AppType.sans(
+                size: 13,
+                height: 1.35,
+                color: colors.textMuted,
+              ),
+            ),
+          ],
         ],
       ),
     );
