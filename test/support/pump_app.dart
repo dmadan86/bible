@@ -4,6 +4,9 @@ import 'package:bible_app/app/app.dart';
 import 'package:bible_app/bible/bible_database.dart';
 import 'package:bible_app/bible/bible_providers.dart';
 import 'package:bible_app/bible/bible_store.dart';
+import 'package:bible_app/device/calendar.dart';
+import 'package:bible_app/device/notifications.dart';
+import 'package:bible_app/device/sharing.dart';
 import 'package:bible_app/links/link_database.dart';
 import 'package:bible_app/settings/preference_store.dart';
 import 'package:bible_app/settings/settings.dart';
@@ -12,6 +15,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'fake_device.dart';
 
 const phone = Size(390, 844);
 const tablet = Size(1024, 768);
@@ -44,7 +49,9 @@ Future<ProviderContainer> pumpApp(
   Map<String, String> preferences = const {},
   BibleStore store = const ProjectBibleStore(),
   UserDatabase? user,
+  FakeDevice? device,
 }) async {
+  device ??= FakeDevice();
   // Assets cached by an earlier test never finish loading in this one.
   rootBundle.clear();
   tester.view
@@ -61,6 +68,9 @@ Future<ProviderContainer> pumpApp(
           MemoryPreferenceStore(preferences),
         ),
         bibleStoreProvider.overrideWithValue(store),
+        notificationsProvider.overrideWithValue(device),
+        calendarProvider.overrideWithValue(device),
+        sharingProvider.overrideWithValue(device),
         if (user != null) userDatabaseProvider.overrideWithValue(user),
       ],
       child: const BibleApp(),

@@ -16,6 +16,7 @@ import 'chapter_scrubber.dart';
 import 'paged_text.dart';
 import 'reader_controller.dart';
 import 'scrolling_text.dart';
+import 'verse_actions.dart';
 
 class ReaderScreen extends ConsumerStatefulWidget {
   const ReaderScreen({super.key});
@@ -132,6 +133,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                   _ => const SizedBox.shrink(),
                 },
               ),
+              if (selected != null)
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: margin),
+                  child: VerseActions(verse: selected),
+                ),
             ],
           );
         },

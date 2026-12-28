@@ -1,15 +1,16 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../bible/reference.dart';
 import '../reader/reader_controller.dart';
+import '../reader/reminder_sheets.dart';
 import '../settings/settings.dart';
 import '../shell/destination.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
-import '../widgets/app_sheet.dart';
+import '../widgets/app_message.dart';
+import '../widgets/stroke_icon.dart';
 import 'hero_banner.dart';
 import 'home_content.dart';
 import 'home_shelves.dart';
@@ -118,15 +119,15 @@ class _Header extends StatelessWidget {
               ),
             ),
           ),
-          const _RoundButton(
+          _RoundButton(
             label: 'Search',
-            shapes: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+            shapes: StrokeIcon.search,
+            onTap: () => appMessenger(context)("Search isn't ready yet."),
           ),
-          const _RoundButton(
+          _RoundButton(
             label: 'Reminders',
-            shapes:
-                '<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"/>'
-                '<path d="M10 21h4"/>',
+            shapes: StrokeIcon.bell,
+            onTap: () => showReminders(context),
           ),
         ],
       ),
@@ -134,34 +135,27 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// Search and reminders are later milestones, so for now these say so.
 class _RoundButton extends StatelessWidget {
-  const _RoundButton({required this.label, required this.shapes});
+  const _RoundButton({
+    required this.label,
+    required this.shapes,
+    required this.onTap,
+  });
 
   final String label;
   final String shapes;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    void open() => showAppSheet(
-      context,
-      builder: (context) => Padding(
-        padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-        child: Text(
-          "$label isn't ready yet.",
-          textAlign: TextAlign.center,
-          style: AppType.sans(size: 16, color: colors.text),
-        ),
-      ),
-    );
     return Semantics(
       button: true,
       label: label,
       excludeSemantics: true,
-      onTap: open,
+      onTap: onTap,
       child: InkResponse(
-        onTap: open,
+        onTap: onTap,
         radius: 22,
         child: SizedBox.square(
           dimension: 48,
@@ -174,14 +168,7 @@ class _RoundButton extends StatelessWidget {
                 color: colors.surface,
                 shape: BoxShape.circle,
               ),
-              child: SvgPicture.string(
-                '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
-                'fill="none" stroke="#fff" stroke-width="2" '
-                'stroke-linecap="round" stroke-linejoin="round">$shapes</svg>',
-                width: 18,
-                height: 18,
-                colorFilter: ColorFilter.mode(colors.text, BlendMode.srcIn),
-              ),
+              child: StrokeIcon(shapes, color: colors.text),
             ),
           ),
         ),

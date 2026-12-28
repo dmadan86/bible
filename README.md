@@ -34,16 +34,19 @@ What works today:
 - Continuous scrolling or chapter swiping, chosen in settings.
 - A chapter scrubber at the edge of the page.
 - Poetry with hanging indents, psalm titles, section headings, and the divine name in small capitals.
+- Highlight, bookmark or write a note on a verse. They follow you across translations.
+- Reminders for a verse, and events for your calendar.
+- Share a verse as text or as a picture.
 - Text size from 14 to 28, on top of the system text size.
 - Amber or green accent.
 - Reopens where you stopped.
 - A tab bar on phones and a side rail on tablets and desktops.
 
-Next: highlights and notes, search, then plans. The milestones are in [the build brief](docs/BUILD_BRIEF.md).
+Next: search, then plans. The milestones are in [the build brief](docs/BUILD_BRIEF.md).
 
 ## Your data
 
-Your place, the chapters you have read and your settings are stored on your device. The app has no accounts, analytics, ads or network calls.
+Your place, the chapters you have read, your highlights, bookmarks, notes and reminders, and your settings are stored on your device. The app has no accounts, analytics, ads or network calls.
 
 ## The Bible text
 
@@ -80,6 +83,8 @@ dart run tool/build_links_db.dart
 
 The build stops if any verse differs from the second edition.
 
+On Windows, the notification package needs Visual Studio 2022 with "Desktop development with C++" and the C++ ATL component.
+
 ### Tests
 
 ```sh
@@ -91,7 +96,7 @@ flutter test
 | --- | --- | --- |
 | Unit | `test/` | USFM and link parsing, references, copying databases, saved progress |
 | Content | `test/bible_content_test.dart`, `test/links_test.dart` | Every chapter of every bundled translation, every link, checksums, seed content |
-| Widget | `test/home_test.dart`, `test/reader_test.dart`, `test/app_shell_test.dart` | Home shelves, both reading modes, picker, settings, large text, layout at each size |
+| Widget | `test/home_test.dart`, `test/reader_test.dart`, `test/verse_actions_test.dart`, `test/app_shell_test.dart` | Home shelves, verse actions, both reading modes, picker, settings, large text, layout at each size |
 | End to end | [`e2e/`](e2e/README.md) | The installed app on an Android phone, an Android tablet and an iPhone |
 
 ### Automation
@@ -109,6 +114,7 @@ flutter test
 | Folder | Contents |
 | --- | --- |
 | `lib/bible` | Books, references and read-only access to the databases |
+| `lib/device` | Notifications, calendar and share sheet of the system |
 | `lib/home` | The home screen |
 | `lib/links` | Links between verses |
 | `lib/reader` | The reading screen |

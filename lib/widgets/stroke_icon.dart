@@ -1,0 +1,42 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+
+/// A line icon from the designs, given as the shapes inside its `<svg>`.
+class StrokeIcon extends StatelessWidget {
+  const StrokeIcon(
+    this.shapes, {
+    required this.color,
+    this.size = 18,
+    super.key,
+  });
+
+  static const search =
+      '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';
+  static const bell =
+      '<path d="M6 16v-5a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/>';
+  static const pencil =
+      '<path d="M4 20h4l10-10-4-4L4 16z"/><path d="M13 7l4 4"/>';
+  static const note = '<path d="M5 4h14v12H9l-4 4z"/>';
+  static const columns =
+      '<rect x="3" y="4" width="8" height="16" rx="1.5"/>'
+      '<rect x="13" y="4" width="8" height="16" rx="1.5"/>';
+  static const bookmark = '<path d="M6 4h12v16l-6-4-6 4z"/>';
+  static const calendar =
+      '<rect x="4" y="5" width="16" height="15" rx="2"/>'
+      '<path d="M4 10h16M8 3v4M16 3v4"/>';
+  static const share = '<path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"/>';
+
+  final String shapes;
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => SvgPicture.string(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" '
+    'fill="none" stroke="#fff" stroke-width="2" '
+    'stroke-linecap="round" stroke-linejoin="round">$shapes</svg>',
+    width: size,
+    height: size,
+    colorFilter: ColorFilter.mode(color, BlendMode.srcIn),
+  );
+}

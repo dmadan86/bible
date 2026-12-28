@@ -54,4 +54,53 @@ void main() {
     // Written before and after the restart, by the same device.
     expect(rows.map((row) => row['device_id']).toSet(), hasLength(1));
   });
+
+  test('a database made before verse marks existed is brought up to date', () {
+    final folder = Directory.systemTemp.createTempSync('user_database_test');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final path = p.join(folder.path, 'user.sqlite');
+    UserDatabase.open(path)
+      ..recordProgress(psalm)
+      ..close();
+    sqlite3.open(path)
+      ..execute('DROP TABLE highlights; DROP TABLE bookmarks;')
+      ..execute('DROP TABLE notes; DROP TABLE reminders;')
+      ..execute('PRAGMA user_version = 1')
+      ..close();
+    final user = UserDatabase.open(path);
+    addTearDown(user.close);
+    expect(user.recentProgress(), [psalm]);
+    user.setHighlighted(const Reference(Book.psalms, 23, 4), true);
+    expect(user.marks(), hasLength(1));
+  });
+
+  test('a deleted note leaves a mark for sync but none of its text', () {
+    final folder = Directory.systemTemp.createTempSync('user_database_test');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    final path = p.join(folder.path, 'user.sqlite');
+    const verse = Reference(Book.john, 3, 16);
+    UserDatabase.open(path)
+      ..setNote(verse, 'private')
+      ..setNote(verse, ' ')
+      ..close();
+    final db = sqlite3.open(path, mode: OpenMode.readOnly);
+    addTearDown(db.close);
+    final row = db.select('SELECT * FROM notes').single;
+    expect(row['body'], '');
+    expect(row['deleted_at'], isPositive);
+  });
+
+  test('lists the reminders still to come, soonest first', () {
+    final user = UserDatabase.memory();
+    addTearDown(user.close);
+    const verse = Reference(Book.john, 3, 16);
+    final now = DateTime(2027);
+    final later = user.addReminder(verse, DateTime(2027, 3));
+    final sooner = user.addReminder(verse, DateTime(2027, 2));
+    user.addReminder(verse, DateTime(2026));
+    expect(user.remindersAfter(now).map((r) => r.id), [sooner.id, later.id]);
+    expect(sooner.notificationId, inInclusiveRange(0, 0x7fffffff));
+    user.removeReminder(sooner);
+    expect(user.remindersAfter(now).single.at, DateTime(2027, 3));
+  });
 }

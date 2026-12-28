@@ -1,0 +1,26 @@
+appId: ${APP_ID}
+name: A highlight and a note survive a restart
+---
+- runFlow: ../steps/fresh-start.yaml
+- tapOn: 'Read'
+- extendedWaitUntil:
+    visible: 'Verse 1\. The LORD is my shepherd.*'
+    timeout: 60000
+- tapOn: 'Verse 4\. Yea.*'
+- tapOn: 'Highlight'
+- tapOn: 'Note'
+- inputText: 'He becomes thou'
+- tapOn: 'Done'
+- assertVisible: 'Verse 4\. Yea.* Highlighted\. Has a note\.'
+- tapOn: 'Share'
+- assertVisible: 'Picture of Psalm 23:4'
+- takeScreenshot: e2e-report/share
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Read'
+    timeout: 60000
+- tapOn: 'Read'
+- extendedWaitUntil:
+    visible: 'Verse 4\. Yea.* Highlighted\. Has a note\.'
+    timeout: 60000

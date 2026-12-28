@@ -3,6 +3,8 @@ import 'package:material_ui/material_ui.dart';
 import '../bible/chapter.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
+import '../user/verse_marks.dart';
+import '../widgets/stroke_icon.dart';
 import 'scripture_text.dart';
 
 /// One verse: number in a hanging column, text in its printed lines.
@@ -12,6 +14,7 @@ class VerseBlock extends StatelessWidget {
     required this.textSize,
     this.headings = const [],
     this.selected = false,
+    this.marks = VerseMarks.none,
     this.onTap,
     super.key,
   });
@@ -30,11 +33,13 @@ class VerseBlock extends StatelessWidget {
   /// Labels that fall in the middle of this verse.
   final List<Heading> headings;
   final bool selected;
+  final VerseMarks marks;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final tinted = selected || marks.highlighted;
     final style = AppType.serif(
       size: textSize,
       height: 1.45,
@@ -45,7 +50,12 @@ class VerseBlock extends StatelessWidget {
       container: true,
       button: onTap != null,
       selected: selected,
-      label: 'Verse ${verse.number}. ${verse.text}',
+      label: [
+        'Verse ${verse.number}. ${verse.text}',
+        if (marks.highlighted) 'Highlighted.',
+        if (marks.bookmarked) 'Bookmarked.',
+        if (marks.hasNote) 'Has a note.',
+      ].join(' '),
       onTap: onTap,
       excludeSemantics: true,
       child: GestureDetector(
@@ -54,10 +64,10 @@ class VerseBlock extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.symmetric(
             horizontal: bleed,
-            vertical: selected ? 8 : 0,
+            vertical: tinted ? 8 : 0,
           ),
           decoration: BoxDecoration(
-            color: selected ? colors.accentTint : null,
+            color: tinted ? colors.accentTint : null,
             borderRadius: BorderRadius.circular(10),
           ),
           child: Row(
@@ -66,18 +76,31 @@ class VerseBlock extends StatelessWidget {
             children: [
               SizedBox(
                 width: _numberWidth,
-                // Three digits, or large system text, shrink to the column.
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    '${verse.number}',
-                    style: AppType.sans(
-                      size: 11.5,
-                      weight: selected ? FontWeight.w600 : FontWeight.w400,
-                      color: selected ? colors.accent : colors.textMuted,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Three digits, or large system text, shrink to the column.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        '${verse.number}',
+                        style: AppType.sans(
+                          size: 11.5,
+                          weight: selected ? FontWeight.w600 : FontWeight.w400,
+                          color: selected ? colors.accent : colors.textMuted,
+                        ),
+                      ),
                     ),
-                  ),
+                    for (final sign in [
+                      if (marks.bookmarked) StrokeIcon.bookmark,
+                      if (marks.hasNote) StrokeIcon.note,
+                    ])
+                      Padding(
+                        padding: const EdgeInsets.only(top: 3),
+                        child: StrokeIcon(sign, size: 12, color: colors.accent),
+                      ),
+                  ],
                 ),
               ),
               const SizedBox(width: _numberGap),
