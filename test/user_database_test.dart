@@ -65,7 +65,7 @@ void main() {
     sqlite3.open(path)
       ..execute('DROP TABLE highlights; DROP TABLE bookmarks;')
       ..execute('DROP TABLE notes; DROP TABLE reminders;')
-      ..execute('PRAGMA user_version = 1')
+      ..userVersion = 1
       ..close();
     final user = UserDatabase.open(path);
     addTearDown(user.close);

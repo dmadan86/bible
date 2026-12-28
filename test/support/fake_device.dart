@@ -3,13 +3,14 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:bible_app/bible/reference.dart';
+import 'package:bible_app/device/backup_files.dart';
 import 'package:bible_app/device/calendar.dart';
 import 'package:bible_app/device/notifications.dart';
 import 'package:bible_app/device/sharing.dart';
 import 'package:bible_app/user/reminder.dart';
 
 /// Stands in for the system and records what the app asks of it.
-class FakeDevice implements Notifications, CalendarApp, Sharing {
+class FakeDevice implements Notifications, CalendarApp, Sharing, BackupFiles {
   FakeDevice({this.allow = true, this.failing = false});
 
   final bool allow;
@@ -20,6 +21,9 @@ class FakeDevice implements Notifications, CalendarApp, Sharing {
   final entries = <CalendarEntry>[];
   final sharedTexts = <String>[];
   final sharedImages = <String, Uint8List>{};
+
+  /// Files saved by the app. The last one is what it opens again.
+  final files = <String, Uint8List>{};
 
   @override
   Stream<Reference> get opened => taps.stream;
@@ -43,6 +47,16 @@ class FakeDevice implements Notifications, CalendarApp, Sharing {
     entries.add(entry);
     return true;
   }
+
+  @override
+  Future<bool> save(Uint8List bytes, {required String name}) async {
+    if (failing) throw Exception('no');
+    files[name] = bytes;
+    return true;
+  }
+
+  @override
+  Future<Uint8List?> open() async => files.values.lastOrNull;
 
   @override
   Future<void> text(String text, {required Rect from}) async =>

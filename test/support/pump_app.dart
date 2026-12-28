@@ -4,6 +4,7 @@ import 'package:bible_app/app/app.dart';
 import 'package:bible_app/bible/bible_database.dart';
 import 'package:bible_app/bible/bible_providers.dart';
 import 'package:bible_app/bible/bible_store.dart';
+import 'package:bible_app/device/backup_files.dart';
 import 'package:bible_app/device/calendar.dart';
 import 'package:bible_app/device/notifications.dart';
 import 'package:bible_app/device/sharing.dart';
@@ -71,6 +72,7 @@ Future<ProviderContainer> pumpApp(
         notificationsProvider.overrideWithValue(device),
         calendarProvider.overrideWithValue(device),
         sharingProvider.overrideWithValue(device),
+        backupFilesProvider.overrideWithValue(device),
         if (user != null) userDatabaseProvider.overrideWithValue(user),
       ],
       child: const BibleApp(),

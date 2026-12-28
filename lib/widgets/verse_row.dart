@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 import '../reader/scripture_text.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
-import 'stroke_icon.dart';
 
 /// A verse in a list: its place, its words and whatever belongs to it.
 class VerseRow extends StatelessWidget {
@@ -13,6 +12,7 @@ class VerseRow extends StatelessWidget {
     required this.onTap,
     this.emphasis = const [],
     this.signs = const [],
+    this.detail,
     this.note = '',
     this.maxLines,
     this.spoken = '',
@@ -25,8 +25,11 @@ class VerseRow extends StatelessWidget {
   /// Parts of [text] to bring out, as start and end.
   final List<(int, int)> emphasis;
 
-  /// Icons after the title.
-  final List<String> signs;
+  /// Small icons after the title.
+  final List<Widget> signs;
+
+  /// Muted text at the end of the title line.
+  final String? detail;
   final String note;
   final int? maxLines;
 
@@ -70,8 +73,15 @@ class VerseRow extends StatelessWidget {
                       ),
                     ),
                   ),
-                  for (final sign in signs)
-                    StrokeIcon(sign, size: 13, color: colors.accent),
+                  ...signs,
+                  if (detail case final detail?)
+                    Expanded(
+                      child: Text(
+                        detail,
+                        textAlign: TextAlign.end,
+                        style: AppType.sans(size: 12, color: colors.textMuted),
+                      ),
+                    ),
                 ],
               ),
               Text.rich(

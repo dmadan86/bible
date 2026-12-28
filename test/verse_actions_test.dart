@@ -13,8 +13,8 @@ import 'package:bible_app/reader/verse_card.dart';
 import 'package:bible_app/shell/navigation_item.dart';
 import 'package:bible_app/theme/app_colors.dart';
 import 'package:bible_app/theme/app_theme.dart';
+import 'package:bible_app/user/bookmark.dart';
 import 'package:bible_app/user/user_database.dart';
-import 'package:bible_app/user/verse_marks.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -111,19 +111,21 @@ void main() {
     final container = await selectVerse(tester, user: user);
     await tapAction(tester, 'Highlight');
     await tapAction(tester, 'Bookmark');
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
     container.read(readerProvider.notifier).toggleVerse(verse4);
     await tester.pumpAndSettle();
     expect(block(tester, 4).selected, isFalse);
-    expect(
-      block(tester, 4).marks,
-      const VerseMarks(highlighted: true, bookmarked: true),
-    );
+    expect(block(tester, 4).marks.highlighted, isTrue);
+    expect(block(tester, 4).marks.bookmark, BookmarkLook.plain);
     expect(user.marks().keys, [verse4]);
 
     container.read(readerProvider.notifier).toggleVerse(verse4);
     await tester.pumpAndSettle();
     await tapAction(tester, 'Highlight');
     await tapAction(tester, 'Bookmark');
+    await tester.tap(find.text('Remove bookmark'));
+    await tester.pumpAndSettle();
     expect(user.marks(), isEmpty);
   });
 

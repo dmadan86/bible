@@ -34,7 +34,8 @@ What works today:
 - Continuous scrolling or chapter swiping, chosen in settings.
 - A chapter scrubber at the edge of the page.
 - Poetry with hanging indents, psalm titles, section headings, and the divine name in small capitals.
-- Highlight, bookmark or write a note on a verse. They follow you across translations.
+- Highlight, bookmark or write a note on a verse. They follow you across translations. Bookmarks can have their own colour or emoji.
+- Back up what you have made to a file, and restore it on any device.
 - Reminders for a verse, and events for your calendar.
 - Share a verse as text or as a picture.
 - Text size from 14 to 28, on top of the system text size.

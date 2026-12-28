@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meta/meta.dart';
 
 import '../bible/reference.dart';
+import 'bookmark.dart';
 import 'user_database.dart';
 
 /// What the reader has left on one verse.
@@ -9,34 +10,65 @@ import 'user_database.dart';
 class VerseMarks {
   const VerseMarks({
     this.highlighted = false,
-    this.bookmarked = false,
+    this.bookmark,
     this.note = '',
+    this.highlightedAt,
+    this.bookmarkedAt,
+    this.notedAt,
   });
 
   static const none = VerseMarks();
 
   final bool highlighted;
-  final bool bookmarked;
+
+  /// Null while there is no bookmark.
+  final BookmarkLook? bookmark;
   final String note;
+
+  /// When each mark was made. Later changes to it don't count.
+  final DateTime? highlightedAt;
+  final DateTime? bookmarkedAt;
+  final DateTime? notedAt;
+
+  bool get bookmarked => bookmark != null;
 
   bool get hasNote => note.isNotEmpty;
 
-  VerseMarks copyWith({bool? highlighted, bool? bookmarked, String? note}) =>
-      VerseMarks(
-        highlighted: highlighted ?? this.highlighted,
-        bookmarked: bookmarked ?? this.bookmarked,
-        note: note ?? this.note,
-      );
+  bool get isEmpty => !highlighted && !bookmarked && !hasNote;
+
+  /// When the newest of the marks was made.
+  DateTime? get newestAt => [
+    highlightedAt,
+    bookmarkedAt,
+    notedAt,
+  ].nonNulls.fold(null, (a, b) => a == null || b.isAfter(a) ? b : a);
+
+  /// For screen readers.
+  String? get spokenBookmark => switch (bookmark) {
+    null => null,
+    BookmarkLook.plain => 'Bookmarked.',
+    final look => 'Bookmarked, ${look.label}.',
+  };
 
   @override
   bool operator ==(Object other) =>
       other is VerseMarks &&
       other.highlighted == highlighted &&
-      other.bookmarked == bookmarked &&
-      other.note == note;
+      other.bookmark == bookmark &&
+      other.note == note &&
+      other.highlightedAt == highlightedAt &&
+      other.bookmarkedAt == bookmarkedAt &&
+      other.notedAt == notedAt;
 
   @override
-  int get hashCode => Object.hash(highlighted, bookmarked, note);
+  int get hashCode => Object.hash(
+    highlighted,
+    bookmark,
+    note,
+    highlightedAt,
+    bookmarkedAt,
+    notedAt,
+  );
 }
 
 /// Marks by verse. They belong to the place, so they show in every translation.
@@ -46,27 +78,42 @@ class MarksController extends Notifier<Map<Reference, VerseMarks>> {
 
   VerseMarks _of(Reference verse) => state[verse] ?? VerseMarks.none;
 
-  void toggleHighlight(Reference verse) {
-    final on = !_of(verse).highlighted;
-    ref.read(userDatabaseProvider).setHighlighted(verse, on);
-    _set(verse, _of(verse).copyWith(highlighted: on));
+  void toggleHighlight(Reference verse) => _change(
+    verse,
+    (database) => database.setHighlighted(verse, !_of(verse).highlighted),
+  );
+
+  /// Adds a bookmark that looks like the last one made.
+  void addBookmark(Reference verse) {
+    final newest = state.values
+        .where((marks) => marks.bookmarked)
+        .fold<VerseMarks?>(
+          null,
+          (a, b) =>
+              a == null || b.bookmarkedAt!.isAfter(a.bookmarkedAt!) ? b : a,
+        );
+    setBookmark(verse, newest?.bookmark ?? BookmarkLook.plain);
   }
 
-  void toggleBookmark(Reference verse) {
-    final on = !_of(verse).bookmarked;
-    ref.read(userDatabaseProvider).setBookmarked(verse, on);
-    _set(verse, _of(verse).copyWith(bookmarked: on));
+  void setBookmark(Reference verse, BookmarkLook look) {
+    if (look == _of(verse).bookmark) return;
+    _change(verse, (database) => database.setBookmark(verse, look));
   }
+
+  void removeBookmark(Reference verse) =>
+      _change(verse, (database) => database.removeBookmark(verse));
 
   void setNote(Reference verse, String text) {
     final note = text.trim().isEmpty ? '' : text;
     if (note == _of(verse).note) return;
-    ref.read(userDatabaseProvider).setNote(verse, note);
-    _set(verse, _of(verse).copyWith(note: note));
+    _change(verse, (database) => database.setNote(verse, note));
   }
 
-  void _set(Reference verse, VerseMarks marks) =>
-      state = {...state, verse: marks};
+  void _change(Reference verse, void Function(UserDatabase database) write) {
+    final database = ref.read(userDatabaseProvider);
+    write(database);
+    state = {...state, verse: database.marksOn(verse)};
+  }
 }
 
 final marksProvider =
