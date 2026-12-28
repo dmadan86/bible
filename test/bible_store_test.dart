@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:bible_app/bible/bible_store.dart';
 import 'package:bible_app/bible/book.dart';
 import 'package:bible_app/bible/reference.dart';
+import 'package:bible_app/bible/world/translation_files.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
@@ -14,7 +15,10 @@ void main() {
 
   setUp(() {
     cache = Directory.systemTemp.createTempSync('bible_store_test');
-    store = BundledBibleStore(directory: () async => cache);
+    store = BundledBibleStore(
+      directory: () async => cache,
+      files: DiskTranslationFiles(folder: cache),
+    );
   });
   tearDown(() => cache.deleteSync(recursive: true));
 

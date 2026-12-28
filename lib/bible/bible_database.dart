@@ -22,18 +22,23 @@ class SearchResults {
 class BibleDatabase {
   BibleDatabase.open(String path)
     : _db = sqlite3.open(path, mode: OpenMode.readOnly) {
-    _verses = _db.prepare(_versesSql, persistent: true);
+    _verses = _db.prepare(
+      'SELECT verse, ${_isWorld ? 'last' : 'verse'} AS last, text, lines_json '
+      'FROM verses WHERE id BETWEEN ? AND ? ORDER BY id',
+      persistent: true,
+    );
     _headings = _db.prepare(_headingsSql, persistent: true);
   }
 
   final Database _db;
 
+  /// Only downloaded translations have joined verses and names of their own
+  /// for the books. They say so with their version.
+  late final bool _isWorld = _db.userVersion >= 2;
+
   late final PreparedStatement _verses;
   late final PreparedStatement _headings;
 
-  static const _versesSql =
-      'SELECT verse, text, lines_json FROM verses WHERE id BETWEEN ? AND ? '
-      'ORDER BY id';
   static const _headingsSql =
       'SELECT verse, char_offset, kind, text FROM headings '
       'WHERE book_id = ? AND chapter = ? ORDER BY id';
@@ -51,6 +56,7 @@ class BibleDatabase {
         ]))
           _verse(
             row['verse'] as int,
+            row['last'] as int,
             row['text'] as String,
             row['lines_json'] as String?,
           ),
@@ -69,15 +75,19 @@ class BibleDatabase {
 
   /// The words of one verse, or null when this translation leaves it out.
   String? verseText(Reference place) {
-    final rows = _db.select('SELECT text FROM verses WHERE id = ?', [
+    // The last verse that starts here or before may be joined with this one.
+    final before = _verses.select([
+      verseId(place.book, place.chapter, 0),
       verseId(place.book, place.chapter, place.verse!),
-    ]);
-    return rows.isEmpty ? null : rows.single['text'] as String;
+    ]).lastOrNull;
+    if (before == null || before['last'] as int < place.verse!) return null;
+    return before['text'] as String;
   }
 
   /// Verses that hold every one of [words], best first. The last word may be
   /// unfinished.
   SearchResults search(String words, {int limit = 100}) {
+    if (_unspaced.hasMatch(words)) return _searchLetters(words.trim(), limit);
     // Quoted, so that nothing typed is taken for FTS5 syntax.
     final quoted = [
       for (final word in words.replaceAll('"', ' ').split(RegExp(r'\s+')))
@@ -96,6 +106,29 @@ class BibleDatabase {
         [query, limit],
       ))
         _hit(row['rowid'] as int, row['text'] as String),
+    ]);
+  }
+
+  /// Scripts that write no spaces between words: Chinese, Japanese, Thai, Lao,
+  /// Burmese, Khmer and Tibetan.
+  static final _unspaced = RegExp(
+    r'[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Thai}'
+    r'\p{Script=Lao}\p{Script=Myanmar}\p{Script=Khmer}\p{Script=Tibetan}]',
+    unicode: true,
+  );
+
+  /// Without words to look up, every verse is read through, in Bible order.
+  SearchResults _searchLetters(String letters, int limit) {
+    final rows = _db.select(
+      'SELECT id, text FROM verses WHERE instr(text, ?) > 0 ORDER BY id',
+      [letters],
+    );
+    return SearchResults(rows.length, [
+      for (final row in rows.take(limit))
+        _hit(
+          row['id'] as int,
+          (row['text'] as String).replaceAll(letters, '\x02$letters\x03'),
+        ),
     ]);
   }
 
@@ -130,14 +163,41 @@ class BibleDatabase {
     );
   }
 
-  /// Number of verses in every chapter, in canonical order.
-  late final List<int> verseCounts = [
+  /// Number of verses in every chapter, in canonical order. 0 for a chapter
+  /// that the translation does not have.
+  late final List<int> verseCounts = () {
+    final counts = List.filled(Canon.chapterCount, 0);
     for (final row in _db.select(
-      'SELECT count(*) AS n FROM verses GROUP BY book_id, chapter '
-      'ORDER BY book_id, chapter',
-    ))
-      row['n'] as int,
-  ];
+      'SELECT book_id, chapter, count(*) AS n FROM verses '
+      'GROUP BY book_id, chapter',
+    )) {
+      final book = Book.values[(row['book_id'] as int) - 1];
+      counts[Canon.indexOf(Reference(book, row['chapter'] as int))] =
+          row['n'] as int;
+    }
+    return counts;
+  }();
+
+  bool has(Book book) => Iterable.generate(
+    book.chapterCount,
+    (i) => verseCount(Reference(book, i + 1)),
+  ).any((count) => count > 0);
+
+  /// The chapter itself, or the nearest one after it that has text.
+  Reference nearest(Reference place) {
+    if (verseCount(place) > 0) return place;
+    final from = Canon.indexOf(place);
+    var next = verseCounts.indexWhere((count) => count > 0, from);
+    if (next < 0) next = verseCounts.lastIndexWhere((count) => count > 0);
+    return Canon.chapterAt(next);
+  }
+
+  /// What the translation itself calls its books.
+  late final Map<Book, String> bookNames = {
+    if (_isWorld)
+      for (final row in _db.select('SELECT id, name FROM books'))
+        Book.values[(row['id'] as int) - 1]: row['name'] as String,
+  };
 
   int verseCount(Reference chapter) => verseCounts[Canon.indexOf(chapter)];
 
@@ -150,9 +210,14 @@ class BibleDatabase {
 
   /// `lines_json` is a list of `[start offset, level]` pairs into the text, or
   /// null for a verse that is a single run of prose.
-  static Verse _verse(int number, String text, String? linesJson) {
+  static Verse _verse(int number, int last, String text, String? linesJson) {
     if (linesJson == null) {
-      return Verse(number: number, text: text, lines: [VerseLine(text)]);
+      return Verse(
+        number: number,
+        last: last,
+        text: text,
+        lines: [VerseLine(text)],
+      );
     }
     final breaks = [
       for (final pair in jsonDecode(linesJson) as List<Object?>)
@@ -160,6 +225,7 @@ class BibleDatabase {
     ];
     return Verse(
       number: number,
+      last: last,
       text: text,
       lines: [
         for (final (i, [start, level]) in breaks.indexed)

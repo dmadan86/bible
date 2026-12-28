@@ -36,7 +36,7 @@ class VerseActions extends ConsumerWidget {
     final text = bible
         ?.chapter(verse.book, verse.chapter)
         .verses
-        .where((v) => v.number == verse.verse)
+        .where((v) => v.number <= verse.verse! && v.last >= verse.verse!)
         .firstOrNull;
     final say = appMessenger(context);
 

@@ -37,7 +37,8 @@ class ChapterRows {
   /// no verse. Some translations leave verses out, so numbers can have gaps.
   int positionOf(Reference place) {
     final verses = chapter(Canon.indexOf(place)).verses;
-    final position = verses.indexWhere((v) => v.number >= (place.verse ?? 1));
+    final position = verses.indexWhere((v) => v.last >= (place.verse ?? 1));
+    if (verses.isEmpty) return 0;
     return position < 0 ? verses.length - 1 : position;
   }
 

@@ -3,11 +3,11 @@ import 'dart:io';
 import 'dart:isolate';
 
 import 'package:archive/archive_io.dart';
-import 'package:crypto/crypto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../device/download.dart';
 import 'voice_pack.dart';
 
 /// The downloaded packs on this device.
@@ -81,7 +81,13 @@ class DiskVoiceFiles implements VoiceFiles {
       var before = 0;
       for (final file in pack.files) {
         final path = p.join(unfinished.path, file.name);
-        await for (final bytes in _fetch(client, file, path)) {
+        await for (final bytes in downloadFile(
+          client,
+          url: Uri.parse(file.url),
+          path: path,
+          bytes: file.bytes,
+          sha256Hex: file.sha256,
+        )) {
           yield (before + bytes) / pack.bytes;
         }
         before += file.bytes;
@@ -96,36 +102,6 @@ class DiskVoiceFiles implements VoiceFiles {
         await unfinished.delete(recursive: true);
       }
     }
-  }
-
-  /// Saves [file] and tells how many bytes have come in.
-  Stream<int> _fetch(HttpClient client, PackFile file, String path) async* {
-    final request = await client.getUrl(Uri.parse(file.url));
-    final response = await request.close();
-    if (response.statusCode != HttpStatus.ok) {
-      throw HttpException('${response.statusCode}', uri: request.uri);
-    }
-    final digest = _Digest();
-    final hash = sha256.startChunkedConversion(digest);
-    final out = await File(path).open(mode: FileMode.writeOnly);
-    var received = 0;
-    var told = 0;
-    try {
-      await for (final chunk in response.timeout(const Duration(seconds: 30))) {
-        received += chunk.length;
-        if (received > file.bytes) throw const FormatException('Too long');
-        await out.writeFrom(chunk);
-        hash.add(chunk);
-        if (received - told > 200000) yield told = received;
-      }
-    } finally {
-      await out.close();
-    }
-    hash.close();
-    if ('${digest.value}' != file.sha256) {
-      throw const FormatException('Not the file that was expected');
-    }
-    yield received;
   }
 
   /// Takes the files that the engine needs out of [archive], and deletes it.
@@ -155,16 +131,6 @@ class DiskVoiceFiles implements VoiceFiles {
     File(tar).deleteSync();
     File(archive).deleteSync();
   });
-}
-
-class _Digest implements Sink<Digest> {
-  Digest? value;
-
-  @override
-  void add(Digest data) => value = data;
-
-  @override
-  void close() {}
 }
 
 final voiceFilesProvider = Provider<VoiceFiles>((ref) => DiskVoiceFiles());

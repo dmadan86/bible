@@ -28,10 +28,14 @@ class SheetButton extends StatelessWidget {
     required this.label,
     required this.onTap,
     this.primary = false,
+    this.spoken,
     super.key,
   });
 
   final String label;
+
+  /// What screen readers say, where [label] is not enough on its own.
+  final String? spoken;
   final VoidCallback onTap;
   final bool primary;
 
@@ -52,6 +56,7 @@ class SheetButton extends StatelessWidget {
             alignment: Alignment.center,
             child: Text(
               label,
+              semanticsLabel: spoken,
               textAlign: TextAlign.center,
               style: AppType.sans(
                 size: 14,

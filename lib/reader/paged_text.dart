@@ -4,6 +4,7 @@ import '../bible/bible_database.dart';
 import '../bible/canon.dart';
 import '../bible/reference.dart';
 import 'chapter_rows.dart';
+import 'missing_chapter.dart';
 
 /// One chapter to a page, turned by swiping sideways.
 class PagedText extends StatefulWidget {
@@ -89,6 +90,13 @@ class _PageState extends State<_Page> {
   @override
   Widget build(BuildContext context) {
     final _Page(:rows, :page, :first, :padding) = widget;
+    if (rows.chapter(page).verses.isEmpty) {
+      return MissingChapter(
+        Canon.chapterAt(page),
+        database: rows.database,
+        padding: padding,
+      );
+    }
     return CustomScrollView(
       controller: _scroll,
       center: _centre,

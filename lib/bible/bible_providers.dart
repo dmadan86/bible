@@ -5,14 +5,31 @@ import '../links/link_database.dart';
 import '../settings/settings.dart';
 import 'bible_database.dart';
 import 'bible_store.dart';
+import 'world/translation_files.dart';
+import 'world/world_translations.dart';
 
 final bibleStoreProvider = Provider<BibleStore>(
-  (ref) => BundledBibleStore(directory: getApplicationCacheDirectory),
+  (ref) => BundledBibleStore(
+    directory: getApplicationCacheDirectory,
+    files: ref.watch(translationFilesProvider),
+  ),
 );
 
-final translationsProvider = FutureProvider<List<Translation>>(
-  (ref) => ref.watch(bibleStoreProvider).translations(),
-);
+/// The translations that can be read now: those of the app, then downloads.
+final translationsProvider = FutureProvider<List<Translation>>((ref) async {
+  final store = ref.watch(bibleStoreProvider);
+  final own = await store.translations();
+  if (!ref.watch(languagesAvailableProvider)) return own;
+  final ready = await ref.watch(
+    worldProvider.selectAsync((world) => world.ready),
+  );
+  if (ready.isEmpty) return own;
+  return [
+    ...own,
+    for (final translation in await ref.watch(catalogueProvider.future))
+      if (ready.contains(translation.id)) translation,
+  ];
+});
 
 /// The translation chosen in settings, or the first one if it is gone.
 final currentTranslationProvider = FutureProvider<Translation>((ref) async {

@@ -56,7 +56,7 @@ class VerseBlock extends StatelessWidget {
       button: onTap != null,
       selected: selected,
       label: [
-        'Verse ${verse.number}. ${Verse.spoken(verse.text)}',
+        'Verse ${verse.label}. ${Verse.spoken(verse.text)}',
         if (marks.highlighted) 'Highlighted.',
         ?marks.spokenBookmark,
         if (marks.hasNote) 'Has a note.',
@@ -90,9 +90,9 @@ class VerseBlock extends StatelessWidget {
                     // Three digits, or large system text, shrink to the column.
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
+                      alignment: AlignmentDirectional.centerStart,
                       child: Text(
-                        '${verse.number}',
+                        verse.label,
                         style: AppType.sans(
                           size: 11.5,
                           weight: selected ? FontWeight.w600 : FontWeight.w400,
@@ -171,7 +171,7 @@ class _HangingLine extends StatelessWidget {
             style: resolved,
             children: scriptureSpans(text, resolved),
           ),
-          textDirection: TextDirection.ltr,
+          textDirection: Directionality.of(context),
           textScaler: MediaQuery.textScalerOf(context),
         )..layout(maxWidth: constraints.maxWidth);
         final end = painter.getLineBoundary(const TextPosition(offset: 0)).end;
@@ -187,7 +187,7 @@ class _HangingLine extends StatelessWidget {
             ),
             if (rest.isNotEmpty)
               Padding(
-                padding: EdgeInsets.only(left: indent),
+                padding: EdgeInsetsDirectional.only(start: indent),
                 child: Text.rich(
                   TextSpan(children: scriptureSpans(rest, style)),
                   style: style,
@@ -208,6 +208,8 @@ class HeadingText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isTranslators = heading.kind == HeadingKind.section;
+    // Letters that join, as in Arabic and Hindi, must not be spread out.
+    final hasCapitals = heading.text.toUpperCase() != heading.text;
     return Padding(
       padding: const EdgeInsets.only(bottom: 4),
       child: Semantics(
@@ -222,7 +224,7 @@ class HeadingText extends StatelessWidget {
           style: AppType.sans(
             size: 12,
             weight: FontWeight.w500,
-            letterSpacing: isTranslators ? 0 : 1.2,
+            letterSpacing: isTranslators || !hasCapitals ? 0 : 1.2,
             color: AppColors.of(context).textMuted,
           ),
         ),

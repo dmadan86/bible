@@ -6,6 +6,7 @@ import '../bible/chapter.dart';
 import '../bible/reference.dart';
 import '../reader/chapter_header.dart';
 import '../reader/chapter_rows.dart';
+import '../reader/missing_chapter.dart';
 import '../settings/settings.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
@@ -52,6 +53,12 @@ class ListenScreen extends ConsumerWidget {
               Expanded(
                 child: chapter == null
                     ? const SizedBox.shrink()
+                    : chapter.verses.isEmpty
+                    ? MissingChapter(
+                        place,
+                        database: ref.watch(bibleProvider).requireValue,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                      )
                     : _Text(
                         key: ValueKey(place),
                         place: place,
@@ -87,7 +94,7 @@ class _TextState extends ConsumerState<_Text> {
 
   int _positionOf(int? verse) {
     if (verse == null) return 0;
-    final position = widget.chapter.verses.indexWhere((v) => v.number >= verse);
+    final position = widget.chapter.verses.indexWhere((v) => v.last >= verse);
     return position < 0 ? 0 : position;
   }
 
@@ -129,26 +136,31 @@ class _TextState extends ConsumerState<_Text> {
   Widget build(BuildContext context) {
     ref.listen<int?>(listenProvider.select((s) => s.verse), _follow);
     const centre = ValueKey('first verse');
-    return CustomScrollView(
-      key: ValueKey(_first),
-      center: centre,
-      slivers: [
-        SliverPadding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          sliver: SliverList.builder(
-            itemCount: _first,
-            itemBuilder: (context, i) => _row(_first - 1 - i),
+    final rightToLeft =
+        ref.watch(currentTranslationProvider).value?.rightToLeft ?? false;
+    return Directionality(
+      textDirection: rightToLeft ? TextDirection.rtl : TextDirection.ltr,
+      child: CustomScrollView(
+        key: ValueKey(_first),
+        center: centre,
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            sliver: SliverList.builder(
+              itemCount: _first,
+              itemBuilder: (context, i) => _row(_first - 1 - i),
+            ),
           ),
-        ),
-        SliverPadding(
-          key: centre,
-          padding: const EdgeInsets.fromLTRB(6, 0, 6, 30),
-          sliver: SliverList.builder(
-            itemCount: widget.chapter.verses.length - _first,
-            itemBuilder: (context, i) => _row(_first + i),
+          SliverPadding(
+            key: centre,
+            padding: const EdgeInsets.fromLTRB(6, 0, 6, 30),
+            sliver: SliverList.builder(
+              itemCount: widget.chapter.verses.length - _first,
+              itemBuilder: (context, i) => _row(_first + i),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }

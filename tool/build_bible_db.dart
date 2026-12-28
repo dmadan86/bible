@@ -174,13 +174,16 @@ Iterable<ParsedHeading> _inlined(ParsedBook book, int chapter, int verse) =>
 /// Drops the brackets the plain text puts around added words, and spacing.
 String _loose(String text) => text.replaceAll(RegExp(r'[\[\]\s]'), '');
 
-void writeDatabase(File file, List<ParsedBook> books) {
+/// Writes one translation. One for the [world] is downloaded by the app, which
+/// makes the index for the search itself. It has two things more: where joined
+/// verses end, and what the translation calls its books.
+void writeDatabase(File file, List<ParsedBook> books, {bool world = false}) {
   if (file.existsSync()) file.deleteSync();
   final db = sqlite3.open(file.path);
   try {
     db.execute('''
       PRAGMA journal_mode = OFF;
-      PRAGMA user_version = 1;
+      PRAGMA user_version = ${world ? 2 : 1};
       BEGIN;
       CREATE TABLE books (
         id INTEGER PRIMARY KEY,
@@ -195,7 +198,7 @@ void writeDatabase(File file, List<ParsedBook> books) {
         chapter INTEGER NOT NULL,
         verse INTEGER NOT NULL,
         text TEXT NOT NULL,
-        lines_json TEXT
+        lines_json TEXT${world ? ', last INTEGER NOT NULL' : ''}
       );
       CREATE TABLE headings (
         id INTEGER PRIMARY KEY,
@@ -206,13 +209,14 @@ void writeDatabase(File file, List<ParsedBook> books) {
         kind TEXT NOT NULL,
         text TEXT NOT NULL
       );
+      ${world ? '' : '''
       CREATE VIRTUAL TABLE verses_fts USING fts5 (
         text, content = 'verses', content_rowid = 'id'
-      );
+      );'''}
     ''');
     final insertBook = db.prepare('INSERT INTO books VALUES (?, ?, ?, ?, ?)');
     final insertVerse = db.prepare(
-      'INSERT INTO verses VALUES (?, ?, ?, ?, ?, ?)',
+      'INSERT INTO verses VALUES (?, ?, ?, ?, ?, ?${world ? ', ?' : ''})',
     );
     final insertHeading = db.prepare(
       'INSERT INTO headings (book_id, chapter, verse, char_offset, kind, text) '
@@ -223,7 +227,7 @@ void writeDatabase(File file, List<ParsedBook> books) {
       insertBook.execute([
         book.number,
         book.code,
-        book.title,
+        if (world) parsed.name ?? book.title else book.title,
         book.section.name,
         book.chapterCount,
       ]);
@@ -240,6 +244,7 @@ void writeDatabase(File file, List<ParsedBook> books) {
             jsonEncode([
               for (final (offset, level) in verse.lines) [offset, level],
             ]),
+          if (world) verse.last,
         ]);
       }
       for (final heading in parsed.headings) {
@@ -255,8 +260,9 @@ void writeDatabase(File file, List<ParsedBook> books) {
     }
     db.execute('''
       CREATE INDEX headings_by_chapter ON headings (book_id, chapter);
+      ${world ? '' : '''
       INSERT INTO verses_fts (verses_fts) VALUES ('rebuild');
-      INSERT INTO verses_fts (verses_fts) VALUES ('optimize');
+      INSERT INTO verses_fts (verses_fts) VALUES ('optimize');'''}
       COMMIT;
       VACUUM;
     ''');
