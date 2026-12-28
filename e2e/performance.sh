@@ -10,8 +10,10 @@ profile="$2"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 report="$root/e2e-report"
 app_id=com.example.bible_app
-# The target is 2 seconds on a mid-range phone.
-start_limit_ms=2000
+# The target is 2 seconds on a mid-range phone, which only a phone can prove. An
+# emulator on GitHub draws without a graphics chip and took 1.8 to 2.7 seconds on
+# 28 December 2026. This limit is there to notice a start that becomes much slower.
+start_limit_ms=3500
 mkdir -p "$report"
 
 start_ms() {
@@ -42,6 +44,7 @@ fi
   echo "| --- | --- |"
   echo "| First start after installing | $first ms |"
   echo "| Cold start, middle of five | $typical ms (${starts[*]}) |"
+  echo "| Target on a mid-range phone | 2000 ms |"
   echo "| Memory on Home | $((memory_kb / 1024)) MB |"
   echo
 } | tee "$report/performance.md"
