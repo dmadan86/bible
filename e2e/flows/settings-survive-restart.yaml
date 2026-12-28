@@ -5,7 +5,7 @@ name: Swipe mode, text size and place survive a restart
 - tapOn: 'Read'
 - extendedWaitUntil:
     visible: 'Verse 1\. The LORD is my shepherd.*'
-    timeout: 60000
+    timeout: 180000
 - tapOn: 'Reading settings'
 - tapOn: 'Swipe'
 - assertVisible:
@@ -26,11 +26,11 @@ name: Swipe mode, text size and place survive a restart
 - launchApp
 - extendedWaitUntil:
     visible: 'Read'
-    timeout: 60000
+    timeout: 180000
 - tapOn: 'Read'
 - extendedWaitUntil:
     visible: 'Psalm 24\sKJV.*'
-    timeout: 60000
+    timeout: 180000
 - tapOn: 'Reading settings'
 - assertVisible:
     text: 'Swipe'

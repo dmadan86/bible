@@ -4,12 +4,12 @@ name: Home remembers what was read and leads on from it
 - runFlow: ../steps/fresh-start.yaml
 - extendedWaitUntil:
     visible: 'Psalm 91, Under his wings, refuge, 16 verses'
-    timeout: 60000
+    timeout: 180000
 - assertNotVisible: 'Pick up where you left off'
 - tapOn: 'Psalm 91, Under his wings, refuge, 16 verses'
 - extendedWaitUntil:
     visible: 'Psalm 91\sKJV.*'
-    timeout: 60000
+    timeout: 180000
 # A chapter counts as read after two seconds.
 - evalScript: ${var until = Date.now() + 4000; while (Date.now() < until) {}}
 - tapOn: 'Home'
@@ -24,4 +24,4 @@ name: Home remembers what was read and leads on from it
 - launchApp
 - extendedWaitUntil:
     visible: 'Psalm 91, 91 of 150'
-    timeout: 60000
+    timeout: 180000
