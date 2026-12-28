@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:bible_app/ads/ad_rules.dart';
+import 'package:bible_app/ads/ad_source.dart';
 import 'package:bible_app/app/app.dart';
 import 'package:bible_app/bible/bible_database.dart';
 import 'package:bible_app/bible/bible_providers.dart';
@@ -76,6 +78,8 @@ Future<ProviderContainer> pumpApp(
         calendarProvider.overrideWithValue(device),
         sharingProvider.overrideWithValue(device),
         backupFilesProvider.overrideWithValue(device),
+        adSourceProvider.overrideWithValue(device.ads),
+        clockProvider.overrideWithValue(() => device!.time),
         voiceProvider.overrideWithValue(device),
         clipPlayerProvider.overrideWithValue(device.clips),
         voiceFilesProvider.overrideWithValue(device.packs),

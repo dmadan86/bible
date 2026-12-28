@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import 'ads/ad_rules.dart';
 import 'app/app.dart';
 import 'app/asset_licences.dart';
 import 'device/crash_reports.dart';
@@ -22,6 +23,7 @@ Future<void> main() async {
       userDatabaseProvider.overrideWithValue(userDatabase),
     ],
   );
+  container.read(adRulesProvider).opened();
   // Not waited for: the app must open even when this can't.
   container.read(crashReportsProvider.notifier).resume().ignore();
   runApp(

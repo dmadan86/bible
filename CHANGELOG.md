@@ -6,6 +6,7 @@
 - King James Version, World English Bible and Berean Standard Bible, bundled for offline reading.
 - The bars around the text slide away while reading on. Chapters, tabs and pages fade in, and the verse buttons slide in. All of it stays still for people who asked their device for less motion.
 - Listen reads a chapter aloud with the voice of the device, and follows along verse by verse. It stops when the app is left.
+- Ads on phones and tablets: a card at the end of Home, at most twice a day, and one to watch by choice for the Supertonic voices.
 - Voices to download for Listen. Each has a sample to hear first, and works without a connection afterwards.
 - Text glides on without a pause when the finger lifts.
 - Reader with continuous scrolling or chapter swiping, a chapter scrubber, text size and accent settings.

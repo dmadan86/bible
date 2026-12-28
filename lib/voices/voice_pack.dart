@@ -39,6 +39,7 @@ class VoicePack {
     required this.voices,
     required this.licence,
     required this.licenceUrl,
+    this.forAnAd = false,
   });
 
   final String id;
@@ -49,6 +50,9 @@ class VoicePack {
   final List<PackVoiceInfo> voices;
   final String licence;
   final String licenceUrl;
+
+  /// Can be downloaded after watching an ad, where there are ads.
+  final bool forAnAd;
 
   int get bytes => files.fold(0, (sum, file) => sum + file.bytes);
 
@@ -224,6 +228,7 @@ class VoicePack {
           'imitate people',
       licenceUrl:
           'https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE',
+      forAnAd: true,
     ),
     VoicePack(
       id: 'kokoro',

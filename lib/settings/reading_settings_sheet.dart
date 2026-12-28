@@ -1,12 +1,15 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../ads/ad_rules.dart';
+import '../ads/ad_source.dart';
 import '../device/crash_reports.dart';
 import '../theme/accent_theme.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/choice_chips.dart';
+import '../widgets/sheet_parts.dart';
 import 'settings.dart';
 
 Future<void> showReadingSettings(BuildContext context) =>
@@ -102,6 +105,14 @@ class _ReadingSettings extends ConsumerWidget {
                 height: 1.35,
                 color: colors.textMuted,
               ),
+            ),
+          ],
+          if (ref.watch(adPrivacyChoicesProvider).value ?? false) ...[
+            const _Label('Ads'),
+            SheetButton(
+              label: 'Change your privacy choices',
+              onTap: () =>
+                  ref.read(adSourceProvider).showPrivacyChoices().ignore(),
             ),
           ],
         ],

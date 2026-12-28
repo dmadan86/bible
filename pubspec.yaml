@@ -20,6 +20,7 @@ dependencies:
   flutter_svg: ^2.6.0 # MIT
   flutter_tts: ^4.2.5 # MIT
   go_router: ^18.2.1 # BSD-3-Clause
+  google_mobile_ads: ^9.3.0 # Apache-2.0
   material_ui: ^1.14.0 # BSD-3-Clause
   meta: ^1.19.0 # BSD-3-Clause
   path: ^1.9.1 # BSD-3-Clause
