@@ -36,8 +36,11 @@ enum Destination {
       'stroke-linejoin="round">$_shapes</svg>';
 
   /// Write needs the wide working pane, so only the expanded layout lists it.
+  /// Plans stays out of sight until it has something to show.
   static List<Destination> visibleOn(ScreenSize size) => [
     for (final destination in values)
-      if (destination != write || size == ScreenSize.expanded) destination,
+      if (destination != plans &&
+          (destination != write || size == ScreenSize.expanded))
+        destination,
   ];
 }

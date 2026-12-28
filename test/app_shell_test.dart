@@ -34,21 +34,20 @@ void main() {
     expect(ScreenSize.fromWidth(1100), ScreenSize.expanded);
   });
 
-  testWidgets('phone has five tabs along the bottom', (tester) async {
+  testWidgets('phone has four tabs along the bottom', (tester) async {
     await pumpApp(tester, size: phone);
     expect(navigationLabels(tester), [
       'Home',
       'Read',
       'Listen',
-      'Plans',
       'Mine',
     ]);
     expect(tester.getTopLeft(navigationItem('Home')).dy, greaterThan(700));
   });
 
-  testWidgets('tablet has the same five in a 76 px rail', (tester) async {
+  testWidgets('tablet has the same four in a 76 px rail', (tester) async {
     await pumpApp(tester, size: tablet);
-    expect(navigationLabels(tester), hasLength(5));
+    expect(navigationLabels(tester), hasLength(4));
     expect(tester.getRect(navigationItem('Mine')).right, lessThan(76));
   });
 
@@ -59,7 +58,6 @@ void main() {
       'Read',
       'Write',
       'Listen',
-      'Plans',
       'Mine',
     ]);
   });
@@ -77,11 +75,11 @@ void main() {
 
   testWidgets('open tab survives a change of layout', (tester) async {
     await pumpApp(tester, size: phone);
-    await tester.tap(navigationItem('Plans'));
+    await tester.tap(navigationItem('Mine'));
     await tester.pumpAndSettle();
     tester.view.physicalSize = desktop;
     await tester.pumpAndSettle();
-    expect(selectedLabel(tester), 'Plans');
+    expect(selectedLabel(tester), 'Mine');
   });
 
   testWidgets('switching accent recolours the shell', (tester) async {

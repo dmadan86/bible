@@ -6,10 +6,6 @@ name: Every tab opens
 - assertVisible:
     text: 'Listen'
     selected: true
-- tapOn: 'Plans'
-- assertVisible:
-    text: 'Plans'
-    selected: true
 - tapOn: 'Mine'
 - assertVisible:
     text: 'Mine'

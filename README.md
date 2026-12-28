@@ -16,7 +16,7 @@
   <img src="docs/images/settings.png" width="30%" alt="Reading settings: scroll or swipe, text size, accent" />
 </p>
 
-> **Status: early development.** The app has no final name yet and is not in any store. Home, reading and Mine work. Listen, Plans and Write are empty screens for now.
+> **Status: early development.** The app has no final name yet and is not in any store. Home, reading and Mine work. Listen and Write are empty screens for now, and Plans is hidden.
 
 ## Why this app?
 
