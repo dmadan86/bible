@@ -152,8 +152,7 @@ class Backup {
       chaptersRead: {
         for (final (place, row) in rows('chapters_read'))
           if (row case {'verses': final String verses})
-            if (ChapterRead.parse(verses) case final read?)
-              place.wholeChapter: read,
+            place.wholeChapter: ?ChapterRead.parse(verses),
       },
       reminders: [
         for (final (place, row) in rows('reminders'))

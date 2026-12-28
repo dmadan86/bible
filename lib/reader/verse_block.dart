@@ -56,15 +56,14 @@ class VerseBlock extends StatelessWidget {
       button: onTap != null,
       selected: selected,
       label: [
-        'Verse ${verse.number}. ${verse.text}',
+        'Verse ${verse.number}. ${Verse.spoken(verse.text)}',
         if (marks.highlighted) 'Highlighted.',
         ?marks.spokenBookmark,
         if (marks.hasNote) 'Has a note.',
       ].join(' '),
       onTap: onTap,
       excludeSemantics: true,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: _Pressable(
         onTap: onTap,
         child: AnimatedContainer(
           duration: Motion.of(context, Motion.quick),
@@ -230,4 +229,47 @@ class HeadingText extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Takes taps, and the Enter key from people who use a keyboard, who see a
+/// frame around the verse they are at.
+class _Pressable extends StatefulWidget {
+  const _Pressable({required this.onTap, required this.child});
+
+  final VoidCallback? onTap;
+  final Widget child;
+
+  @override
+  State<_Pressable> createState() => _PressableState();
+}
+
+class _PressableState extends State<_Pressable> {
+  bool _focused = false;
+
+  late final _actions = <Type, Action<Intent>>{
+    ActivateIntent: CallbackAction<ActivateIntent>(
+      onInvoke: (_) => widget.onTap?.call(),
+    ),
+  };
+
+  @override
+  Widget build(BuildContext context) => FocusableActionDetector(
+    enabled: widget.onTap != null,
+    actions: _actions,
+    onShowFocusHighlight: (focused) => setState(() => _focused = focused),
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: widget.onTap,
+      child: _focused
+          ? DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                border: Border.all(color: AppColors.of(context).accent),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: widget.child,
+            )
+          : widget.child,
+    ),
+  );
 }

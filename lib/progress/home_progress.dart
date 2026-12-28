@@ -86,6 +86,8 @@ class _Testament extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     return Semantics(
+      container: true,
+      header: true,
       label: '$title, ${progress.percent} read',
       excludeSemantics: true,
       child: Row(
@@ -176,7 +178,7 @@ class _SectionTile extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: [
-                Color.alphaBlend(color.withValues(alpha: 0.34), colors.surface),
+                Color.alphaBlend(color.withValues(alpha: 0.26), colors.surface),
                 Color.alphaBlend(color.withValues(alpha: 0.12), colors.surface),
               ],
             ),
@@ -201,7 +203,7 @@ class _SectionTile extends StatelessWidget {
                             style: AppType.sans(
                               size: 16,
                               weight: FontWeight.w600,
-                              color: color,
+                              color: sectionTextColor(section),
                             ),
                           ),
                         ),

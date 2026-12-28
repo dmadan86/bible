@@ -91,6 +91,7 @@ class ProgressScreen extends ConsumerWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Semantics(
+                                    container: true,
                                     header: true,
                                     child: Text(
                                       section.title,
@@ -146,7 +147,11 @@ class _BookProgress extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          MergeSemantics(
+          Semantics(
+            container: true,
+            header: true,
+            label: '${book.title}, ${progress.percent} read',
+            excludeSemantics: true,
             child: Row(
               spacing: 12,
               children: [

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -84,16 +85,23 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         return ClipRect(
           child: Stack(
             children: [
+              // Screen readers come to the bar and to the buttons for a verse
+              // first: the text after them has no end.
               Positioned.fill(
-                child: _Text(
-                  padding:
-                      _textPadding +
-                      sides +
-                      room +
-                      // The buttons for a selected verse float over the text.
-                      const EdgeInsets.only(bottom: VerseActions.height),
-                  margin: margin,
-                  room: room,
+                child: Semantics(
+                  sortKey: const OrdinalSortKey(2),
+                  container: true,
+                  explicitChildNodes: true,
+                  child: _Text(
+                    padding:
+                        _textPadding +
+                        sides +
+                        room +
+                        // The buttons for a selected verse float over the text.
+                        const EdgeInsets.only(bottom: VerseActions.height),
+                    margin: margin,
+                    room: room,
+                  ),
                 ),
               ),
               Positioned(
@@ -101,7 +109,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                 left: margin,
                 right: margin,
                 height: top,
-                child: const _SlidingHeader(),
+                child: Semantics(
+                  sortKey: const OrdinalSortKey(0),
+                  container: true,
+                  explicitChildNodes: true,
+                  child: const _SlidingHeader(),
+                ),
               ),
               Positioned(
                 left: margin,
@@ -312,7 +325,13 @@ class _SelectedVerseActions extends ConsumerWidget {
       animation: scope.bars.shown,
       builder: (context, child) => Transform.translate(
         offset: Offset(0, -scope.roomBelow(context)),
-        child: child,
+        // Not around the buttons' old place, where no tap would reach them.
+        child: Semantics(
+          sortKey: const OrdinalSortKey(1),
+          container: true,
+          explicitChildNodes: true,
+          child: child,
+        ),
       ),
       child: AnimatedSwitcher(
         duration: Motion.of(context, Motion.quick),

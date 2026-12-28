@@ -14,3 +14,7 @@ Color sectionColor(Section section) => switch (section) {
   Section.letter => const Color(0xFF3FD8D4),
   Section.revelation => const Color(0xFFF08CFF),
 };
+
+/// [sectionColor], light enough for text on a surface tinted with it.
+Color sectionTextColor(Section section) =>
+    Color.lerp(sectionColor(section), const Color(0xFFFFFFFF), 0.3)!;

@@ -158,6 +158,7 @@ class _VoicesSheetState extends ConsumerState<VoicesSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Semantics(
+                      container: true,
                       header: true,
                       child: Text(
                         pack.name,

@@ -70,9 +70,8 @@ class UserDatabase {
     for (final row in _db.select(
       'SELECT book, chapter, seen FROM chapters_read WHERE deleted_at IS NULL',
     ))
-      if (ChapterRead.parse(row['seen'] as String) case final read?)
-        Reference(Book.fromCode(row['book'] as String)!, row['chapter'] as int):
-            read,
+      Reference(Book.fromCode(row['book'] as String)!, row['chapter'] as int):
+          ?ChapterRead.parse(row['seen'] as String),
   };
 
   void setChapterRead(Reference chapter, ChapterRead read) => _db.execute(

@@ -19,6 +19,9 @@ class Verse {
   final int number;
   final String text;
   final List<VerseLine> lines;
+
+  /// [text] for screen readers, without the printed paragraph signs.
+  static String spoken(String text) => text.replaceAll(RegExp('¶ ?'), '');
 }
 
 enum HeadingKind {

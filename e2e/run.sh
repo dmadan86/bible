@@ -36,6 +36,18 @@ case "$platform" in
       for package in $stuck; do adb shell am force-stop "$package"; done
       sleep 3
     done
+    # On a new emulator the first app with ads makes Google Play services fetch
+    # parts of itself and start again, and Android stops the app along with it.
+    # Let that happen before the flows.
+    services() { adb shell pidof com.google.android.gms.persistent | tr -d '\r' || true; }
+    before="$(services)"
+    adb shell am start -W -n "$app_id/.MainActivity"
+    for _ in $(seq 1 12); do
+      sleep 5
+      [ "$(services)" != "$before" ] && break
+    done
+    sleep 5
+    adb shell am force-stop "$app_id"
     ;;
   ios)
     app_id=com.example.bibleApp

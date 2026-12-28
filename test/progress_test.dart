@@ -5,7 +5,6 @@ import 'package:bible_app/bible/reference.dart';
 import 'package:bible_app/progress/chapter_read.dart';
 import 'package:bible_app/progress/progress.dart';
 import 'package:bible_app/reader/reader_controller.dart';
-import 'package:bible_app/reader/reader_screen.dart';
 import 'package:bible_app/shell/navigation_item.dart';
 import 'package:bible_app/theme/section_colors.dart';
 import 'package:bible_app/user/backup.dart';
