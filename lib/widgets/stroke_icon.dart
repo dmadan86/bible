@@ -10,6 +10,7 @@ class StrokeIcon extends StatelessWidget {
     super.key,
   });
 
+  static const back = '<path d="M15 5l-7 7 7 7"/>';
   static const search =
       '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';
   static const bell =

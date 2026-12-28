@@ -24,3 +24,6 @@ name: A highlight and a note survive a restart
 - extendedWaitUntil:
     visible: 'Verse 4\. Yea.* Highlighted\. Has a note\.'
     timeout: 180000
+- tapOn: 'Mine'
+- assertVisible: 'Psalm 23:4\. Yea.* Note: He becomes thou'
+- takeScreenshot: e2e-report/mine

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../app/routes.dart';
 import '../bible/reference.dart';
 import '../reader/reader_controller.dart';
 import '../reader/reminder_sheets.dart';
@@ -9,7 +10,7 @@ import '../settings/settings.dart';
 import '../shell/destination.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
-import '../widgets/app_message.dart';
+import '../widgets/round_button.dart';
 import '../widgets/stroke_icon.dart';
 import 'hero_banner.dart';
 import 'home_content.dart';
@@ -21,7 +22,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final banners = ref.watch(threadBannersProvider).value ?? const [];
+    final threads = ref.watch(threadsProvider).value ?? const [];
     final collections = ref.watch(collectionsProvider).value ?? const [];
     final recent = ref.watch(continueReadingProvider);
     final related = ref.watch(relatedProvider).value;
@@ -45,14 +46,15 @@ class HomeScreen extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 spacing: 30,
                 children: [
-                  if (banners.isNotEmpty)
+                  if (threads.isNotEmpty)
                     SidewaysRow(
                       children: [
-                        for (final banner in banners)
+                        for (final thread in threads)
                           HeroBanner(
-                            banner: banner,
+                            banner: thread.banner,
                             accent: accent,
-                            onTap: () => open(banner.start),
+                            onTap: () =>
+                                context.go(AppRoutes.thread(thread.id)),
                           ),
                       ],
                     ),
@@ -119,59 +121,17 @@ class _Header extends StatelessWidget {
               ),
             ),
           ),
-          _RoundButton(
+          RoundButton(
             label: 'Search',
             shapes: StrokeIcon.search,
-            onTap: () => appMessenger(context)("Search isn't ready yet."),
+            onTap: () => context.go(AppRoutes.search),
           ),
-          _RoundButton(
+          RoundButton(
             label: 'Reminders',
             shapes: StrokeIcon.bell,
             onTap: () => showReminders(context),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _RoundButton extends StatelessWidget {
-  const _RoundButton({
-    required this.label,
-    required this.shapes,
-    required this.onTap,
-  });
-
-  final String label;
-  final String shapes;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    return Semantics(
-      button: true,
-      label: label,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: InkResponse(
-        onTap: onTap,
-        radius: 22,
-        child: SizedBox.square(
-          dimension: 48,
-          child: Center(
-            child: Container(
-              width: 44,
-              height: 44,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: colors.surface,
-                shape: BoxShape.circle,
-              ),
-              child: StrokeIcon(shapes, color: colors.text),
-            ),
-          ),
-        ),
       ),
     );
   }
