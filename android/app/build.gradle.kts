@@ -6,7 +6,8 @@ plugins {
 
 android {
     namespace = "com.example.bible_app"
-    compileSdk = flutter.compileSdkVersion
+    // The notification package needs 37; Flutter's own default is still 36.
+    compileSdk = maxOf(37, flutter.compileSdkVersion)
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
