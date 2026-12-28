@@ -24,9 +24,18 @@ fi
 case "$platform" in
   android)
     app_id=com.example.bible_app
-    # A slow emulator can show "System UI isn't responding" on top of the app.
     adb shell settings put global hide_error_dialogs 1
     adb install -r "$app"
+    # A freshly started emulator can already show "Pixel Launcher isn't responding",
+    # which would cover the app in every flow. Stop whatever is stuck.
+    for _ in $(seq 1 10); do
+      stuck="$(adb shell dumpsys window windows | tr -d '\r' |
+        sed -n 's/.*Application Not Responding: \([A-Za-z0-9._]*\).*/\1/p' | sort -u)"
+      [ -z "$stuck" ] && break
+      echo "Not responding: $stuck"
+      for package in $stuck; do adb shell am force-stop "$package"; done
+      sleep 3
+    done
     ;;
   ios)
     app_id=com.example.bibleApp
