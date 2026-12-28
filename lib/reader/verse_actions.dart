@@ -5,9 +5,12 @@ import '../bible/bible_providers.dart';
 import '../bible/reference.dart';
 import '../device/calendar.dart';
 import '../theme/app_colors.dart';
+import '../user/bookmark.dart';
 import '../user/verse_marks.dart';
 import '../widgets/app_message.dart';
+import '../widgets/bookmark_sign.dart';
 import '../widgets/stroke_icon.dart';
+import 'bookmark_sheet.dart';
 import 'note_sheet.dart';
 import 'reminder_sheets.dart';
 import 'share_sheet.dart';
@@ -95,7 +98,8 @@ class VerseActions extends ConsumerWidget {
               'Bookmark',
               StrokeIcon.bookmark,
               active: marks.bookmarked,
-              onTap: () => controller.toggleBookmark(verse),
+              look: marks.bookmark,
+              onTap: () => showBookmark(context, ref, verse),
             ),
             _Action(
               'Remind',
@@ -129,7 +133,13 @@ class VerseActions extends ConsumerWidget {
 }
 
 class _Action extends StatelessWidget {
-  const _Action(this.label, this.shapes, {required this.onTap, this.active});
+  const _Action(
+    this.label,
+    this.shapes, {
+    required this.onTap,
+    this.active,
+    this.look,
+  });
 
   final String label;
   final String shapes;
@@ -137,6 +147,9 @@ class _Action extends StatelessWidget {
 
   /// Whether the verse carries this mark. Null for actions that leave none.
   final bool? active;
+
+  /// Takes the place of the icon, once there is a bookmark.
+  final BookmarkLook? look;
 
   @override
   Widget build(BuildContext context) {
@@ -154,7 +167,12 @@ class _Action extends StatelessWidget {
           excludeSemantics: true,
           onTap: onTap,
           child: Material(
-            color: on ? colors.accent : Colors.transparent,
+            color: switch (look) {
+              // An emoji keeps its own colours, so it gets a quiet ground.
+              BookmarkLook(emoji: _?) => colors.accentTint,
+              final look? => look.color.on(colors),
+              null => on ? colors.accent : Colors.transparent,
+            },
             borderRadius: BorderRadius.circular(24),
             child: InkWell(
               borderRadius: BorderRadius.circular(24),
@@ -162,10 +180,13 @@ class _Action extends StatelessWidget {
               child: SizedBox(
                 height: 48,
                 child: Center(
-                  child: StrokeIcon(
-                    shapes,
-                    color: on ? colors.onAccent : colors.text,
-                  ),
+                  child: switch (look) {
+                    final look? => BookmarkSign(look, color: colors.onAccent),
+                    null => StrokeIcon(
+                      shapes,
+                      color: on ? colors.onAccent : colors.text,
+                    ),
+                  },
                 ),
               ),
             ),

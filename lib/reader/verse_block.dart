@@ -4,6 +4,7 @@ import '../bible/chapter.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
 import '../user/verse_marks.dart';
+import '../widgets/bookmark_sign.dart';
 import '../widgets/stroke_icon.dart';
 import 'scripture_text.dart';
 
@@ -53,7 +54,7 @@ class VerseBlock extends StatelessWidget {
       label: [
         'Verse ${verse.number}. ${verse.text}',
         if (marks.highlighted) 'Highlighted.',
-        if (marks.bookmarked) 'Bookmarked.',
+        ?marks.spokenBookmark,
         if (marks.hasNote) 'Has a note.',
       ].join(' '),
       onTap: onTap,
@@ -93,12 +94,18 @@ class VerseBlock extends StatelessWidget {
                       ),
                     ),
                     for (final sign in [
-                      if (marks.bookmarked) StrokeIcon.bookmark,
-                      if (marks.hasNote) StrokeIcon.note,
+                      if (marks.bookmark case final look?)
+                        BookmarkSign(look, size: 12),
+                      if (marks.hasNote)
+                        StrokeIcon(
+                          StrokeIcon.note,
+                          size: 12,
+                          color: colors.accent,
+                        ),
                     ])
                       Padding(
                         padding: const EdgeInsets.only(top: 3),
-                        child: StrokeIcon(sign, size: 12, color: colors.accent),
+                        child: sign,
                       ),
                   ],
                 ),

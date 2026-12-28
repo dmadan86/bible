@@ -25,6 +25,8 @@ class StrokeIcon extends StatelessWidget {
   static const calendar =
       '<rect x="4" y="5" width="16" height="15" rx="2"/>'
       '<path d="M4 10h16M8 3v4M16 3v4"/>';
+  static const sort = '<path d="M8 5v14M4 15l4 4 4-4M14 6h7M14 12h5M14 18h3"/>';
+  static const backup = '<path d="M12 4v11M8 11l4 4 4-4M5 16v4h14v-4"/>';
   static const share = '<path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"/>';
 
   final String shapes;

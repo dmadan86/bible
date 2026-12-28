@@ -1,0 +1,28 @@
+appId: ${APP_ID}
+name: A bookmark keeps its look and can be found by it
+---
+- runFlow: ../steps/fresh-start.yaml
+- tapOn: 'Read'
+- extendedWaitUntil:
+    visible: 'Verse 1\. The LORD is my shepherd.*'
+    timeout: 180000
+- tapOn: 'Verse 1\. The LORD.*'
+- tapOn: 'Bookmark'
+- tapOn: 'Blue'
+- takeScreenshot: e2e-report/bookmark
+- tapOn: 'Done'
+- tapOn: 'Verse 4\. Yea.*'
+- tapOn: 'Bookmark'
+- tapOn: '🙏'
+- tapOn: 'Done'
+- assertVisible: 'Verse 1\. The LORD.* Bookmarked, Blue\.'
+- tapOn: 'Mine'
+- tapOn: 'Bookmarks'
+- assertVisible: 'Psalm 23:4\..*'
+- takeScreenshot: e2e-report/bookmarks
+- tapOn: 'Only Blue'
+- assertVisible: 'Psalm 23:1\..*'
+- assertNotVisible: 'Psalm 23:4\..*'
+- tapOn: 'Backup'
+- assertVisible: 'Save a backup'
+- takeScreenshot: e2e-report/backup

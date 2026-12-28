@@ -5,8 +5,10 @@ import 'package:bible_app/reader/reader_controller.dart';
 import 'package:bible_app/reader/reader_screen.dart';
 import 'package:bible_app/settings/settings.dart';
 import 'package:bible_app/shell/navigation_item.dart';
+import 'package:bible_app/user/bookmark.dart';
 import 'package:bible_app/user/user_database.dart';
 import 'package:bible_app/user/verse_marks.dart';
+import 'package:bible_app/widgets/bookmark_sign.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,7 +31,7 @@ Future<ProviderContainer> openMine(
   addTearDown(user.close);
   if (marked) {
     user
-      ..setBookmarked(john, true)
+      ..setBookmark(john, BookmarkLook.plain)
       ..setNote(psalm, 'He becomes thou')
       ..setHighlighted(genesis, true);
   }
@@ -59,15 +61,37 @@ void main() {
     expect(find.text('No notes yet.'), findsOneWidget);
   });
 
-  testWidgets('lists marked verses in the order of the Bible', (tester) async {
+  testWidgets('sorts by date, or in the order of the Bible', (tester) async {
     final semantics = tester.ensureSemantics();
     await openMine(tester);
-    final tops = [
-      row(r'Genesis 1:1\. In the beginning.* Highlighted\.$'),
-      row(r'Psalm 23:4\. Yea.* Note: He becomes thou$'),
-      row(r'John 3:16\. .*For God so loved.* Bookmarked\.$'),
-    ].map((finder) => tester.getTopLeft(finder).dy).toList();
-    expect(tops, [...tops]..sort());
+    final places = {
+      'Genesis': row(r'Genesis 1:1\. In the beginning.* Highlighted\.$'),
+      'Psalm': row(r'Psalm 23:4\. Yea.* Note: He becomes thou$'),
+      'John': row(r'John 3:16\. .*For God so loved.* Bookmarked\.$'),
+    };
+    List<String> shown() => places.keys.toList()
+      ..sort(
+        (a, b) => tester
+            .getTopLeft(places[a]!)
+            .dy
+            .compareTo(tester.getTopLeft(places[b]!).dy),
+      );
+    expect(shown(), ['Genesis', 'Psalm', 'John']);
+    final dates = find.textContaining(RegExp(r', 20\d\d$'));
+    expect(dates, findsNWidgets(3));
+    for (var i = 0; i < 3; i++) {
+      expect(tester.getTopRight(dates.at(i)).dx, phone.width - 20);
+    }
+    for (final (order, expected) in [
+      ('Oldest first', ['John', 'Psalm', 'Genesis']),
+      ('Order of the Bible', ['Genesis', 'Psalm', 'John']),
+    ]) {
+      await tester.tap(find.bySemanticsLabel(RegExp('^Sort')));
+      await tester.pumpAndSettle();
+      expect(tester.getSize(find.byType(BottomSheet)).width, phone.width);
+      await choose(tester, order);
+      expect(shown(), expected, reason: order);
+    }
     expect(find.text('He becomes thou'), findsOneWidget);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     semantics.dispose();
@@ -93,6 +117,39 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('bookmarks can be narrowed to one look', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final container = await openMine(tester);
+    await choose(tester, 'Bookmarks');
+    // Nothing to choose from while they all look the same.
+    expect(find.byType(BookmarkLooks), findsNothing);
+    final marks = container.read(marksProvider.notifier)
+      ..setBookmark(psalm, const BookmarkLook.color(BookmarkColor.red))
+      ..setBookmark(genesis, BookmarkLook.lastCharacterOf('🙏')!);
+    await tester.pumpAndSettle();
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+
+    Future<void> only(String look) async {
+      await tester.tap(find.bySemanticsLabel('Only $look'));
+      await tester.pumpAndSettle();
+    }
+
+    await only('Red');
+    expect(row('Psalm 23:4'), findsOneWidget);
+    expect(row('John 3:16'), findsNothing);
+    await only('🙏');
+    expect(row('Genesis 1:1'), findsOneWidget);
+    expect(row('Psalm 23:4'), findsNothing);
+    // Tapped again, it shows all of them. So does losing the last of its kind.
+    await only('🙏');
+    expect(row('Psalm 23:4'), findsOneWidget);
+    await only('🙏');
+    marks.removeBookmark(genesis);
+    await tester.pumpAndSettle();
+    expect(row('John 3:16'), findsOneWidget);
+    semantics.dispose();
+  });
+
   testWidgets('a verse opens in the reader', (tester) async {
     final container = await openMine(tester);
     await tester.tap(find.text('John 3:16'));
@@ -103,7 +160,7 @@ void main() {
 
   testWidgets('follows marks as they change', (tester) async {
     final container = await openMine(tester);
-    container.read(marksProvider.notifier).toggleBookmark(john);
+    container.read(marksProvider.notifier).removeBookmark(john);
     await tester.pumpAndSettle();
     expect(find.text('John 3:16'), findsNothing);
   });

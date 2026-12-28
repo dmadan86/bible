@@ -15,6 +15,17 @@ enum ReadingMode {
   final String description;
 }
 
+/// How the list of marked verses is sorted.
+enum MineOrder {
+  newest('Newest first'),
+  oldest('Oldest first'),
+  bible('Order of the Bible');
+
+  const MineOrder(this.label);
+
+  final String label;
+}
+
 @immutable
 class Settings {
   const Settings({
@@ -22,6 +33,7 @@ class Settings {
     this.readingMode = ReadingMode.scroll,
     this.textSize = 16,
     this.translationId = 'kjv',
+    this.mineOrder = MineOrder.newest,
   });
 
   static const minTextSize = 14;
@@ -33,18 +45,21 @@ class Settings {
   /// Size of scripture, before the system text scale is applied.
   final int textSize;
   final String translationId;
+  final MineOrder mineOrder;
 
   Settings copyWith({
     AccentTheme? accent,
     ReadingMode? readingMode,
     int? textSize,
     String? translationId,
+    MineOrder? mineOrder,
   }) {
     return Settings(
       accent: accent ?? this.accent,
       readingMode: readingMode ?? this.readingMode,
       textSize: textSize ?? this.textSize,
       translationId: translationId ?? this.translationId,
+      mineOrder: mineOrder ?? this.mineOrder,
     );
   }
 }
@@ -73,6 +88,9 @@ class SettingsController extends Notifier<Settings> {
               ?.clamp(Settings.minTextSize, Settings.maxTextSize) ??
           defaults.textSize,
       translationId: store.read('translation') ?? defaults.translationId,
+      mineOrder:
+          MineOrder.values.asNameMap()[store.read('mine_order')] ??
+          defaults.mineOrder,
     );
   }
 
@@ -95,6 +113,11 @@ class SettingsController extends Notifier<Settings> {
   void setTranslation(String id) {
     state = state.copyWith(translationId: id);
     _store.write('translation', id);
+  }
+
+  void setMineOrder(MineOrder order) {
+    state = state.copyWith(mineOrder: order);
+    _store.write('mine_order', order.name);
   }
 }
 
