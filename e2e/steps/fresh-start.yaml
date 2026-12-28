@@ -18,18 +18,18 @@ name: Start the app as if it was just installed
     times: 6
     while:
       notVisible:
-        text: 'Plans'
+        text: 'Mine'
         selected: true
     commands:
-      - tapOn: 'Plans'
+      - tapOn: 'Mine'
       - extendedWaitUntil:
           visible:
-            text: 'Plans'
+            text: 'Mine'
             selected: true
           timeout: 30000
           optional: true
 - assertVisible:
-    text: 'Plans'
+    text: 'Mine'
     selected: true
 - repeat:
     times: 6

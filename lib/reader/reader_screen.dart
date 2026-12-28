@@ -2,18 +2,20 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../bible/bible_providers.dart';
 import '../bible/reference.dart';
-import '../settings/reading_settings_sheet.dart';
+import '../listen/listen_controller.dart';
 import '../settings/settings.dart';
 import '../shell/bars.dart';
+import '../shell/destination.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
 import '../theme/motion.dart';
 import '../user/reading_progress.dart';
-import 'book_picker.dart';
+import 'chapter_header.dart';
 import 'chapter_scrubber.dart';
 import 'paged_text.dart';
 import 'reader_controller.dart';
@@ -74,7 +76,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             .max(0, (constraints.maxWidth - _maxWidth) / 2)
             .toDouble();
         final sides = EdgeInsets.symmetric(horizontal: margin);
-        final top = _Header.heightOf(context);
+        final top = ChapterHeader.heightOf(context);
         final bottom = MediaQuery.paddingOf(context).bottom;
         final room = EdgeInsets.only(top: top, bottom: bottom);
         return ClipRect(
@@ -241,17 +243,32 @@ class _BelowHeader extends CustomClipper<Rect> {
       shown != oldClipper.shown || height != oldClipper.height;
 }
 
-class _SlidingHeader extends StatelessWidget {
+class _SlidingHeader extends ConsumerWidget {
   const _SlidingHeader();
 
+  /// Starts at the selected verse, or else at the top of the chapter.
+  void _listen(BuildContext context, WidgetRef ref) {
+    final ReaderState(:place, :selected) = ref.read(readerProvider);
+    ref
+        .read(listenProvider.notifier)
+        .play(from: selected?.wholeChapter == place ? selected : place);
+    context.go(Destination.listen.path);
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final shown = BarsScope.of(context).bars.shown;
     return SlideTransition(
       position: shown.drive(
         Tween(begin: const Offset(0, -1), end: Offset.zero),
       ),
-      child: FadeTransition(opacity: shown, child: const _Header()),
+      child: FadeTransition(
+        opacity: shown,
+        child: ChapterHeader(
+          place: ref.watch(readerProvider.select((state) => state.place)),
+          onPlay: () => _listen(context, ref),
+        ),
+      ),
     );
   }
 }
@@ -319,97 +336,6 @@ class _SelectedVerseActions extends ConsumerWidget {
                 ),
                 child: VerseActions(verse: selected),
               ),
-      ),
-    );
-  }
-}
-
-class _Header extends ConsumerWidget {
-  const _Header();
-
-  static const _titleSize = 22.0;
-
-  /// The text underneath has to know this before the header is laid out.
-  static double heightOf(BuildContext context) =>
-      16 +
-      math.max(44, MediaQuery.textScalerOf(context).scale(_titleSize) * 1.4);
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = AppColors.of(context);
-    final place = ref.watch(readerProvider.select((state) => state.place));
-    final translation = ref.watch(currentTranslationProvider).value;
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 10, 14, 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Semantics(
-                button: true,
-                hint: 'Choose book and chapter',
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(10),
-                  onTap: () => showBookPicker(context),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    // Very large text shrinks to fit rather than wrapping.
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        spacing: 8,
-                        children: [
-                          Text(
-                            place.title,
-                            style: AppType.serif(
-                              size: _titleSize,
-                              weight: FontWeight.w500,
-                              color: colors.text,
-                            ),
-                          ),
-                          Text(
-                            translation?.abbreviation ?? '',
-                            style: AppType.sans(
-                              size: 12.5,
-                              weight: FontWeight.w600,
-                              letterSpacing: 0.75,
-                              color: colors.accent,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          Semantics(
-            button: true,
-            label: 'Reading settings',
-            excludeSemantics: true,
-            onTap: () => showReadingSettings(context),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(22),
-              onTap: () => showReadingSettings(context),
-              child: SizedBox.square(
-                dimension: 44,
-                child: Center(
-                  child: Text(
-                    'Aa',
-                    textScaler: TextScaler.noScaling,
-                    style: AppType.serif(size: 18, color: colors.text),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

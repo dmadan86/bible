@@ -63,46 +63,20 @@ class _VerseRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final verse = chapter.verses[position];
-    final reference = Reference(place.book, place.chapter, verse.number);
-    final isLast = position == chapter.verses.length - 1;
+    final number = chapter.verses[position].number;
+    final reference = Reference(place.book, place.chapter, number);
     final selected = ref.watch(
       readerProvider.select((state) => state.selected == reference),
     );
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final heading in chapter.headings)
-            if (heading.offset == 0 && heading.verse == verse.number)
-              _outside(heading),
-          VerseBlock(
-            verse: verse,
-            textSize: ref
-                .watch(settingsProvider.select((s) => s.textSize))
-                .toDouble(),
-            headings: [
-              for (final heading in chapter.headings)
-                if (heading.offset > 0 && heading.verse == verse.number)
-                  heading,
-            ],
-            selected: selected,
-            marks: ref.watch(
-              marksProvider.select(
-                (marks) => marks[reference] ?? VerseMarks.none,
-              ),
-            ),
-            onTap: () {
-              ref.read(readerProvider.notifier).toggleVerse(reference);
-              if (!selected) _keepAboveActions(context);
-            },
-          ),
-          if (isLast)
-            for (final heading in chapter.headings)
-              if (heading.verse > verse.number) _outside(heading),
-        ],
-      ),
+    return ChapterVerse(
+      place: place,
+      chapter: chapter,
+      position: position,
+      selected: selected,
+      onTap: () {
+        ref.read(readerProvider.notifier).toggleVerse(reference);
+        if (!selected) _keepAboveActions(context);
+      },
     );
   }
 
@@ -128,6 +102,63 @@ class _VerseRow extends ConsumerWidget {
     } else {
       position.animateTo(target, duration: duration, curve: Motion.curve);
     }
+  }
+}
+
+/// One verse of a chapter, with the headings around it.
+class ChapterVerse extends ConsumerWidget {
+  const ChapterVerse({
+    required this.place,
+    required this.chapter,
+    required this.position,
+    required this.selected,
+    required this.onTap,
+    super.key,
+  });
+
+  final Reference place;
+  final Chapter chapter;
+  final int position;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final verse = chapter.verses[position];
+    final reference = Reference(place.book, place.chapter, verse.number);
+    final isLast = position == chapter.verses.length - 1;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 6),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final heading in chapter.headings)
+            if (heading.offset == 0 && heading.verse == verse.number)
+              _outside(heading),
+          VerseBlock(
+            verse: verse,
+            textSize: ref
+                .watch(settingsProvider.select((s) => s.textSize))
+                .toDouble(),
+            headings: [
+              for (final heading in chapter.headings)
+                if (heading.offset > 0 && heading.verse == verse.number)
+                  heading,
+            ],
+            selected: selected,
+            marks: ref.watch(
+              marksProvider.select(
+                (marks) => marks[reference] ?? VerseMarks.none,
+              ),
+            ),
+            onTap: onTap,
+          ),
+          if (isLast)
+            for (final heading in chapter.headings)
+              if (heading.verse > verse.number) _outside(heading),
+        ],
+      ),
+    );
   }
 
   Widget _outside(Heading heading) => Padding(
