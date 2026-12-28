@@ -6,7 +6,6 @@ import 'package:bible_app/bible/chapter.dart';
 import 'package:bible_app/bible/reference.dart';
 import 'package:bible_app/device/calendar.dart';
 import 'package:bible_app/reader/reader_controller.dart';
-import 'package:bible_app/reader/scrolling_text.dart';
 import 'package:bible_app/reader/verse_actions.dart';
 import 'package:bible_app/reader/verse_block.dart';
 import 'package:bible_app/reader/verse_card.dart';
@@ -93,8 +92,8 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.widgetWithText(NavigationItem, 'Read'));
     await tester.pumpAndSettle();
-    final page = tester.getRect(find.byType(ScrollingText));
-    await tester.tapAt(Offset(120, page.bottom - 30));
+    final tabs = tester.getRect(find.widgetWithText(NavigationItem, 'Read'));
+    await tester.tapAt(Offset(120, tabs.top - 30));
     await tester.pumpAndSettle();
     final chosen = find.byWidgetPredicate((w) => w is VerseBlock && w.selected);
     expect(

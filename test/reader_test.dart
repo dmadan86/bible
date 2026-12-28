@@ -55,7 +55,7 @@ class _FailingStore extends ProjectBibleStore {
 void main() {
   testWidgets('opens at Psalm 23 in the King James Version', (tester) async {
     await openReader(tester);
-    expect(find.text('Psalm 23'), findsOneWidget);
+    expect(find.text('Psalm 23').hitTestable(), findsOneWidget);
     expect(find.text('KJV'), findsOneWidget);
     // Psalm 24, further down the page, has the same title.
     expect(find.text('A PSALM OF DAVID').first, findsOneWidget);
@@ -167,7 +167,7 @@ void main() {
       expect(find.byType(PagedText), findsOneWidget);
       await tester.fling(find.byType(PagedText), const Offset(-300, 0), 1000);
       await tester.pumpAndSettle();
-      expect(find.text('Psalm 24'), findsOneWidget);
+      expect(find.text('Psalm 24').hitTestable(), findsOneWidget);
       await tester.fling(find.byType(PagedText), const Offset(300, 0), 1000);
       await tester.pumpAndSettle();
       expect(container.read(readerProvider).place.chapter, 23);
@@ -218,7 +218,7 @@ void main() {
 
   testWidgets('picker opens any chapter in any translation', (tester) async {
     final container = await openReader(tester);
-    await tester.tap(find.text('Psalm 23'));
+    await tester.tap(find.text('Psalm 23').hitTestable());
     await tester.pumpAndSettle();
     await tester.tap(find.text('WEB'));
     await tester.pumpAndSettle();
@@ -238,7 +238,7 @@ void main() {
       container.read(readerProvider).place,
       const Reference(Book.john, 15),
     );
-    expect(find.text('John 15'), findsOneWidget);
+    expect(find.text('John 15').hitTestable(), findsOneWidget);
     expect(find.text('WEB'), findsOneWidget);
     expect(verseWidget(tester, 1).verse.text, contains('true vine'));
   });
@@ -249,7 +249,7 @@ void main() {
     await tester.dragFrom(track.center, Offset(0, track.height));
     await tester.pumpAndSettle();
     expect(container.read(readerProvider).place.chapter, 150);
-    expect(find.text('Psalm 150'), findsOneWidget);
+    expect(find.text('Psalm 150').hitTestable(), findsOneWidget);
   });
 
   testWidgets('scrubber works with a screen reader', (tester) async {
@@ -294,7 +294,7 @@ void main() {
 
   testWidgets('reopens where the reader left off', (tester) async {
     await openReader(tester, preferences: {'last_place': 'ROM.8'});
-    expect(find.text('Romans 8'), findsOneWidget);
+    expect(find.text('Romans 8').hitTestable(), findsOneWidget);
   });
 
   testWidgets('damaged settings fall back to the defaults', (tester) async {
@@ -307,7 +307,7 @@ void main() {
         'translation': 'gone',
       },
     );
-    expect(find.text('Psalm 23'), findsOneWidget);
+    expect(find.text('Psalm 23').hitTestable(), findsOneWidget);
     expect(find.text('KJV'), findsOneWidget);
     expect(container.read(settingsProvider).readingMode, ReadingMode.scroll);
     expect(container.read(settingsProvider).textSize, Settings.maxTextSize);

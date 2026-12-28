@@ -4,6 +4,8 @@
 
 - App shell with a tab bar on phones and a side rail on larger screens.
 - King James Version, World English Bible and Berean Standard Bible, bundled for offline reading.
+- The bars around the text slide away while reading on. Chapters, tabs and pages fade in, and the verse buttons slide in. All of it stays still for people who asked their device for less motion.
+- Text glides on without a pause when the finger lifts.
 - Reader with continuous scrolling or chapter swiping, a chapter scrubber, text size and accent settings.
 - Home, with a banner, recent chapters, psalms for the night, and chapters linked to the last one read.
 - Links between verses from OpenBible.info, bundled for offline use.

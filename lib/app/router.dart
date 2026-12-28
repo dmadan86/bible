@@ -9,6 +9,7 @@ import '../search/search_screen.dart';
 import '../shell/app_shell.dart';
 import '../shell/destination.dart';
 import '../threads/thread_screen.dart';
+import 'fade_page.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -24,22 +25,28 @@ final routerProvider = Provider<GoRouter>((ref) {
               routes: [
                 GoRoute(
                   path: destination.path,
-                  builder: (context, state) => switch (destination) {
-                    Destination.home => const HomeScreen(),
-                    Destination.read => const ReaderScreen(),
-                    Destination.mine => const MineScreen(),
-                    _ => PlaceholderScreen(title: destination.label),
-                  },
+                  pageBuilder: (context, state) => FadePage(
+                    key: state.pageKey,
+                    child: switch (destination) {
+                      Destination.home => const HomeScreen(),
+                      Destination.read => const ReaderScreen(),
+                      Destination.mine => const MineScreen(),
+                      _ => PlaceholderScreen(title: destination.label),
+                    },
+                  ),
                   routes: [
                     if (destination == Destination.home) ...[
                       GoRoute(
                         path: 'search',
-                        pageBuilder: (context, state) =>
-                            const NoTransitionPage(child: SearchScreen()),
+                        pageBuilder: (context, state) => FadePage(
+                          key: state.pageKey,
+                          child: const SearchScreen(),
+                        ),
                       ),
                       GoRoute(
                         path: 'thread/:id',
-                        pageBuilder: (context, state) => NoTransitionPage(
+                        pageBuilder: (context, state) => FadePage(
+                          key: state.pageKey,
                           child: ThreadScreen(id: state.pathParameters['id']!),
                         ),
                       ),

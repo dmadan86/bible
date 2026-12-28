@@ -17,6 +17,8 @@ class PagedText extends StatefulWidget {
 
   final BibleDatabase database;
   final Reference start;
+
+  /// The top and bottom are the room that the bars over the text take.
   final EdgeInsets padding;
   final ValueChanged<Reference> onChapterChanged;
 
@@ -25,8 +27,6 @@ class PagedText extends StatefulWidget {
 }
 
 class _PagedTextState extends State<PagedText> {
-  static const _centre = ValueKey('opening verse');
-
   late final _rows = ChapterRows(widget.database);
   late final int _firstPage = Canon.indexOf(widget.start);
   late final int _firstPosition = _rows.positionOf(widget.start);
@@ -44,31 +44,68 @@ class _PagedTextState extends State<PagedText> {
       controller: _pages,
       itemCount: Canon.chapterCount,
       onPageChanged: (page) => widget.onChapterChanged(Canon.chapterAt(page)),
-      itemBuilder: (context, page) =>
-          _page(page, page == _firstPage ? _firstPosition : 0),
+      itemBuilder: (context, page) => _Page(
+        rows: _rows,
+        page: page,
+        first: page == _firstPage ? _firstPosition : 0,
+        padding: widget.padding,
+      ),
     );
   }
+}
 
-  /// One chapter, opened at the verse in position [first].
-  Widget _page(int page, int first) {
-    final sides = widget.padding.copyWith(top: 0, bottom: 0);
+/// One chapter, opened at the verse in position [first].
+class _Page extends StatefulWidget {
+  const _Page({
+    required this.rows,
+    required this.page,
+    required this.first,
+    required this.padding,
+  });
+
+  final ChapterRows rows;
+  final int page;
+  final int first;
+  final EdgeInsets padding;
+
+  @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> {
+  static const _centre = ValueKey('opening verse');
+
+  /// The opening verse starts below the bar.
+  late final _scroll = ScrollController(
+    initialScrollOffset: -widget.padding.top,
+  );
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final _Page(:rows, :page, :first, :padding) = widget;
     return CustomScrollView(
-      primary: false,
+      controller: _scroll,
       center: _centre,
       slivers: [
         SliverPadding(
-          padding: sides,
+          padding: padding.copyWith(bottom: 0),
           sliver: SliverList.builder(
             itemCount: first,
-            itemBuilder: (context, i) => _rows.verse(page, first - 1 - i),
+            itemBuilder: (context, i) => rows.verse(page, first - 1 - i),
           ),
         ),
         SliverPadding(
           key: _centre,
-          padding: widget.padding,
+          padding: padding.copyWith(top: 0),
           sliver: SliverList.builder(
-            itemCount: _rows.chapter(page).verses.length - first,
-            itemBuilder: (context, i) => _rows.verse(page, first + i),
+            itemCount: rows.chapter(page).verses.length - first,
+            itemBuilder: (context, i) => rows.verse(page, first + i),
           ),
         ),
       ],

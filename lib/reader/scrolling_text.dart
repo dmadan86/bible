@@ -15,13 +15,19 @@ class ScrollingText extends StatefulWidget {
     required this.database,
     required this.start,
     required this.padding,
+    required this.topEdge,
     required this.onChapterChanged,
     super.key,
   });
 
   final BibleDatabase database;
   final Reference start;
+
+  /// The top and bottom are the room that the bars over the text take.
   final EdgeInsets padding;
+
+  /// Where the text comes out from under the bar above it right now.
+  final ValueGetter<double> topEdge;
   final ValueChanged<Reference> onChapterChanged;
 
   @override
@@ -52,8 +58,19 @@ class _ScrollingTextState extends State<ScrollingText> {
       1 +
       _rows.positionOf(widget.start);
 
+  /// The opening verse starts below the bar.
+  late final _scroll = ScrollController(
+    initialScrollOffset: -widget.padding.top,
+  );
+
   final _mounted = <int, BuildContext>{};
   bool _checkPending = false;
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
 
   int _chapterOfRow(int row) {
     var low = 0;
@@ -84,6 +101,7 @@ class _ScrollingTextState extends State<ScrollingText> {
     final viewport = context.findRenderObject()! as RenderBox;
     // The chapter in view is the one that holds the first row reaching below
     // the top edge.
+    final edge = widget.topEdge() + 1;
     int? top;
     for (final MapEntry(key: row, value: rowContext) in _mounted.entries) {
       if (top != null && row >= top) continue;
@@ -92,7 +110,7 @@ class _ScrollingTextState extends State<ScrollingText> {
       final bottom = box
           .localToGlobal(Offset(0, box.size.height), ancestor: viewport)
           .dy;
-      if (bottom > 1) top = row;
+      if (bottom > edge) top = row;
     }
     if (top != null) {
       widget.onChapterChanged(Canon.chapterAt(_chapterOfRow(top)));
@@ -114,14 +132,14 @@ class _ScrollingTextState extends State<ScrollingText> {
 
   @override
   Widget build(BuildContext context) {
-    final sides = widget.padding.copyWith(top: 0, bottom: 0);
     return NotificationListener<ScrollNotification>(
       onNotification: _onScroll,
       child: CustomScrollView(
+        controller: _scroll,
         center: _centre,
         slivers: [
           SliverPadding(
-            padding: sides,
+            padding: widget.padding.copyWith(bottom: 0),
             sliver: SliverList.builder(
               itemCount: _firstRow,
               itemBuilder: (context, i) => _row(_firstRow - 1 - i),
@@ -129,7 +147,7 @@ class _ScrollingTextState extends State<ScrollingText> {
           ),
           SliverPadding(
             key: _centre,
-            padding: sides.copyWith(bottom: widget.padding.bottom),
+            padding: widget.padding.copyWith(top: 0),
             sliver: SliverList.builder(
               itemCount: _rowCount - _firstRow,
               itemBuilder: (context, i) => _row(_firstRow + i),

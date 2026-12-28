@@ -19,6 +19,9 @@ import 'share_sheet.dart';
 class VerseActions extends ConsumerWidget {
   const VerseActions({required this.verse, super.key});
 
+  /// Including the space underneath.
+  static const height = 66.0;
+
   final Reference verse;
 
   @override

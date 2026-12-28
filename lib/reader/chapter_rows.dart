@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -6,8 +8,11 @@ import '../bible/canon.dart';
 import '../bible/chapter.dart';
 import '../bible/reference.dart';
 import '../settings/settings.dart';
+import '../shell/bars.dart';
+import '../theme/motion.dart';
 import '../user/verse_marks.dart';
 import 'reader_controller.dart';
+import 'verse_actions.dart';
 import 'verse_block.dart';
 
 /// Builds the rows of the text, reading chapters from the database on demand.
@@ -90,15 +95,7 @@ class _VerseRow extends ConsumerWidget {
             ),
             onTap: () {
               ref.read(readerProvider.notifier).toggleVerse(reference);
-              // The action bar takes room at the bottom. Keep the verse above.
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (!context.mounted) return;
-                Scrollable.ensureVisible(
-                  context,
-                  alignmentPolicy:
-                      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-                );
-              });
+              if (!selected) _keepAboveActions(context);
             },
           ),
           if (isLast)
@@ -107,6 +104,30 @@ class _VerseRow extends ConsumerWidget {
         ],
       ),
     );
+  }
+
+  /// Scrolls on if the buttons for the selected verse would cover it.
+  void _keepAboveActions(BuildContext context) {
+    final verse = context.findRenderObject()! as RenderBox;
+    final position = Scrollable.of(context).position;
+    final text =
+        position.context.notificationContext!.findRenderObject()! as RenderBox;
+    final bottom = verse
+        .localToGlobal(Offset(0, verse.size.height), ancestor: text)
+        .dy;
+    final free =
+        text.size.height -
+        BarsScope.of(context).roomBelow(context) -
+        VerseActions.height;
+    final hidden = bottom + VerseBlock.growth - free;
+    if (hidden <= 0) return;
+    final target = math.min(position.pixels + hidden, position.maxScrollExtent);
+    final duration = Motion.of(context, Motion.quick);
+    if (duration == Duration.zero) {
+      position.jumpTo(target);
+    } else {
+      position.animateTo(target, duration: duration, curve: Motion.curve);
+    }
   }
 
   Widget _outside(Heading heading) => Padding(

@@ -14,4 +14,8 @@ name: Scrolling runs on into the next chapter
       - swipe:
           start: 50%, 75%
           end: 50%, 25%
+      # The bars leave while reading on. Scrolling back a little returns them.
+      - swipe:
+          start: 50%, 40%
+          end: 50%, 55%
 - assertVisible: 'Psalm (24|25|26|27)\sKJV.*'
