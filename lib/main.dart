@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app/app.dart';
 import 'app/font_licences.dart';
+import 'device/frame_log.dart';
 import 'settings/preference_store.dart';
 import 'settings/settings.dart';
 import 'user/user_database.dart';
@@ -15,6 +16,7 @@ Future<void> main() async {
   final preferences = await DevicePreferenceStore.open();
   final support = await getApplicationSupportDirectory();
   final userDatabase = UserDatabase.open(p.join(support.path, 'user.sqlite'));
+  FrameLog.start();
   runApp(
     ProviderScope(
       overrides: [

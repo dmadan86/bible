@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../bible/bible_database.dart';
 import '../bible/canon.dart';
 import '../bible/reference.dart';
+import '../device/frame_log.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
 import 'chapter_rows.dart';
@@ -92,7 +93,7 @@ class _ScrollingTextState extends State<ScrollingText> {
     _checkPending = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _checkPending = false;
-      if (mounted) _reportChapter();
+      if (mounted) FrameLog.time('place', _reportChapter);
     });
     return false;
   }

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../bible/bible_providers.dart';
 import '../bible/reference.dart';
+import '../device/frame_log.dart';
 import '../user/reading_progress.dart';
 import 'cover_card.dart';
 
@@ -28,17 +29,20 @@ final relatedProvider = FutureProvider<RelatedShelf?>((ref) async {
   if (source == null) return null;
   final bible = await ref.watch(bibleProvider.future);
   final links = await ref.watch(linksProvider.future);
-  return (
-    source: source,
-    covers: [
-      for (final linked in links.chaptersFrom(source))
-        Cover.chapter(
-          linked.chapter,
-          tag: linked.strongest.title,
-          meta: _verses(bible.verseCount(linked.chapter)),
-          openAt: linked.strongest,
-        ),
-    ],
+  return FrameLog.time(
+    'links',
+    () => (
+      source: source,
+      covers: [
+        for (final linked in links.chaptersFrom(source))
+          Cover.chapter(
+            linked.chapter,
+            tag: linked.strongest.title,
+            meta: _verses(bible.verseCount(linked.chapter)),
+            openAt: linked.strongest,
+          ),
+      ],
+    ),
   );
 });
 

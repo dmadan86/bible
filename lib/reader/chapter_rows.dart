@@ -7,6 +7,7 @@ import '../bible/bible_database.dart';
 import '../bible/canon.dart';
 import '../bible/chapter.dart';
 import '../bible/reference.dart';
+import '../device/frame_log.dart';
 import '../settings/settings.dart';
 import '../shell/bars.dart';
 import '../theme/motion.dart';
@@ -29,7 +30,10 @@ class ChapterRows {
     if (cached != null) return _cache[index] = cached;
     if (_cache.length >= _cacheSize) _cache.remove(_cache.keys.first);
     final place = Canon.chapterAt(index);
-    return _cache[index] = database.chapter(place.book, place.chapter);
+    return _cache[index] = FrameLog.time(
+      'chapter',
+      () => database.chapter(place.book, place.chapter),
+    );
   }
 
   /// Position of a verse in its chapter, or of the first one when [place] names
