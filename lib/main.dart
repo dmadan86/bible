@@ -5,6 +5,7 @@ import 'package:path_provider/path_provider.dart';
 
 import 'app/app.dart';
 import 'app/font_licences.dart';
+import 'device/crash_reports.dart';
 import 'settings/preference_store.dart';
 import 'settings/settings.dart';
 import 'user/user_database.dart';
@@ -15,13 +16,15 @@ Future<void> main() async {
   final preferences = await DevicePreferenceStore.open();
   final support = await getApplicationSupportDirectory();
   final userDatabase = UserDatabase.open(p.join(support.path, 'user.sqlite'));
+  final container = ProviderContainer(
+    overrides: [
+      preferenceStoreProvider.overrideWithValue(preferences),
+      userDatabaseProvider.overrideWithValue(userDatabase),
+    ],
+  );
+  // Not waited for: the app must open even when this can't.
+  container.read(crashReportsProvider.notifier).resume().ignore();
   runApp(
-    ProviderScope(
-      overrides: [
-        preferenceStoreProvider.overrideWithValue(preferences),
-        userDatabaseProvider.overrideWithValue(userDatabase),
-      ],
-      child: const BibleApp(),
-    ),
+    UncontrolledProviderScope(container: container, child: const BibleApp()),
   );
 }

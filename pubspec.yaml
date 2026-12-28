@@ -20,6 +20,7 @@ dependencies:
   meta: ^1.19.0 # BSD-3-Clause
   path: ^1.9.1 # BSD-3-Clause
   path_provider: ^2.1.7 # BSD-3-Clause
+  sentry_flutter: ^10.10.0 # MIT
   share_plus: ^13.3.1 # BSD-3-Clause
   shared_preferences: ^2.5.6 # BSD-3-Clause
   sqlite3: ^3.9.4 # MIT, bundles SQLite with FTS5
