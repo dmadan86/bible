@@ -5,6 +5,7 @@
   <a href="https://github.com/dmadan86/bible/actions/workflows/e2e.yml"><img alt="End to end" src="https://img.shields.io/github/actions/workflow/status/dmadan86/bible/e2e.yml?branch=main&label=e2e&style=flat-square&labelColor=1f2328" /></a>
   <a href="https://github.com/dmadan86/bible/actions/workflows/build.yml"><img alt="Builds" src="https://img.shields.io/github/actions/workflow/status/dmadan86/bible/build.yml?branch=main&label=builds&style=flat-square&labelColor=1f2328" /></a>
   <a href="https://github.com/dmadan86/bible/actions/workflows/security.yml"><img alt="Security" src="https://img.shields.io/github/actions/workflow/status/dmadan86/bible/security.yml?branch=main&label=security&style=flat-square&labelColor=1f2328" /></a>
+  <a href="https://codecov.io/gh/dmadan86/bible"><img alt="Coverage" src="https://img.shields.io/codecov/c/github/dmadan86/bible?branch=main&label=coverage&style=flat-square&labelColor=1f2328" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/dmadan86/bible"><img alt="OpenSSF Scorecard" src="https://img.shields.io/ossf-scorecard/github.com/dmadan86/bible?label=openssf&style=flat-square&labelColor=1f2328" /></a>
 </p>
 
@@ -103,7 +104,7 @@ flutter test
 
 | Workflow | What it does |
 | --- | --- |
-| CI | Format, analyze, all tests, coverage |
+| CI | Format, analyze, all tests, coverage sent to Codecov |
 | Build | Release builds for Windows, macOS, iOS and Android, unsigned |
 | E2E | Maestro flows on emulators and a simulator, on every push and nightly |
 | Security | gitleaks, OSV, Trivy, zizmor and CodeQL |
