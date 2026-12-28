@@ -62,6 +62,48 @@ void main() {
     expect(bars(tester).shown.value, anyOf(0, 1));
   });
 
+  testWidgets('the text does not stop for a frame when the finger lifts', (
+    tester,
+  ) async {
+    await openReader(tester);
+    const frame = Duration(microseconds: 16667);
+    const step = 25.0;
+    final position = tester
+        .stateList<ScrollableState>(
+          find.descendant(
+            of: find.byType(ScrollingText),
+            matching: find.byType(Scrollable),
+          ),
+        )
+        .first
+        .position;
+    var last = position.pixels;
+    Future<double> moved() async {
+      await tester.pump(frame);
+      final by = position.pixels - last;
+      last = position.pixels;
+      return by;
+    }
+
+    final gesture = await tester.startGesture(const Offset(200, 600));
+    var time = Duration.zero;
+    for (var i = 0; i < 8; i++) {
+      time += frame;
+      await gesture.moveBy(const Offset(0, -step), timeStamp: time);
+      await moved();
+    }
+    await gesture.up(timeStamp: time);
+    // Slower from frame to frame, with no gap and no jump, also while new
+    // verses come in.
+    var before = step + 1;
+    for (var i = 0; i < 30; i++) {
+      final by = await moved();
+      expect(by, inExclusiveRange(before - 3, before), reason: 'frame $i');
+      before = by;
+    }
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('another tab brings the bars back', (tester) async {
     await openReader(tester);
     await scroll(tester, 400);

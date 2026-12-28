@@ -7,6 +7,7 @@ import '../reader/reader_controller.dart';
 import '../settings/settings.dart';
 import '../shell/destination.dart';
 import '../theme/app_theme.dart';
+import '../theme/glide.dart';
 import 'app_info.dart';
 import 'router.dart';
 
@@ -41,6 +42,7 @@ class BibleApp extends ConsumerWidget {
       theme: buildAppTheme(
         ref.watch(settingsProvider.select((s) => s.accent)).colors,
       ),
+      scrollBehavior: const GlideScrollBehavior(),
       routerConfig: ref.watch(routerProvider),
       // Without this, Android draws a light button bar under the black app.
       builder: (context, child) =>
