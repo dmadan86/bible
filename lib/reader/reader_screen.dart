@@ -281,6 +281,7 @@ class _SelectedVerseActions extends ConsumerWidget {
     final selected = ref.watch(
       readerProvider.select((state) => state.selected),
     );
+    final background = AppColors.of(context).background;
     final bars = BarsScope.of(context).bars;
     return AnimatedBuilder(
       animation: bars.shown,
@@ -305,7 +306,19 @@ class _SelectedVerseActions extends ConsumerWidget {
         // reason to bring the buttons in again.
         child: selected == null
             ? const SizedBox.shrink()
-            : VerseActions(key: const ValueKey('actions'), verse: selected),
+            : DecoratedBox(
+                key: const ValueKey('actions'),
+                // Text fades out behind the buttons, not halfway through a line.
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0, 0.6],
+                    colors: [background.withValues(alpha: 0), background],
+                  ),
+                ),
+                child: VerseActions(verse: selected),
+              ),
       ),
     );
   }
