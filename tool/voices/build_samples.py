@@ -1,13 +1,13 @@
 """Writes the samples in assets/voices/samples with the packs themselves.
 
     pip install sherpa-onnx==2.0.4 numpy
-    python tool/voices/build_samples.py folder/with/unpacked/packs
+    python tool/voices/build_samples.py
 
-Needs ffmpeg. Each pack sits in a folder with the name of its archive.
+Needs ffmpeg, and the unpacked packs in build/voices, each in a folder with
+the name of its archive.
 """
 
 import subprocess
-import sys
 import wave
 from pathlib import Path
 
@@ -68,7 +68,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     for pack, (folder, voices) in PACKS.items():
         tts = so.OfflineTts(
-            so.OfflineTtsConfig(model=model(pack, Path(sys.argv[1]) / folder))
+            so.OfflineTtsConfig(model=model(pack, ROOT / 'build/voices' / folder))
         )
         for number in range(voices):
             config = so.GenerationConfig()

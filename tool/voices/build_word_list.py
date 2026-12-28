@@ -6,17 +6,17 @@ CMU Pronouncing Dictionary, from a known word plus an ending, and for the
 remaining names from the g2p_en model (Apache-2.0), corrected by rules.
 
     pip install g2p_en==2.1.0
-    python tool/voices/build_word_list.py path/to/cmudict.dict
+    python tool/voices/build_word_list.py
 
-cmudict.dict: https://github.com/cmusphinx/cmudict (BSD-2-Clause)
+Reads build/voices/cmudict.dict, from https://github.com/cmusphinx/cmudict (BSD-2-Clause)
 """
 
 import re
 import sqlite3
-import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+WORK = ROOT / 'build/voices'
 SOUNDS = {
     'AA': 'ɑː', 'AE': 'æ', 'AH': 'ʌ', 'AO': 'ɔː', 'AW': 'aʊ', 'AY': 'aɪ',
     'EH': 'ɛ', 'ER': 'ɜː', 'EY': 'eɪ', 'IH': 'ɪ', 'IY': 'iː', 'OW': 'oʊ',
@@ -63,9 +63,9 @@ def bible_words():
     return words
 
 
-def dictionary(path, hand):
+def dictionary(hand):
     known = {}
-    for line in Path(path).read_text('utf-8').splitlines():
+    for line in (WORK / 'cmudict.dict').read_text('utf-8').splitlines():
         word, *sounds = line.split(' #')[0].split()
         known.setdefault(word, sounds)
     known.update(hand)
@@ -187,7 +187,7 @@ def main():
     from g2p_en import G2p
 
     model = G2p().predict
-    known = dictionary(sys.argv[1], by_hand())
+    known = dictionary(by_hand())
     lines, counts, guessed = [], {}, []
     bible = bible_words()
     for word in sorted(bible):
@@ -203,8 +203,8 @@ def main():
         lines.append(f'{word} || {written(word, sounds)}')
     out = ROOT / 'assets/voices/words.txt'
     out.write_text('\n'.join(lines) + '\n', 'utf-8', newline='\n')
-    if len(sys.argv) > 2:
-        Path(sys.argv[2]).write_text('\n'.join(guessed), 'utf-8')
+    # To look through: these are the ones that may sound wrong.
+    (WORK / 'guessed.txt').write_text('\n'.join(guessed), 'utf-8')
     print(len(lines), 'words', counts, out.stat().st_size // 1024, 'KB')
 
 
