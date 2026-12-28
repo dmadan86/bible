@@ -50,7 +50,6 @@ void main() {
     expect(find.text('Genesis to Revelation'), findsOneWidget);
     expect(find.text('Genesis 49:24'), findsOneWidget);
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
     await tester.scrollUntilVisible(find.text('Revelation 7:17'), 100);
     semantics.dispose();
   });

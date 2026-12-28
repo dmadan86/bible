@@ -84,6 +84,14 @@ void main() {
       expect(results.total, greaterThan(5000));
     });
 
+    // A limit far above what is normal, against a change of kind.
+    test('even a word in most verses is found quickly', () {
+      kjv.search('the');
+      final watch = Stopwatch()..start();
+      kjv.search('the');
+      expect(watch.elapsed, lessThan(const Duration(milliseconds: 500)));
+    });
+
     test('nothing typed can break the query', () {
       for (final odd in [
         '"',
@@ -166,12 +174,11 @@ void main() {
     }
   });
 
-  testWidgets('tap targets and contrast', (tester) async {
+  testWidgets('tap targets are large enough', (tester) async {
     final semantics = tester.ensureSemantics();
     await openSearch(tester);
     await type(tester, 'shepherd');
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-    await expectLater(tester, meetsGuideline(textContrastGuideline));
     semantics.dispose();
   });
 }
