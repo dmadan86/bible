@@ -6,7 +6,6 @@ import '../bible/bible_database.dart';
 import '../bible/bible_providers.dart';
 import '../bible/reference.dart';
 import '../reader/reader_controller.dart';
-import '../reader/scripture_text.dart';
 import '../shell/destination.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
@@ -14,6 +13,7 @@ import '../user/verse_marks.dart';
 import '../widgets/choice_chips.dart';
 import '../widgets/screen_title.dart';
 import '../widgets/stroke_icon.dart';
+import '../widgets/verse_row.dart';
 
 enum _Kind {
   all('All', 'Highlights, bookmarks and notes you make show up here.'),
@@ -103,10 +103,24 @@ class _MineScreenState extends ConsumerState<MineScreen> {
                     itemCount: marked.length,
                     itemBuilder: (context, index) {
                       final MapEntry(key: verse, value: marks) = marked[index];
-                      return _MarkedVerse(
-                        verse: verse,
-                        text: database.verseText(verse),
-                        marks: marks,
+                      return VerseRow(
+                        title: verse.title,
+                        // Some translations leave a verse out.
+                        text:
+                            database.verseText(verse) ??
+                            'This verse is not in this translation.',
+                        maxLines: 3,
+                        signs: [
+                          if (marks.highlighted) StrokeIcon.pencil,
+                          if (marks.bookmarked) StrokeIcon.bookmark,
+                          if (marks.hasNote) StrokeIcon.note,
+                        ],
+                        note: marks.note,
+                        spoken: [
+                          if (marks.highlighted) 'Highlighted.',
+                          if (marks.bookmarked) 'Bookmarked.',
+                          if (marks.hasNote) 'Note: ${marks.note}',
+                        ].join(' '),
                         onTap: () => _open(verse),
                       );
                     },
@@ -121,93 +135,4 @@ class _MineScreenState extends ConsumerState<MineScreen> {
 
   static int _order(Reference verse) =>
       BibleDatabase.verseId(verse.book, verse.chapter, verse.verse!);
-}
-
-class _MarkedVerse extends StatelessWidget {
-  const _MarkedVerse({
-    required this.verse,
-    required this.text,
-    required this.marks,
-    required this.onTap,
-  });
-
-  final Reference verse;
-
-  /// Null when the translation leaves this verse out.
-  final String? text;
-  final VerseMarks marks;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final text = this.text ?? 'This verse is not in this translation.';
-    final style = AppType.serif(size: 16, height: 1.45, color: colors.textDim);
-    return Semantics(
-      container: true,
-      button: true,
-      label: [
-        '${verse.title}. $text',
-        if (marks.highlighted) 'Highlighted.',
-        if (marks.bookmarked) 'Bookmarked.',
-        if (marks.hasNote) 'Note: ${marks.note}',
-      ].join(' '),
-      excludeSemantics: true,
-      onTap: onTap,
-      child: InkWell(
-        onTap: onTap,
-        child: Container(
-          margin: const EdgeInsets.symmetric(horizontal: 20),
-          padding: const EdgeInsets.symmetric(vertical: 14),
-          decoration: BoxDecoration(
-            border: Border(bottom: BorderSide(color: colors.hairline)),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 6,
-            children: [
-              Row(
-                spacing: 8,
-                children: [
-                  Flexible(
-                    child: Text(
-                      verse.title,
-                      style: AppType.sans(
-                        size: 13,
-                        weight: FontWeight.w600,
-                        color: colors.accent,
-                      ),
-                    ),
-                  ),
-                  for (final sign in [
-                    if (marks.highlighted) StrokeIcon.pencil,
-                    if (marks.bookmarked) StrokeIcon.bookmark,
-                    if (marks.hasNote) StrokeIcon.note,
-                  ])
-                    StrokeIcon(sign, size: 13, color: colors.accent),
-                ],
-              ),
-              Text.rich(
-                TextSpan(children: scriptureSpans(text, style)),
-                style: style,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (marks.hasNote)
-                Text(
-                  marks.note,
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppType.sans(
-                    size: 14,
-                    height: 1.5,
-                    color: colors.text,
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }

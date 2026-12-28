@@ -7,6 +7,17 @@ import 'canon.dart';
 import 'chapter.dart';
 import 'reference.dart';
 
+/// A verse that a search found, with where its [matches] start and end.
+typedef SearchHit = ({Reference place, String text, List<(int, int)> matches});
+
+/// The best [hits] of a search, out of [total].
+class SearchResults {
+  const SearchResults(this.total, this.hits);
+
+  final int total;
+  final List<SearchHit> hits;
+}
+
 /// Read-only access to one translation, built by `tool/build_bible_db.dart`.
 class BibleDatabase {
   BibleDatabase.open(String path)
@@ -62,6 +73,61 @@ class BibleDatabase {
       verseId(place.book, place.chapter, place.verse!),
     ]);
     return rows.isEmpty ? null : rows.single['text'] as String;
+  }
+
+  /// Verses that hold every one of [words], best first. The last word may be
+  /// unfinished.
+  SearchResults search(String words, {int limit = 100}) {
+    // Quoted, so that nothing typed is taken for FTS5 syntax.
+    final quoted = [
+      for (final word in words.replaceAll('"', ' ').split(RegExp(r'\s+')))
+        if (word.contains(_letterOrDigit)) '"$word"',
+    ];
+    if (quoted.isEmpty) return const SearchResults(0, []);
+    final query = '${quoted.join(' ')}*';
+    final total = _db.select(
+      'SELECT count(*) AS n FROM verses_fts WHERE verses_fts MATCH ?',
+      [query],
+    );
+    return SearchResults(total.single['n'] as int, [
+      for (final row in _db.select(
+        'SELECT rowid, highlight(verses_fts, 0, char(2), char(3)) AS text '
+        'FROM verses_fts WHERE verses_fts MATCH ? ORDER BY rank LIMIT ?',
+        [query, limit],
+      ))
+        _hit(row['rowid'] as int, row['text'] as String),
+    ]);
+  }
+
+  static final _letterOrDigit = RegExp(r'[\p{L}\p{N}]', unicode: true);
+
+  /// [marked] has each match between the characters 2 and 3.
+  static SearchHit _hit(int id, String marked) {
+    final text = StringBuffer();
+    final matches = <(int, int)>[];
+    var start = 0;
+    var from = 0;
+    for (var i = 0; i < marked.length; i++) {
+      final unit = marked.codeUnitAt(i);
+      if (unit != 2 && unit != 3) continue;
+      text.write(marked.substring(from, i));
+      from = i + 1;
+      if (unit == 2) {
+        start = text.length;
+      } else {
+        matches.add((start, text.length));
+      }
+    }
+    text.write(marked.substring(from));
+    return (
+      place: Reference(
+        Book.values[id ~/ 1000000 - 1],
+        id ~/ 1000 % 1000,
+        id % 1000,
+      ),
+      text: '$text',
+      matches: matches,
+    );
   }
 
   /// Number of verses in every chapter, in canonical order.

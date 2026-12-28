@@ -10,6 +10,7 @@ import 'package:bible_app/reader/verse_block.dart';
 import 'package:bible_app/shell/navigation_item.dart';
 import 'package:bible_app/theme/app_colors.dart';
 import 'package:bible_app/theme/cover_colors.dart';
+import 'package:bible_app/threads/thread_screen.dart';
 import 'package:bible_app/user/user_database.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -135,16 +136,11 @@ void main() {
     });
   }
 
-  testWidgets('the banner starts at the first place on the thread', (
-    tester,
-  ) async {
-    final container = await pumpApp(tester);
+  testWidgets('the banner opens its thread', (tester) async {
+    await pumpApp(tester);
     await tester.tap(find.byType(HeroBanner));
     await tester.pumpAndSettle();
-    expect(
-      container.read(readerProvider).selected,
-      const Reference(Book.genesis, 49, 24),
-    );
+    expect(find.byType(ThreadScreen), findsOneWidget);
   });
 
   testWidgets('a chapter counts as read after two seconds', (tester) async {
