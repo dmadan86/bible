@@ -24,7 +24,7 @@ class _Order extends ConsumerWidget {
     padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
     child: Column(
       mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
       children: [
         const SheetTitle('Sort by'),
