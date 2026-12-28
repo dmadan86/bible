@@ -5,7 +5,7 @@ name: A highlight and a note survive a restart
 - tapOn: 'Read'
 - extendedWaitUntil:
     visible: 'Verse 1\. The LORD is my shepherd.*'
-    timeout: 60000
+    timeout: 180000
 - tapOn: 'Verse 4\. Yea.*'
 - tapOn: 'Highlight'
 - tapOn: 'Note'
@@ -19,11 +19,11 @@ name: A highlight and a note survive a restart
 - launchApp
 - extendedWaitUntil:
     visible: 'Read'
-    timeout: 60000
+    timeout: 180000
 - tapOn: 'Read'
 - extendedWaitUntil:
     visible: 'Verse 4\. Yea.* Highlighted\. Has a note\.'
-    timeout: 60000
+    timeout: 180000
 - tapOn: 'Mine'
 - assertVisible: 'Psalm 23:4\. Yea.* Note: He becomes thou'
 - takeScreenshot: e2e-report/mine

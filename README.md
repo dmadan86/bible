@@ -97,6 +97,7 @@ flutter test
 | Unit | `test/` | USFM and link parsing, references, copying databases, saved progress |
 | Content | `test/bible_content_test.dart`, `test/links_test.dart` | Every chapter of every bundled translation, every link, checksums, seed content |
 | Widget | `test/home_test.dart`, `test/reader_test.dart`, `test/verse_actions_test.dart`, `test/app_shell_test.dart` | Home shelves, verse actions, both reading modes, picker, settings, large text, layout at each size |
+| Performance | `test/performance_test.dart`, `integration_test/`, `e2e/performance.sh` | Work done per screen and query limits on every pull request; cold start, memory and frame times on an Android emulator |
 | End to end | [`e2e/`](e2e/README.md) | The installed app on an Android phone, an Android tablet and an iPhone |
 
 ### Automation
@@ -105,7 +106,7 @@ flutter test
 | --- | --- |
 | CI | Format, analyze, all tests, coverage |
 | Build | Release builds for Windows, macOS, iOS and Android, unsigned |
-| E2E | Maestro flows on emulators and a simulator, on every push and nightly |
+| E2E | Maestro flows on emulators and a simulator, and performance on an emulator, on every push and nightly |
 | Security | gitleaks, OSV, Trivy, zizmor and CodeQL |
 | Scorecard | OpenSSF supply-chain checks |
 

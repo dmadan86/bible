@@ -27,7 +27,7 @@ jobs:
           flutter-version-file: .flutter-version
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: dart format --output=none --set-exit-if-changed lib test tool
+      - run: dart format --output=none --set-exit-if-changed lib test tool integration_test test_driver
       - run: flutter analyze
 
   test:

@@ -59,90 +59,113 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     super.dispose();
   }
 
+  // Nothing is watched here, so that a new selection or chapter rebuilds only
+  // the parts that show it and not every verse.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) => SafeArea(
+    bottom: false,
+    child: LayoutBuilder(
+      builder: (context, constraints) {
+        // The text keeps to a column, but scrolling and swiping work across
+        // the whole screen, where thumbs rest on a tablet.
+        final margin = math
+            .max(0, (constraints.maxWidth - _maxWidth) / 2)
+            .toDouble();
+        final sides = EdgeInsets.symmetric(horizontal: margin);
+        return Column(
+          children: [
+            Padding(padding: sides, child: const _Header()),
+            Expanded(
+              child: _Text(padding: _textPadding + sides, margin: margin),
+            ),
+            Padding(padding: sides, child: const _SelectedVerseActions()),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+class _Text extends ConsumerWidget {
+  const _Text({required this.padding, required this.margin});
+
+  final EdgeInsets padding;
+  final double margin;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
     final database = ref.watch(bibleProvider);
-    final place = ref.watch(readerProvider.select((state) => state.place));
-    final selected = ref.watch(
-      readerProvider.select((state) => state.selected),
-    );
-    // Only read when the text opens: a selected verse is where to open it.
-    final start = selected?.wholeChapter == place ? selected! : place;
     final jumps = ref.watch(readerProvider.select((state) => state.jumps));
     final mode = ref.watch(settingsProvider.select((s) => s.readingMode));
     final controller = ref.read(readerProvider.notifier);
-
-    return SafeArea(
-      bottom: false,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          // The text keeps to a column, but scrolling and swiping work across
-          // the whole screen, where thumbs rest on a tablet.
-          final margin = math
-              .max(0, (constraints.maxWidth - _maxWidth) / 2)
-              .toDouble();
-          final padding =
-              _textPadding + EdgeInsets.symmetric(horizontal: margin);
-          return Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: margin),
-                child: const _Header(),
+    // Only read when the text opens: a selected verse is where to open it.
+    final ReaderState(:place, :selected) = ref.read(readerProvider);
+    final start = selected?.wholeChapter == place ? selected! : place;
+    return switch (database) {
+      AsyncValue(:final value?) => Stack(
+        children: [
+          // A new key opens the text afresh at the chosen place.
+          Positioned.fill(
+            child: switch (mode) {
+              ReadingMode.scroll => ScrollingText(
+                key: ValueKey((value, jumps)),
+                database: value,
+                start: start,
+                padding: padding,
+                onChapterChanged: controller.arrivedAt,
               ),
-              Expanded(
-                child: switch (database) {
-                  AsyncValue(:final value?) => Stack(
-                    children: [
-                      // A new key opens the text afresh at the chosen place.
-                      Positioned.fill(
-                        child: switch (mode) {
-                          ReadingMode.scroll => ScrollingText(
-                            key: ValueKey((value, jumps)),
-                            database: value,
-                            start: start,
-                            padding: padding,
-                            onChapterChanged: controller.arrivedAt,
-                          ),
-                          ReadingMode.swipe => PagedText(
-                            key: ValueKey((value, jumps)),
-                            database: value,
-                            start: start,
-                            padding: padding,
-                            onChapterChanged: controller.arrivedAt,
-                          ),
-                        },
-                      ),
-                      if (place.book.chapterCount > 1)
-                        Positioned(
-                          top: 30,
-                          right: margin,
-                          bottom: 10,
-                          width: 28,
-                          child: ChapterScrubber(
-                            chapter: place.chapter,
-                            chapterCount: place.book.chapterCount,
-                            onChanged: (chapter) =>
-                                controller.goTo(Reference(place.book, chapter)),
-                          ),
-                        ),
-                    ],
-                  ),
-                  AsyncError() => _OpenError(
-                    onRetry: () => ref.invalidate(bibleProvider),
-                  ),
-                  _ => const SizedBox.shrink(),
-                },
+              ReadingMode.swipe => PagedText(
+                key: ValueKey((value, jumps)),
+                database: value,
+                start: start,
+                padding: padding,
+                onChapterChanged: controller.arrivedAt,
               ),
-              if (selected != null)
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: margin),
-                  child: VerseActions(verse: selected),
-                ),
-            ],
-          );
-        },
+            },
+          ),
+          Positioned(
+            top: 30,
+            right: margin,
+            bottom: 10,
+            width: 28,
+            child: const _Scrubber(),
+          ),
+        ],
       ),
+      AsyncError() => _OpenError(onRetry: () => ref.invalidate(bibleProvider)),
+      _ => const SizedBox.shrink(),
+    };
+  }
+}
+
+class _Scrubber extends ConsumerWidget {
+  const _Scrubber();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final place = ref.watch(readerProvider.select((state) => state.place));
+    if (place.book.chapterCount == 1) return const SizedBox.shrink();
+    return ChapterScrubber(
+      chapter: place.chapter,
+      chapterCount: place.book.chapterCount,
+      onChanged: (chapter) => ref
+          .read(readerProvider.notifier)
+          .goTo(Reference(place.book, chapter)),
     );
+  }
+}
+
+class _SelectedVerseActions extends ConsumerWidget {
+  const _SelectedVerseActions();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final selected = ref.watch(
+      readerProvider.select((state) => state.selected),
+    );
+    return selected == null
+        ? const SizedBox.shrink()
+        : VerseActions(verse: selected);
   }
 }
 
