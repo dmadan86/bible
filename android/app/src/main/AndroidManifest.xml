@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Reminders are set again after the phone restarts. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <!-- Crash reports, once the reader has turned them on. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="bible_app"
         android:name="${applicationName}"

@@ -17,6 +17,7 @@
 - Cover colours for Law, History, Acts and Revelation.
 - Mine lists every verse with a highlight, bookmark or note, sorted by date or in the order of the Bible.
 - A bookmark can have its own colour, emoji or letter, and Mine can show only those that look the same.
+- Crash reports, off until the reader turns them on. They never hold the text of an error.
 - Backup: save highlights, bookmarks, notes, reminders and reading places to a file, and restore them from it.
 - Search for words in the open translation, or go to a place such as John 3:16.
 - The banner on Home opens its thread: every place on it, in order.
