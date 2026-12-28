@@ -173,6 +173,23 @@ void main() {
       expect(container.read(readerProvider).place.chapter, 23);
     });
 
+    testWidgets('a swipe from the edge of a wide screen turns the page', (
+      tester,
+    ) async {
+      final container = await openReader(
+        tester,
+        size: desktop,
+        preferences: swipe,
+      );
+      await tester.flingFrom(
+        Offset(desktop.width - 40, 450),
+        const Offset(-400, 0),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(container.read(readerProvider).place.chapter, 24);
+    });
+
     testWidgets('crosses from one book to the next', (tester) async {
       await openReader(tester, preferences: {...swipe, 'last_place': 'MAL.4'});
       await tester.fling(find.byType(PagedText), const Offset(-300, 0), 1000);

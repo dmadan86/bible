@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,13 +32,21 @@ class ReaderScreen extends ConsumerWidget {
 
     return SafeArea(
       bottom: false,
-      child: Align(
-        alignment: Alignment.topCenter,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _maxWidth),
-          child: Column(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // The text keeps to a column, but scrolling and swiping work across
+          // the whole screen, where thumbs rest on a tablet.
+          final margin = math
+              .max(0, (constraints.maxWidth - _maxWidth) / 2)
+              .toDouble();
+          final padding =
+              _textPadding + EdgeInsets.symmetric(horizontal: margin);
+          return Column(
             children: [
-              const _Header(),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: margin),
+                child: const _Header(),
+              ),
               Expanded(
                 child: switch (database) {
                   AsyncValue(:final value?) => Stack(
@@ -48,14 +58,14 @@ class ReaderScreen extends ConsumerWidget {
                             key: ValueKey((value, jumps)),
                             database: value,
                             start: place,
-                            padding: _textPadding,
+                            padding: padding,
                             onChapterChanged: controller.arrivedAt,
                           ),
                           ReadingMode.swipe => PagedText(
                             key: ValueKey((value, jumps)),
                             database: value,
                             start: place,
-                            padding: _textPadding,
+                            padding: padding,
                             onChapterChanged: controller.arrivedAt,
                           ),
                         },
@@ -63,7 +73,7 @@ class ReaderScreen extends ConsumerWidget {
                       if (place.book.chapterCount > 1)
                         Positioned(
                           top: 30,
-                          right: 0,
+                          right: margin,
                           bottom: 10,
                           width: 28,
                           child: ChapterScrubber(
@@ -82,8 +92,8 @@ class ReaderScreen extends ConsumerWidget {
                 },
               ),
             ],
-          ),
-        ),
+          );
+        },
       ),
     );
   }
