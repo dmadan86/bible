@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:meta/meta.dart';
 
 import '../bible/reference.dart';
+import '../progress/chapter_read.dart';
 import 'bookmark.dart';
 
 /// One highlight, bookmark, note or reading place as it is kept in a backup.
@@ -39,6 +40,7 @@ class Backup {
     this.bookmarks = const [],
     this.notes = const [],
     this.progress = const [],
+    this.chaptersRead = const {},
     this.reminders = const [],
   });
 
@@ -52,6 +54,7 @@ class Backup {
   final List<SavedMark> bookmarks;
   final List<SavedMark> notes;
   final List<SavedMark> progress;
+  final Map<Reference, ChapterRead> chaptersRead;
   final List<(Reference, DateTime)> reminders;
 
   Uint8List encode(DateTime now) {
@@ -74,6 +77,10 @@ class Backup {
         'bookmarks': rows(bookmarks, 'look'),
         'notes': rows(notes, 'text'),
         'reading_places': rows(progress),
+        'chapters_read': [
+          for (final MapEntry(key: place, value: read) in chaptersRead.entries)
+            {'place': '$place', 'verses': '$read'},
+        ],
         'reminders': [
           for (final (place, at) in reminders)
             {'place': '$place', 'at': at.millisecondsSinceEpoch},
@@ -142,6 +149,12 @@ class Backup {
           if (mark.value?.trim().isNotEmpty ?? false) mark,
       ],
       progress: marks('reading_places', wholeChapters: true),
+      chaptersRead: {
+        for (final (place, row) in rows('chapters_read'))
+          if (row case {'verses': final String verses})
+            if (ChapterRead.parse(verses) case final read?)
+              place.wholeChapter: read,
+      },
       reminders: [
         for (final (place, row) in rows('reminders'))
           if (place.verse != null)

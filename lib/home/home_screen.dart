@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../ads/home_ad.dart';
 import '../app/routes.dart';
 import '../bible/reference.dart';
+import '../progress/home_progress.dart';
 import '../reader/reader_controller.dart';
 import '../reader/reminder_sheets.dart';
 import '../settings/settings.dart';
@@ -68,6 +69,7 @@ class HomeScreen extends ConsumerWidget {
                           covers: recent,
                           onOpen: (cover) => open(cover.openAt),
                         ),
+                      const HomeProgress(),
                       for (final collection in collections)
                         Shelf(
                           eyebrow: collection.eyebrow,

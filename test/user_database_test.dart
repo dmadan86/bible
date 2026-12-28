@@ -65,6 +65,7 @@ void main() {
     sqlite3.open(path)
       ..execute('DROP TABLE highlights; DROP TABLE bookmarks;')
       ..execute('DROP TABLE notes; DROP TABLE reminders;')
+      ..execute('DROP TABLE chapters_read;')
       ..userVersion = 1
       ..close();
     final user = UserDatabase.open(path);

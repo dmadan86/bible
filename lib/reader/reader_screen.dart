@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../bible/bible_providers.dart';
 import '../bible/reference.dart';
 import '../listen/listen_controller.dart';
+import '../progress/progress.dart';
+import '../progress/seen_verses.dart';
 import '../settings/settings.dart';
 import '../shell/bars.dart';
 import '../shell/destination.dart';
@@ -148,27 +150,33 @@ class _Text extends ConsumerWidget {
           Positioned.fill(
             child: ClipRect(
               clipper: _BelowHeader(bars.shown, room.top),
-              child: _BarMover(
-                child: FadeIn(
-                  key: ValueKey((value, jumps, mode)),
-                  child: switch (mode) {
-                    ReadingMode.scroll => ScrollingText(
-                      database: value,
-                      start: start,
-                      padding: padding,
-                      topEdge: () => room.top * bars.shown.value,
-                      onChapterChanged: controller.arrivedAt,
-                    ),
-                    ReadingMode.swipe => PagedText(
-                      database: value,
-                      start: start,
-                      padding: padding,
-                      onChapterChanged: (place) {
-                        bars.show();
-                        controller.arrivedAt(place);
-                      },
-                    ),
-                  },
+              child: SeenVerses(
+                covered: room,
+                onSeen: (chapter, verses, count) => ref
+                    .read(chaptersReadProvider.notifier)
+                    .add(chapter, verses, count: count),
+                child: _BarMover(
+                  child: FadeIn(
+                    key: ValueKey((value, jumps, mode)),
+                    child: switch (mode) {
+                      ReadingMode.scroll => ScrollingText(
+                        database: value,
+                        start: start,
+                        padding: padding,
+                        topEdge: () => room.top * bars.shown.value,
+                        onChapterChanged: controller.arrivedAt,
+                      ),
+                      ReadingMode.swipe => PagedText(
+                        database: value,
+                        start: start,
+                        padding: padding,
+                        onChapterChanged: (place) {
+                          bars.show();
+                          controller.arrivedAt(place);
+                        },
+                      ),
+                    },
+                  ),
                 ),
               ),
             ),

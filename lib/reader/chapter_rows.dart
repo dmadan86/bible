@@ -7,6 +7,7 @@ import '../bible/bible_database.dart';
 import '../bible/canon.dart';
 import '../bible/chapter.dart';
 import '../bible/reference.dart';
+import '../progress/seen_verses.dart';
 import '../settings/settings.dart';
 import '../shell/bars.dart';
 import '../theme/motion.dart';
@@ -68,15 +69,19 @@ class _VerseRow extends ConsumerWidget {
     final selected = ref.watch(
       readerProvider.select((state) => state.selected == reference),
     );
-    return ChapterVerse(
-      place: place,
-      chapter: chapter,
-      position: position,
-      selected: selected,
-      onTap: () {
-        ref.read(readerProvider.notifier).toggleVerse(reference);
-        if (!selected) _keepAboveActions(context);
-      },
+    return SeenVerse(
+      verse: reference,
+      count: chapter.verses.length,
+      child: ChapterVerse(
+        place: place,
+        chapter: chapter,
+        position: position,
+        selected: selected,
+        onTap: () {
+          ref.read(readerProvider.notifier).toggleVerse(reference);
+          if (!selected) _keepAboveActions(context);
+        },
+      ),
     );
   }
 

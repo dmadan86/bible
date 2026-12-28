@@ -95,6 +95,7 @@ void main() {
 
   testWidgets('a cover opens its chapter in the reader', (tester) async {
     final container = await pumpApp(tester);
+    await showCover(tester, find.byType(CoverCard).first);
     await tester.tap(find.byType(CoverCard).first);
     await tester.pumpAndSettle();
     expect(find.byType(ReaderScreen), findsOneWidget);

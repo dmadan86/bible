@@ -14,6 +14,7 @@ const List<Migration> userMigrations = [
   _readingProgress,
   _verseMarks,
   _datesAndBookmarkLooks,
+  _chaptersRead,
 ];
 
 /// Brings [db] up to date. Each step is applied whole or not at all, so a
@@ -76,4 +77,17 @@ void _datesAndBookmarkLooks(Database db) => db.execute('''
   UPDATE highlights SET created_at = updated_at;
   UPDATE bookmarks SET created_at = updated_at;
   UPDATE notes SET created_at = updated_at;
+''');
+
+void _chaptersRead(Database db) => db.execute('''
+  CREATE TABLE chapters_read (
+    id TEXT PRIMARY KEY,
+    book TEXT NOT NULL,
+    chapter INTEGER NOT NULL,
+    seen TEXT NOT NULL, -- verses out of how many, such as 1-12,16/31
+    updated_at INTEGER NOT NULL,
+    deleted_at INTEGER,
+    device_id TEXT NOT NULL,
+    UNIQUE (book, chapter)
+  );
 ''');

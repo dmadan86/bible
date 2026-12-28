@@ -5,6 +5,7 @@ import '../bible/bible_providers.dart';
 import '../bible/chapter.dart';
 import '../bible/reference.dart';
 import '../device/voice.dart';
+import '../progress/progress.dart';
 import '../reader/reader_controller.dart';
 import '../settings/settings.dart';
 import '../voices/voices.dart';
@@ -99,6 +100,9 @@ class ListenController extends Notifier<ListenState> {
         if (i + 1 < left.length) voice.prepare(spokenText(left[i + 1]));
         await spoken;
         if (run != _run) return;
+        ref.read(chaptersReadProvider.notifier).add(place, {
+          next.number,
+        }, count: verses.length);
       }
       state = ListenState(place);
       await voice.stop();
