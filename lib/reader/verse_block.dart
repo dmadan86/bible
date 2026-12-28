@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../bible/chapter.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
+import '../theme/motion.dart';
 import '../user/verse_marks.dart';
 import '../widgets/bookmark_sign.dart';
 import '../widgets/stroke_icon.dart';
@@ -23,6 +24,9 @@ class VerseBlock extends StatelessWidget {
   /// The block reaches this far beyond the text on both sides, which is the
   /// room the highlight of a selected verse needs.
   static const bleed = 8.0;
+
+  /// How much taller a verse gets when it is selected.
+  static const growth = 16.0;
 
   static const _numberWidth = 18.0;
   static const _numberGap = 6.0;
@@ -62,13 +66,17 @@ class VerseBlock extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: Container(
+        child: AnimatedContainer(
+          duration: Motion.of(context, Motion.quick),
+          curve: Motion.curve,
           padding: EdgeInsets.symmetric(
             horizontal: bleed,
-            vertical: tinted ? 8 : 0,
+            vertical: tinted ? growth / 2 : 0,
           ),
           decoration: BoxDecoration(
-            color: tinted ? colors.accentTint : null,
+            color: tinted
+                ? colors.accentTint
+                : colors.accentTint.withValues(alpha: 0),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Row(

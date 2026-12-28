@@ -8,8 +8,10 @@ import '../bible/bible_providers.dart';
 import '../bible/reference.dart';
 import '../settings/reading_settings_sheet.dart';
 import '../settings/settings.dart';
+import '../shell/bars.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
+import '../theme/motion.dart';
 import '../user/reading_progress.dart';
 import 'book_picker.dart';
 import 'chapter_scrubber.dart';
@@ -31,7 +33,7 @@ class ReaderScreen extends ConsumerStatefulWidget {
 
 class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   // 14 px and 32 px in the design, less the 8 px that a verse block bleeds.
-  static const _textPadding = EdgeInsets.only(left: 6, right: 24, bottom: 24);
+  static const _textPadding = EdgeInsets.only(left: 6, right: 24);
   static const _maxWidth = 680.0;
 
   Timer? _dwell;
@@ -72,14 +74,39 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             .max(0, (constraints.maxWidth - _maxWidth) / 2)
             .toDouble();
         final sides = EdgeInsets.symmetric(horizontal: margin);
-        return Column(
-          children: [
-            Padding(padding: sides, child: const _Header()),
-            Expanded(
-              child: _Text(padding: _textPadding + sides, margin: margin),
-            ),
-            Padding(padding: sides, child: const _SelectedVerseActions()),
-          ],
+        final top = _Header.heightOf(context);
+        final bottom = MediaQuery.paddingOf(context).bottom;
+        final room = EdgeInsets.only(top: top, bottom: bottom);
+        return ClipRect(
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: _Text(
+                  padding:
+                      _textPadding +
+                      sides +
+                      room +
+                      // The buttons for a selected verse float over the text.
+                      const EdgeInsets.only(bottom: VerseActions.height),
+                  margin: margin,
+                  room: room,
+                ),
+              ),
+              Positioned(
+                top: 0,
+                left: margin,
+                right: margin,
+                height: top,
+                child: const _SlidingHeader(),
+              ),
+              Positioned(
+                left: margin,
+                right: margin,
+                bottom: 0,
+                child: const _SelectedVerseActions(),
+              ),
+            ],
+          ),
         );
       },
     ),
@@ -87,10 +114,17 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 }
 
 class _Text extends ConsumerWidget {
-  const _Text({required this.padding, required this.margin});
+  const _Text({
+    required this.padding,
+    required this.margin,
+    required this.room,
+  });
 
   final EdgeInsets padding;
   final double margin;
+
+  /// What the bars above and below cover while they are shown.
+  final EdgeInsets room;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -98,6 +132,10 @@ class _Text extends ConsumerWidget {
     final jumps = ref.watch(readerProvider.select((state) => state.jumps));
     final mode = ref.watch(settingsProvider.select((s) => s.readingMode));
     final controller = ref.read(readerProvider.notifier);
+    final bars = BarsScope.of(context).bars;
+    ref.listen(readerProvider.select((state) => state.jumps), (_, _) {
+      bars.show();
+    });
     // Only read when the text opens: a selected verse is where to open it.
     final ReaderState(:place, :selected) = ref.read(readerProvider);
     final start = selected?.wholeChapter == place ? selected! : place;
@@ -106,27 +144,37 @@ class _Text extends ConsumerWidget {
         children: [
           // A new key opens the text afresh at the chosen place.
           Positioned.fill(
-            child: switch (mode) {
-              ReadingMode.scroll => ScrollingText(
-                key: ValueKey((value, jumps)),
-                database: value,
-                start: start,
-                padding: padding,
-                onChapterChanged: controller.arrivedAt,
+            child: ClipRect(
+              clipper: _BelowHeader(bars.shown, room.top),
+              child: _BarMover(
+                child: FadeIn(
+                  key: ValueKey((value, jumps, mode)),
+                  child: switch (mode) {
+                    ReadingMode.scroll => ScrollingText(
+                      database: value,
+                      start: start,
+                      padding: padding,
+                      topEdge: () => room.top * bars.shown.value,
+                      onChapterChanged: controller.arrivedAt,
+                    ),
+                    ReadingMode.swipe => PagedText(
+                      database: value,
+                      start: start,
+                      padding: padding,
+                      onChapterChanged: (place) {
+                        bars.show();
+                        controller.arrivedAt(place);
+                      },
+                    ),
+                  },
+                ),
               ),
-              ReadingMode.swipe => PagedText(
-                key: ValueKey((value, jumps)),
-                database: value,
-                start: start,
-                padding: padding,
-                onChapterChanged: controller.arrivedAt,
-              ),
-            },
+            ),
           ),
           Positioned(
-            top: 30,
+            top: 30 + room.top,
             right: margin,
-            bottom: 10,
+            bottom: 10 + room.bottom,
             width: 28,
             child: const _Scrubber(),
           ),
@@ -135,6 +183,76 @@ class _Text extends ConsumerWidget {
       AsyncError() => _OpenError(onRetry: () => ref.invalidate(bibleProvider)),
       _ => const SizedBox.shrink(),
     };
+  }
+}
+
+/// Slides the bars away while the reader scrolls on by hand, and back again.
+class _BarMover extends StatefulWidget {
+  const _BarMover({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_BarMover> createState() => _BarMoverState();
+}
+
+class _BarMoverState extends State<_BarMover> {
+  /// False while the app moves the text itself.
+  bool _byHand = false;
+
+  bool _onScroll(ScrollNotification notification) {
+    final BarsScope(:bars, :canHide) = BarsScope.of(context);
+    final metrics = notification.metrics;
+    // Turning a page moves sideways, and leaves the bars alone.
+    if (!canHide || metrics.axis != Axis.vertical) return false;
+    switch (notification) {
+      case ScrollStartNotification(:final dragDetails):
+        _byHand = dragDetails != null;
+      // Text that bounces back at either end is not being read on.
+      case ScrollUpdateNotification(:final scrollDelta?)
+          when _byHand && !metrics.outOfRange:
+        bars.follow(scrollDelta);
+      case ScrollEndNotification():
+        bars.settle();
+      default:
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      NotificationListener(onNotification: _onScroll, child: widget.child);
+}
+
+/// Cuts off text that has scrolled up under the header. The header has no
+/// background, as the glow of the green theme shines through it.
+class _BelowHeader extends CustomClipper<Rect> {
+  _BelowHeader(this.shown, this.height) : super(reclip: shown);
+
+  final Animation<double> shown;
+  final double height;
+
+  @override
+  Rect getClip(Size size) =>
+      Rect.fromLTRB(0, height * shown.value, size.width, size.height);
+
+  @override
+  bool shouldReclip(_BelowHeader oldClipper) =>
+      shown != oldClipper.shown || height != oldClipper.height;
+}
+
+class _SlidingHeader extends StatelessWidget {
+  const _SlidingHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final shown = BarsScope.of(context).bars.shown;
+    return SlideTransition(
+      position: shown.drive(
+        Tween(begin: const Offset(0, -1), end: Offset.zero),
+      ),
+      child: FadeTransition(opacity: shown, child: const _Header()),
+    );
   }
 }
 
@@ -163,14 +281,45 @@ class _SelectedVerseActions extends ConsumerWidget {
     final selected = ref.watch(
       readerProvider.select((state) => state.selected),
     );
-    return selected == null
-        ? const SizedBox.shrink()
-        : VerseActions(verse: selected);
+    final bars = BarsScope.of(context).bars;
+    return AnimatedBuilder(
+      animation: bars.shown,
+      builder: (context, child) => Transform.translate(
+        offset: Offset(0, -bars.roomBelow(context)),
+        child: child,
+      ),
+      child: AnimatedSwitcher(
+        duration: Motion.of(context, Motion.quick),
+        switchInCurve: Motion.curve,
+        switchOutCurve: Motion.curve.flipped,
+        transitionBuilder: (child, animation) => FadeTransition(
+          opacity: animation,
+          child: SlideTransition(
+            position: animation.drive(
+              Tween(begin: const Offset(0, 0.5), end: Offset.zero),
+            ),
+            child: child,
+          ),
+        ),
+        // The same key for every verse: going from one to the next is no
+        // reason to bring the buttons in again.
+        child: selected == null
+            ? const SizedBox.shrink()
+            : VerseActions(key: const ValueKey('actions'), verse: selected),
+      ),
+    );
   }
 }
 
 class _Header extends ConsumerWidget {
   const _Header();
+
+  static const _titleSize = 22.0;
+
+  /// The text underneath has to know this before the header is laid out.
+  static double heightOf(BuildContext context) =>
+      16 +
+      math.max(44, MediaQuery.textScalerOf(context).scale(_titleSize) * 1.4);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -205,7 +354,7 @@ class _Header extends ConsumerWidget {
                           Text(
                             place.title,
                             style: AppType.serif(
-                              size: 22,
+                              size: _titleSize,
                               weight: FontWeight.w500,
                               color: colors.text,
                             ),
