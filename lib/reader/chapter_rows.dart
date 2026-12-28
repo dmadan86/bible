@@ -26,6 +26,14 @@ class ChapterRows {
     return _cache[index] = database.chapter(place.book, place.chapter);
   }
 
+  /// Position of a verse in its chapter, or of the first one when [place] names
+  /// no verse. Some translations leave verses out, so numbers can have gaps.
+  int positionOf(Reference place) {
+    final verses = chapter(Canon.indexOf(place)).verses;
+    final position = verses.indexWhere((v) => v.number >= (place.verse ?? 1));
+    return position < 0 ? verses.length - 1 : position;
+  }
+
   /// The verse at [position] of a chapter, with the headings around it.
   Widget verse(int chapterIndex, int position) {
     return _VerseRow(

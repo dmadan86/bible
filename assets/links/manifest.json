@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "name": "Cross references from OpenBible.info",
+  "edition": "2026-12-21",
+  "licence": "Creative Commons Attribution 4.0",
+  "licence_url": "https://creativecommons.org/licenses/by/4.0/",
+  "details_url": "https://www.openbible.info/labs/cross-references/",
+  "changes": "Links with no positive votes are left out. Verses are stored under this app's own numbers.",
+  "links": 341506,
+  "sha256": "c53abf6b8bcf9cd347254f4d841b6a3750c0b32cc0c830f30d0b8f0564d22171",
+  "source": {
+    "url": "https://a.openbible.info/data/cross-references.zip",
+    "downloaded": "2026-12-28",
+    "sha256": "eb555c29fd4e27c1c6bde5c8271a20147e834ba9dcdba93101ae8b36aca49192"
+  }
+}

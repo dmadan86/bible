@@ -11,12 +11,12 @@
 <p align="center">One Flutter app for iPhone, iPad, Android, macOS and Windows.<br/>Dark by default, works offline, the whole Bible in the box.</p>
 
 <p align="center">
+  <img src="docs/images/home-amber.png" width="30%" alt="Home: a banner, recent chapters, psalms for the night, and chapters linked to the last one read" />
   <img src="docs/images/reader-amber.png" width="30%" alt="Psalm 23 in the reader, amber accent, with verse 4 selected" />
-  <img src="docs/images/chapters-green.png" width="30%" alt="Choosing a chapter of Psalms, green accent" />
   <img src="docs/images/settings.png" width="30%" alt="Reading settings: scroll or swipe, text size, accent" />
 </p>
 
-> **Status: early development.** The app has no final name yet and is not in any store. Reading works. Home, Listen, Plans, Mine and Write are empty screens for now.
+> **Status: early development.** The app has no final name yet and is not in any store. Home and reading work. Listen, Plans, Mine and Write are empty screens for now.
 
 ## Why this app?
 
@@ -29,6 +29,7 @@
 
 What works today:
 
+- A home screen with the chapters you are in the middle of, psalms for the night, and chapters linked to the last one you read.
 - King James Version, World English Bible and Berean Standard Bible.
 - Continuous scrolling or chapter swiping, chosen in settings.
 - A chapter scrubber at the edge of the page.
@@ -38,11 +39,11 @@ What works today:
 - Reopens where you stopped.
 - A tab bar on phones and a side rail on tablets and desktops.
 
-Next: the home screen, highlights and notes, search, then plans. The milestones are in [the build brief](docs/BUILD_BRIEF.md).
+Next: highlights and notes, search, then plans. The milestones are in [the build brief](docs/BUILD_BRIEF.md).
 
 ## Your data
 
-Your place and settings are stored on your device. The app has no accounts, analytics, ads or network calls.
+Your place, the chapters you have read and your settings are stored on your device. The app has no accounts, analytics, ads or network calls.
 
 ## The Bible text
 
@@ -53,6 +54,10 @@ Your place and settings are stored on your device. The app has no accounts, anal
 | Berean Standard Bible | 31,086 | Public domain. |
 
 The World English Bible and the Berean Standard Bible leave a few verses to footnotes, so their counts are lower. The sources come from [eBible.org](https://ebible.org). Addresses, dates and checksums are in [`assets/bible/manifest.json`](assets/bible/manifest.json). The fonts, Literata and IBM Plex Sans, are under the SIL Open Font License; see [`assets/fonts/SOURCES.md`](assets/fonts/SOURCES.md).
+
+## Links between verses
+
+"Because you read" uses the [cross references of OpenBible.info](https://www.openbible.info/labs/cross-references/), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Links with no positive votes are left out, and verses are stored under this app's own numbers. The links are ranked by reader votes: they are suggestions, not commentary. The address, date and checksum are in [`assets/links/manifest.json`](assets/links/manifest.json).
 
 ## For developers
 
@@ -70,6 +75,7 @@ The databases are committed, so there is nothing to download first. To rebuild t
 ```sh
 dart run tool/download_sources.dart
 dart run tool/build_bible_db.dart
+dart run tool/build_links_db.dart
 ```
 
 The build stops if any verse differs from the second edition.
@@ -83,9 +89,9 @@ flutter test
 
 | Kind | Where | What it covers |
 | --- | --- | --- |
-| Unit | `test/` | USFM parsing, references, copying databases |
-| Content | `test/bible_content_test.dart` | Every chapter of every bundled translation, checksums, seed content |
-| Widget | `test/reader_test.dart`, `test/app_shell_test.dart` | Both reading modes, picker, settings, large text, layout at each size |
+| Unit | `test/` | USFM and link parsing, references, copying databases, saved progress |
+| Content | `test/bible_content_test.dart`, `test/links_test.dart` | Every chapter of every bundled translation, every link, checksums, seed content |
+| Widget | `test/home_test.dart`, `test/reader_test.dart`, `test/app_shell_test.dart` | Home shelves, both reading modes, picker, settings, large text, layout at each size |
 | End to end | [`e2e/`](e2e/README.md) | The installed app on an Android phone, an Android tablet and an iPhone |
 
 ### Automation
@@ -103,10 +109,13 @@ flutter test
 | Folder | Contents |
 | --- | --- |
 | `lib/bible` | Books, references and read-only access to the databases |
+| `lib/home` | The home screen |
+| `lib/links` | Links between verses |
 | `lib/reader` | The reading screen |
 | `lib/settings` | Saved settings |
 | `lib/shell` | Tab bar and side rail |
 | `lib/theme` | Colours and type, taken from the designs |
+| `lib/user` | What the reader has done, in its own database |
 | `tool` | Downloads the sources and builds the databases |
 | `docs/design` | The designs, which decide how screens look |
 

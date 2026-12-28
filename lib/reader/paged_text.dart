@@ -25,8 +25,12 @@ class PagedText extends StatefulWidget {
 }
 
 class _PagedTextState extends State<PagedText> {
+  static const _centre = ValueKey('opening verse');
+
   late final _rows = ChapterRows(widget.database);
-  late final _pages = PageController(initialPage: Canon.indexOf(widget.start));
+  late final int _firstPage = Canon.indexOf(widget.start);
+  late final int _firstPosition = _rows.positionOf(widget.start);
+  late final _pages = PageController(initialPage: _firstPage);
 
   @override
   void dispose() {
@@ -40,12 +44,34 @@ class _PagedTextState extends State<PagedText> {
       controller: _pages,
       itemCount: Canon.chapterCount,
       onPageChanged: (page) => widget.onChapterChanged(Canon.chapterAt(page)),
-      itemBuilder: (context, page) => ListView.builder(
-        primary: false,
-        padding: widget.padding,
-        itemCount: _rows.chapter(page).verses.length,
-        itemBuilder: (context, i) => _rows.verse(page, i),
-      ),
+      itemBuilder: (context, page) =>
+          _page(page, page == _firstPage ? _firstPosition : 0),
+    );
+  }
+
+  /// One chapter, opened at the verse in position [first].
+  Widget _page(int page, int first) {
+    final sides = widget.padding.copyWith(top: 0, bottom: 0);
+    return CustomScrollView(
+      primary: false,
+      center: _centre,
+      slivers: [
+        SliverPadding(
+          padding: sides,
+          sliver: SliverList.builder(
+            itemCount: first,
+            itemBuilder: (context, i) => _rows.verse(page, first - 1 - i),
+          ),
+        ),
+        SliverPadding(
+          key: _centre,
+          padding: widget.padding,
+          sliver: SliverList.builder(
+            itemCount: _rows.chapter(page).verses.length - first,
+            itemBuilder: (context, i) => _rows.verse(page, first + i),
+          ),
+        ),
+      ],
     );
   }
 }

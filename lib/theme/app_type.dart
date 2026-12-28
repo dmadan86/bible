@@ -1,5 +1,9 @@
 import 'package:flutter/painting.dart';
 
+/// Text styles from the designs.
+///
+/// Line height and letter spacing are always set, because Material's own text
+/// theme would otherwise add its values where a design has none.
 abstract final class AppType {
   static const serifFamily = 'Literata';
   static const sansFamily = 'IBM Plex Sans';
@@ -11,8 +15,8 @@ abstract final class AppType {
   static TextStyle serif({
     required double size,
     FontWeight weight = FontWeight.w400,
-    double? height,
-    double? letterSpacing,
+    double height = kTextHeightNone,
+    double letterSpacing = 0,
     Color? color,
   }) {
     return TextStyle(
@@ -30,8 +34,8 @@ abstract final class AppType {
   static TextStyle sans({
     required double size,
     FontWeight weight = FontWeight.w400,
-    double? height,
-    double? letterSpacing,
+    double height = kTextHeightNone,
+    double letterSpacing = 0,
     Color? color,
   }) {
     return TextStyle(

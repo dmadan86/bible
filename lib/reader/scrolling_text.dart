@@ -29,7 +29,7 @@ class ScrollingText extends StatefulWidget {
 }
 
 class _ScrollingTextState extends State<ScrollingText> {
-  static const _centre = ValueKey('start of chapter');
+  static const _centre = ValueKey('opening verse');
 
   late final _rows = ChapterRows(widget.database);
 
@@ -44,9 +44,13 @@ class _ScrollingTextState extends State<ScrollingText> {
   late final int _rowCount =
       _titleRows.last + widget.database.verseCounts.last + 1;
 
-  /// First verse of the opening chapter. Its title sits just above, out of
-  /// sight, because the bar over the text already names the chapter.
-  late final int _firstRow = _titleRows[Canon.indexOf(widget.start)] + 1;
+  /// The verse to open at. Whatever comes before it sits just above, out of
+  /// sight. For the first verse that is the chapter title, which the bar over
+  /// the text already shows.
+  late final int _firstRow =
+      _titleRows[Canon.indexOf(widget.start)] +
+      1 +
+      _rows.positionOf(widget.start);
 
   final _mounted = <int, BuildContext>{};
   bool _checkPending = false;

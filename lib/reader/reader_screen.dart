@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,23 +10,63 @@ import '../settings/reading_settings_sheet.dart';
 import '../settings/settings.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
+import '../user/reading_progress.dart';
 import 'book_picker.dart';
 import 'chapter_scrubber.dart';
 import 'paged_text.dart';
 import 'reader_controller.dart';
 import 'scrolling_text.dart';
 
-class ReaderScreen extends ConsumerWidget {
+class ReaderScreen extends ConsumerStatefulWidget {
   const ReaderScreen({super.key});
 
+  /// How long a chapter stays open before it counts as being read, so that
+  /// chapters passed on the way to another do not fill up Home.
+  static const dwell = Duration(seconds: 2);
+
+  @override
+  ConsumerState<ReaderScreen> createState() => _ReaderScreenState();
+}
+
+class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   // 14 px and 32 px in the design, less the 8 px that a verse block bleeds.
   static const _textPadding = EdgeInsets.only(left: 6, right: 24, bottom: 24);
   static const _maxWidth = 680.0;
 
+  Timer? _dwell;
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  void initState() {
+    super.initState();
+    // A jump counts even when it leads to the chapter that is already open.
+    ref.listenManual(
+      readerProvider.select((state) => (state.place, state.jumps)),
+      fireImmediately: true,
+      (_, next) {
+        _dwell?.cancel();
+        _dwell = Timer(
+          ReaderScreen.dwell,
+          () => ref.read(readingProgressProvider.notifier).record(next.$1),
+        );
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _dwell?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     final database = ref.watch(bibleProvider);
     final place = ref.watch(readerProvider.select((state) => state.place));
+    final selected = ref.watch(
+      readerProvider.select((state) => state.selected),
+    );
+    // Only read when the text opens: a selected verse is where to open it.
+    final start = selected?.wholeChapter == place ? selected! : place;
     final jumps = ref.watch(readerProvider.select((state) => state.jumps));
     final mode = ref.watch(settingsProvider.select((s) => s.readingMode));
     final controller = ref.read(readerProvider.notifier);
@@ -57,14 +98,14 @@ class ReaderScreen extends ConsumerWidget {
                           ReadingMode.scroll => ScrollingText(
                             key: ValueKey((value, jumps)),
                             database: value,
-                            start: place,
+                            start: start,
                             padding: padding,
                             onChapterChanged: controller.arrivedAt,
                           ),
                           ReadingMode.swipe => PagedText(
                             key: ValueKey((value, jumps)),
                             database: value,
-                            start: place,
+                            start: start,
                             padding: padding,
                             onChapterChanged: controller.arrivedAt,
                           ),

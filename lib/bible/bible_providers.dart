@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../links/link_database.dart';
 import '../settings/settings.dart';
 import 'bible_database.dart';
 import 'bible_store.dart';
@@ -27,4 +28,10 @@ final bibleProvider = FutureProvider<BibleDatabase>((ref) async {
   );
   ref.onDispose(database.close);
   return database;
+});
+
+final linksProvider = FutureProvider<LinkDatabase>((ref) async {
+  final links = await ref.watch(bibleStoreProvider).openLinks();
+  ref.onDispose(links.close);
+  return links;
 });
