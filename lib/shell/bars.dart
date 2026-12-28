@@ -36,13 +36,6 @@ class Bars {
     _shown.animateTo(1, duration: Motion.quick, curve: Motion.curve);
   }
 
-  /// What the tab bar covers right now. The system's own buttons stay.
-  double roomBelow(BuildContext context) {
-    final inset = MediaQuery.viewPaddingOf(context).bottom;
-    final whole = MediaQuery.paddingOf(context).bottom;
-    return inset + (whole - inset) * _shown.value;
-  }
-
   void dispose() => _shown.dispose();
 }
 
@@ -50,6 +43,7 @@ class BarsScope extends InheritedWidget {
   const BarsScope({
     required this.bars,
     required this.canHide,
+    required this.systemInset,
     required super.child,
     super.key,
   });
@@ -60,10 +54,22 @@ class BarsScope extends InheritedWidget {
   /// motion or have the screen read to them.
   final bool canHide;
 
+  /// Height of the system's own buttons, which never leave. The shell passes it
+  /// on, as a `Scaffold` tells its body that there are none.
+  final double systemInset;
+
+  /// What is covered at the bottom right now.
+  double roomBelow(BuildContext context) {
+    final whole = MediaQuery.paddingOf(context).bottom;
+    return systemInset + (whole - systemInset) * bars.shown.value;
+  }
+
   static BarsScope of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<BarsScope>()!;
 
   @override
   bool updateShouldNotify(BarsScope oldWidget) =>
-      bars != oldWidget.bars || canHide != oldWidget.canHide;
+      bars != oldWidget.bars ||
+      canHide != oldWidget.canHide ||
+      systemInset != oldWidget.systemInset;
 }

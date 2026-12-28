@@ -282,11 +282,11 @@ class _SelectedVerseActions extends ConsumerWidget {
       readerProvider.select((state) => state.selected),
     );
     final background = AppColors.of(context).background;
-    final bars = BarsScope.of(context).bars;
+    final scope = BarsScope.of(context);
     return AnimatedBuilder(
-      animation: bars.shown,
+      animation: scope.bars.shown,
       builder: (context, child) => Transform.translate(
-        offset: Offset(0, -bars.roomBelow(context)),
+        offset: Offset(0, -scope.roomBelow(context)),
         child: child,
       ),
       child: AnimatedSwitcher(

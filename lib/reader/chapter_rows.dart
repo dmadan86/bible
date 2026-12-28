@@ -117,7 +117,7 @@ class _VerseRow extends ConsumerWidget {
         .dy;
     final free =
         text.size.height -
-        BarsScope.of(context).bars.roomBelow(context) -
+        BarsScope.of(context).roomBelow(context) -
         VerseActions.height;
     final hidden = bottom + VerseBlock.growth - free;
     if (hidden <= 0) return;

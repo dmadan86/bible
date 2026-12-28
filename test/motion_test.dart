@@ -86,6 +86,24 @@ void main() {
     );
   });
 
+  testWidgets("the verse buttons stay above the system's own buttons", (
+    tester,
+  ) async {
+    const systemButtons = 48.0;
+    await openReader(tester);
+    tester.view
+      ..viewPadding = const FakeViewPadding(bottom: systemButtons)
+      ..padding = const FakeViewPadding(bottom: systemButtons);
+    await tester.pumpAndSettle();
+    await tester.tap(verse(4).first);
+    await tester.pumpAndSettle();
+    double end() => tester.getRect(find.byType(VerseActions)).bottom;
+    expect(end(), tester.getRect(tab('Read')).top - 7);
+    await scroll(tester, 400);
+    expect(bars(tester).shown.value, 0);
+    expect(end(), phone.height - systemButtons);
+  });
+
   testWidgets('a wide screen keeps its bars', (tester) async {
     await openReader(tester, size: const Size(1100, 800));
     await scroll(tester, 400);

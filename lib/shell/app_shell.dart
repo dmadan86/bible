@@ -93,6 +93,9 @@ class _AppShellState extends State<AppShell> with TickerProviderStateMixin {
               child: BarsScope(
                 bars: _bars,
                 canHide: canHide,
+                systemInset: compact
+                    ? MediaQuery.viewPaddingOf(context).bottom
+                    : 0,
                 child: FadeTransition(
                   opacity: _arrivalOpacity,
                   child: SafeArea(
