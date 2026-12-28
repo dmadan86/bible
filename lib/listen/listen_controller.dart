@@ -7,6 +7,7 @@ import '../bible/reference.dart';
 import '../device/voice.dart';
 import '../reader/reader_controller.dart';
 import '../settings/settings.dart';
+import '../voices/voices.dart';
 
 enum ListenProblem {
   noVoice('This device has no English voice. You can add one in its settings.'),
@@ -44,6 +45,9 @@ class ListenController extends Notifier<ListenState> {
   /// Goes up whenever reading starts or stops, which ends the run before it.
   int _run = 0;
 
+  /// The one that is speaking, even when another has been chosen since.
+  Voice? _voice;
+
   @override
   ListenState build() {
     // Phones stop an app they cannot see, mostly in the middle of a word.
@@ -56,6 +60,7 @@ class ListenController extends Notifier<ListenState> {
     ref.listen(settingsProvider.select((s) => s.translationId), (_, _) {
       pause();
     });
+    ref.listen(voiceProvider, (_, _) => pause());
     return ListenState(ref.read(readerProvider).place);
   }
 
@@ -65,6 +70,7 @@ class ListenController extends Notifier<ListenState> {
     final place = from?.wholeChapter ?? state.place;
     var verse = from == null ? state.verse : from.verse;
     final voice = ref.read(voiceProvider);
+    _voice = voice;
     state = ListenState(place, verse: verse, playing: true);
     try {
       await voice.stop();
@@ -85,11 +91,13 @@ class ListenController extends Notifier<ListenState> {
         return;
       }
       final verses = bible.chapter(place.book, place.chapter).verses;
-      for (final next
-          in verses.where((v) => v.number >= (verse ?? 1)).toList()) {
+      final left = verses.where((v) => v.number >= (verse ?? 1)).toList();
+      for (final (i, next) in left.indexed) {
         verse = next.number;
         state = ListenState(place, verse: verse, playing: true);
-        await voice.speak(spokenText(next));
+        final spoken = voice.speak(spokenText(next));
+        if (i + 1 < left.length) voice.prepare(spokenText(left[i + 1]));
+        await spoken;
         if (run != _run) return;
       }
       state = ListenState(place);
@@ -105,7 +113,7 @@ class ListenController extends Notifier<ListenState> {
     if (!state.playing) return;
     _run++;
     state = ListenState(state.place, verse: state.verse);
-    await ref.read(voiceProvider).stop();
+    await _voice?.stop();
   }
 
   /// Goes on to the next of [speeds], and starts the verse again with it.

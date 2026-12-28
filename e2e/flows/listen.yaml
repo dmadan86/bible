@@ -14,3 +14,8 @@ name: A chapter can be listened to
 - assertVisible: 'Verse 1\. The LORD is my shepherd.*'
 - tapOn: 'Speed 1×'
 - assertVisible: 'Speed 1.25×'
+# Every voice can be heard before it is downloaded.
+- tapOn: 'Voices'
+- assertVisible: "This device's voice"
+- tapOn: 'Hear Kristin'
+- assertVisible: 'Download Kristin, 21 MB'

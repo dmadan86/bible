@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 import 'dart:ui';
 
@@ -9,6 +10,9 @@ import 'package:bible_app/device/notifications.dart';
 import 'package:bible_app/device/sharing.dart';
 import 'package:bible_app/device/voice.dart';
 import 'package:bible_app/user/reminder.dart';
+import 'package:bible_app/voices/clip_player.dart';
+import 'package:bible_app/voices/voice_files.dart';
+import 'package:bible_app/voices/voice_pack.dart';
 
 /// Stands in for the system and records what the app asks of it.
 class FakeDevice
@@ -60,6 +64,15 @@ class FakeDevice
     screenKeptOn = false;
   }
 
+  /// What the voice was told comes next.
+  final prepared = <String>[];
+
+  @override
+  void prepare(String text) => prepared.add(text);
+
+  final clips = FakeClips();
+  final packs = FakePacks();
+
   @override
   Stream<Reference> get opened => taps.stream;
 
@@ -103,4 +116,51 @@ class FakeDevice
     required String name,
     required Rect from,
   }) async => sharedImages[name] = png;
+}
+
+/// Records what is played. It goes on until [finish] or [stop].
+class FakeClips implements ClipPlayer {
+  final played = <String>[];
+  Completer<void>? _playing;
+
+  void finish() {
+    final playing = _playing;
+    _playing = null;
+    playing?.complete();
+  }
+
+  @override
+  Future<void> playAsset(String name) => playFile(name);
+
+  @override
+  Future<void> playFile(String path) {
+    finish();
+    played.add(path);
+    return (_playing = Completer<void>()).future;
+  }
+
+  @override
+  Future<void> stop() async => finish();
+}
+
+/// Packs that arrive as far as the test sends them.
+class FakePacks implements VoiceFiles {
+  final present = <VoicePack>{};
+  final arriving = <VoicePack, StreamController<double>>{};
+  final cancelled = <VoicePack>[];
+
+  @override
+  Future<Set<VoicePack>> installed() async => {...present};
+
+  @override
+  Future<Directory> folderOf(VoicePack pack) async => Directory(pack.id);
+
+  @override
+  Stream<double> download(VoicePack pack) =>
+      (arriving[pack] = StreamController<double>(
+        onCancel: () => cancelled.add(pack),
+      )).stream;
+
+  @override
+  Future<void> delete(VoicePack pack) async => present.remove(pack);
 }

@@ -9,6 +9,7 @@ import '../settings/reading_settings_sheet.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
 import '../widgets/play_sign.dart';
+import '../widgets/stroke_icon.dart';
 import 'book_picker.dart';
 
 /// The chapter that is open, with the ways to change it and its looks.
@@ -17,6 +18,7 @@ class ChapterHeader extends ConsumerWidget {
     required this.place,
     required this.onPlay,
     this.onChoose,
+    this.onVoices,
     super.key,
   });
 
@@ -27,6 +29,9 @@ class ChapterHeader extends ConsumerWidget {
 
   /// Runs before the reader picks another chapter.
   final VoidCallback? onChoose;
+
+  /// Opens the list of voices. Null leaves the button out.
+  final VoidCallback? onVoices;
 
   static const _titleSize = 22.0;
 
@@ -115,6 +120,27 @@ class ChapterHeader extends ConsumerWidget {
             ),
             const SizedBox(width: 2),
           ],
+          if (onVoices != null)
+            Semantics(
+              button: true,
+              label: 'Voices',
+              excludeSemantics: true,
+              onTap: onVoices,
+              child: InkResponse(
+                onTap: onVoices,
+                radius: 22,
+                child: SizedBox.square(
+                  dimension: 44,
+                  child: Center(
+                    child: StrokeIcon(
+                      StrokeIcon.voice,
+                      color: colors.text,
+                      size: 20,
+                    ),
+                  ),
+                ),
+              ),
+            ),
           Semantics(
             button: true,
             label: 'Reading settings',

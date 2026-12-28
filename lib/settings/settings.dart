@@ -35,6 +35,7 @@ class Settings {
     this.translationId = 'kjv',
     this.mineOrder = MineOrder.newest,
     this.listenSpeed = 1,
+    this.voice,
   });
 
   static const minTextSize = 14;
@@ -51,6 +52,9 @@ class Settings {
   /// How fast verses are read aloud, where 1 is normal.
   final double listenSpeed;
 
+  /// The downloaded voice that reads aloud. Null for the voice of the device.
+  final String? voice;
+
   Settings copyWith({
     AccentTheme? accent,
     ReadingMode? readingMode,
@@ -58,6 +62,7 @@ class Settings {
     String? translationId,
     MineOrder? mineOrder,
     double? listenSpeed,
+    String? Function()? voice,
   }) {
     return Settings(
       accent: accent ?? this.accent,
@@ -66,6 +71,7 @@ class Settings {
       translationId: translationId ?? this.translationId,
       mineOrder: mineOrder ?? this.mineOrder,
       listenSpeed: listenSpeed ?? this.listenSpeed,
+      voice: voice == null ? this.voice : voice(),
     );
   }
 }
@@ -100,6 +106,7 @@ class SettingsController extends Notifier<Settings> {
       listenSpeed:
           double.tryParse(store.read('listen_speed') ?? '')?.clamp(0.5, 2) ??
           defaults.listenSpeed,
+      voice: store.read('voice'),
     );
   }
 
@@ -132,6 +139,11 @@ class SettingsController extends Notifier<Settings> {
   void setListenSpeed(double speed) {
     state = state.copyWith(listenSpeed: speed);
     _store.write('listen_speed', '$speed');
+  }
+
+  void setVoice(String? voice) {
+    state = state.copyWith(voice: () => voice);
+    _store.write('voice', voice ?? '');
   }
 }
 

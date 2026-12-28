@@ -1,0 +1,272 @@
+# How words of the Bible sound that the CMU dictionary lacks or has wrong.
+# Sounds are written as in that dictionary. 1 marks the stressed vowel.
+saith S EH1 TH
+sayest S EY1 AH0 S T
+doth D AH1 TH
+doeth D UW1 AH0 TH
+dost D AH1 S T
+hath HH AE1 TH
+hast HH AE1 S T
+didst D IH1 D S T
+hadst HH AE1 D S T
+canst K AE1 N S T
+wast W AA1 S T
+wert W ER1 T
+shalt SH AE1 L T
+wilt W IH1 L T
+art AA1 R T
+thou DH AW1
+thee DH IY1
+thy DH AY1
+thine DH AY1 N
+ye Y IY1
+unto AH1 N T UW0
+sware S W EH1 R
+smote S M OW1 T
+smite S M AY1 T
+wroth R AO1 TH
+raiment R EY1 M AH0 N T
+hearken HH AA1 R K AH0 N
+hearkened HH AA1 R K AH0 N D
+defile D IH0 F AY1 L
+defiled D IH0 F AY1 L D
+prophesy P R AA1 F AH0 S AY0
+prophesying P R AA1 F AH0 S AY0 IH0 NG
+prophesied P R AA1 F AH0 S AY0 D
+shew SH OW1
+shewed SH OW1 D
+shewbread SH OW1 B R EH0 D
+unleavened AH0 N L EH1 V AH0 N D
+uncircumcised AH0 N S ER1 K AH0 M S AY0 Z D
+uncircumcision AH0 N S ER0 K AH0 M S IH1 ZH AH0 N
+unrighteousness AH0 N R AY1 CH AH0 S N AH0 S
+unrighteous AH0 N R AY1 CH AH0 S
+supplication S AH0 P L IH0 K EY1 SH AH0 N
+supplications S AH0 P L IH0 K EY1 SH AH0 N Z
+lamentation L AE0 M AH0 N T EY1 SH AH0 N
+oblation AH0 B L EY1 SH AH0 N
+fornication F AO0 R N IH0 K EY1 SH AH0 N
+detestable D IH0 T EH1 S T AH0 B AH0 L
+sepulchre S EH1 P AH0 L K ER0
+savour S EY1 V ER0
+saviour S EY1 V Y ER0
+valour V AE1 L ER0
+whoso HH UW1 S OW0
+whoredom HH AO1 R D AH0 M
+whoredoms HH AO1 R D AH0 M Z
+howbeit HH AW0 B IY1 IH0 T
+peradventure P EH0 R AH0 D V EH1 N CH ER0
+forasmuch F AO0 R AE0 Z M AH1 CH
+insomuch IH0 N S OW0 M AH1 CH
+inasmuch IH0 N AE0 Z M AH1 CH
+besought B IH0 S AO1 T
+nought N AO1 T
+blaspheme B L AE0 S F IY1 M
+blasphemed B L AE0 S F IY1 M D
+kinsmen K IH1 N Z M EH0 N
+victuals V IH1 T AH0 L Z
+cud K AH1 D
+hin HH IH1 N
+ephah IY1 F AH0
+ephod IY1 F AA0 D
+selah S IY1 L AH0
+sheol SH IY1 OW0 L
+cherubim CH EH1 R AH0 B IH0 M
+cherubims CH EH1 R AH0 B IH0 M Z
+scepter S EH1 P T ER0
+tabernacle T AE1 B ER0 N AE0 K AH0 L
+jubile JH UW1 B AH0 L IY0
+teraphim T EH1 R AH0 F IH0 M
+urim Y UH1 R IH0 M
+thummim TH AH1 M IH0 M
+nethinims N EH1 TH AH0 N IH0 M Z
+manasseh M AH0 N AE1 S AH0
+joab JH OW1 AE0 B
+hezekiah HH EH0 Z AH0 K AY1 AH0
+edom IY1 D AH0 M
+edomite IY1 D AH0 M AY0 T
+edomites IY1 D AH0 M AY0 T S
+baal B EY1 L
+baals B EY1 L Z
+baalim B EY1 AH0 L IH0 M
+jehoshaphat JH IH0 HH AA1 SH AH0 F AE0 T
+nebuchadnezzar N EH0 B Y AH0 K AH0 D N EH1 Z ER0
+nebuchadrezzar N EH0 B Y AH0 K AH0 D R EH1 Z ER0
+nebuzaradan N EH0 B Y AH0 Z AA1 R AH0 D AH0 N
+eleazar EH0 L IY0 EY1 Z ER0
+amorite AE1 M ER0 AY0 T
+amorites AE1 M ER0 AY0 T S
+chaldea K AE0 L D IY1 AH0
+chaldean K AE0 L D IY1 AH0 N
+chaldeans K AE0 L D IY1 AH0 N Z
+chaldees K AE1 L D IY0 Z
+jehu JH IY1 HH Y UW0
+shechem SH EH1 K AH0 M
+abimelech AH0 B IH1 M AH0 L EH0 K
+ahimelech AH0 HH IH1 M AH0 L EH0 K
+elimelech IH0 L IH1 M AH0 L EH0 K
+balaam B EY1 L AH0 M
+bashan B EY1 SH AH0 N
+jehoiada JH IH0 HH OY1 AH0 D AH0
+jehoiakim JH IH0 HH OY1 AH0 K IH0 M
+jehoiachin JH IH0 HH OY1 AH0 K IH0 N
+rehoboam R IY0 AH0 B OW1 AH0 M
+jeroboam JH EH0 R AH0 B OW1 AH0 M
+naphtali N AE1 F T AH0 L AY0
+joash JH OW1 AE0 SH
+jehoash JH IH0 HH OW1 AE0 SH
+jehoahaz JH IH0 HH OW1 AH0 HH AE0 Z
+jehoram JH IH0 HH AO1 R AH0 M
+joram JH AO1 R AH0 M
+gibeah G IH1 B IY0 AH0
+gibeon G IH1 B IY0 AH0 N
+gibeonites G IH1 B IY0 AH0 N AY0 T S
+zebulun Z EH1 B Y AH0 L AH0 N
+ahaz EY1 HH AE0 Z
+midian M IH1 D IY0 AH0 N
+midianites M IH1 D IY0 AH0 N AY0 T S
+issachar IH1 S AH0 K AA0 R
+benaiah B AH0 N EY1 AH0
+micaiah M AH0 K EY1 AH0
+asaiah AH0 S EY1 AH0
+aram EH1 R AH0 M
+arameans EH0 R AH0 M IY1 AH0 N Z
+gilgal G IH1 L G AE0 L
+seir S IY1 ER0
+heshbon HH EH1 SH B AA0 N
+jezreel JH EH1 Z R IY0 L
+ramah R EY1 M AH0
+sihon S AY1 HH AH0 N
+hamath HH EY1 M AE0 TH
+mizpah M IH1 Z P AH0
+merari M ER0 EH1 R AY0
+asaph EY1 S AE0 F
+levite L IY1 V AY0 T
+levites L IY1 V AY0 T S
+levi L IY1 V AY0
+tamar T EY1 M AA0 R
+abiathar AH0 B AY1 AH0 TH ER0
+jeshua JH EH1 SH UW0 AH0
+jephthah JH EH1 F TH AH0
+baasha B EY1 AH0 SH AH0
+rebekah R IH0 B EH1 K AH0
+rebecca R IH0 B EH1 K AH0
+kohath K OW1 HH AE0 TH
+kadesh K EY1 D EH0 SH
+tarshish T AA1 R SH IH0 SH
+amalek AE1 M AH0 L EH0 K
+amalekites AH0 M AE1 L AH0 K AY0 T S
+jotham JH OW1 TH AH0 M
+korah K AO1 R AH0
+phinehas F IH1 N IY0 AH0 S
+abishai AE1 B IH0 SH AY0
+kiriath K IH1 R IY0 AE0 TH
+zerubbabel Z ER0 AH1 B AH0 B AH0 L
+lachish L EY1 K IH0 SH
+jabesh JH EY1 B EH0 SH
+hazael HH AE1 Z EY0 EH0 L
+beersheba B IH0 R SH IY1 B AH0
+naboth N EY1 B AA0 TH
+machir M EY1 K IH0 R
+jezebel JH EH1 Z AH0 B EH0 L
+sisera S IH1 S ER0 AH0
+achish EY1 K IH0 SH
+ahithophel AH0 HH IH1 TH AH0 F EH0 L
+succoth S AH1 K AA0 TH
+moabites M OW1 AH0 B AY0 T S
+nabal N EY1 B AH0 L
+naaman N EY1 AH0 M AH0 N
+manoah M AH0 N OW1 AH0
+horeb HH AO1 R EH0 B
+sarai S EH1 R AY0
+nahor N EY1 HH AO0 R
+mephibosheth M AH0 F IH1 B OW0 SH EH0 TH
+shadrach SH AE1 D R AE0 K
+meshach M IY1 SH AE0 K
+abednego AH0 B EH1 D N IH0 G OW0
+gehazi G IH0 HH EY1 Z AY0
+eliezer EH0 L IY0 EY1 Z ER0
+eliphaz EH1 L IH0 F AE0 Z
+artaxerxes AA0 R T AH0 Z ER1 K S IY0 Z
+sennacherib S AH0 N AE1 K ER0 IH0 B
+sadducees S AE1 JH AH0 S IY0 Z
+sadducee S AE1 JH AH0 S IY0
+pharisees F EH1 R IH0 S IY0 Z
+pharisee F EH1 R IH0 S IY0
+rahab R EY1 HH AE0 B
+melchizedek M EH0 L K IH1 Z AH0 D EH0 K
+melchisedec M EH0 L K IH1 Z AH0 D EH0 K
+belshazzar B EH0 L SH AE1 Z ER0
+belteshazzar B EH0 L T IH0 SH AE1 Z ER0
+barabbas B ER0 AE1 B AH0 S
+bethsaida B EH0 TH S EY1 AH0 D AH0
+capernaum K AH0 P ER1 N IY0 AH0 M
+gethsemane G EH0 TH S EH1 M AH0 N IY0
+golgotha G AA1 L G AH0 TH AH0
+caiaphas K EY1 AH0 F AH0 S
+zacchaeus Z AE0 K IY1 AH0 S
+zacchæus Z AE0 K IY1 AH0 S
+cæsar S IY1 Z ER0
+cæsarea S EH0 S ER0 IY1 AH0
+judæa JH UW0 D IY1 AH0
+judaea JH UW0 D IY1 AH0
+alphæus AE0 L F IY1 AH0 S
+bartimæus B AA0 R T IH0 M IY1 AH0 S
+timæus T AY0 M IY1 AH0 S
+prætorium P R IH0 T AO1 R IY0 AH0 M
+galilæan G AE0 L AH0 L IY1 AH0 N
+galilæans G AE0 L AH0 L IY1 AH0 N Z
+chaldæans K AE0 L D IY1 AH0 N Z
+arimathæa EH0 R AH0 M AH0 TH IY1 AH0
+arimathaea EH0 R AH0 M AH0 TH IY1 AH0
+ænon IY1 N AH0 N
+æneas IH0 N IY1 AH0 S
+zebedee Z EH1 B AH0 D IY0
+laodicea L EY0 AH0 D IH0 S IY1 AH0
+thessalonica TH EH0 S AH0 L AH0 N AY1 K AH0
+galatia G AH0 L EY1 SH AH0
+achaia AH0 K EY1 AH0
+iconium AY0 K OW1 N IY0 AH0 M
+hosanna HH OW0 Z AE1 N AH0
+esaias IH0 Z EY1 AH0 S
+haggai HH AE1 G AY0
+habakkuk HH AH0 B AE1 K AH0 K
+hosea HH OW0 Z EY1 AH0
+hoshea HH OW0 SH IY1 AH0
+barnea B AA1 R N IY0 AH0
+chebar K IY1 B AA0 R
+chemosh K IY1 M AA0 SH
+cherethites K EH1 R AH0 TH AY0 T S
+chinnereth K IH1 N ER0 EH0 TH
+chedorlaomer K EH0 D ER0 L EY1 OW0 M ER0
+lamech L EY1 M EH0 K
+molech M OW1 L EH0 K
+milcah M IH1 L K AH0
+michmash M IH1 K M AE0 SH
+enoch IY1 N AH0 K
+methuselah M AH0 TH UW1 Z AH0 L AH0
+uz AH1 Z
+job JH OW1 B
+soever S OW0 EH1 V ER0
+whatsoever W AH0 T S OW0 EH1 V ER0
+whosoever HH UW0 S OW0 EH1 V ER0
+whithersoever W IH0 DH ER0 S OW0 EH1 V ER0
+wheresoever W EH0 R S OW0 EH1 V ER0
+lead L IY1 D
+read R IY1 D
+leadeth L IY1 D AH0 TH
+readeth R IY1 D AH0 TH
+liveth L IH1 V AH0 TH
+living L IH1 V IH0 NG
+winds W IH1 N D Z
+wind W IH1 N D
+bow B OW1
+tears T IH1 R Z
+use Y UW1 Z
+joiakim JH OY1 AH0 K IH0 M
+jael JH EY1 AH0 L
+keilah K IY0 AY1 L AH0
+chuzas K UW1 Z AH0 S
+megiddon M AH0 G IH1 D AH0 N
+uriah Y UH0 R AY1 AH0
+urijah Y UH0 R AY1 JH AH0
