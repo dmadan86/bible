@@ -12,3 +12,4 @@
 - Verse actions: highlight, bookmark, note, reminder, calendar event, and sharing as text or as a picture.
 - A list of reminders behind the bell on Home.
 - Cover colours for Law, History, Acts and Revelation.
+- Mine lists every verse with a highlight, bookmark or note.

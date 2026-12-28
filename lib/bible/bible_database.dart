@@ -56,6 +56,14 @@ class BibleDatabase {
     );
   }
 
+  /// The words of one verse, or null when this translation leaves it out.
+  String? verseText(Reference place) {
+    final rows = _db.select('SELECT text FROM verses WHERE id = ?', [
+      verseId(place.book, place.chapter, place.verse!),
+    ]);
+    return rows.isEmpty ? null : rows.single['text'] as String;
+  }
+
   /// Number of verses in every chapter, in canonical order.
   late final List<int> verseCounts = [
     for (final row in _db.select(
