@@ -37,22 +37,28 @@ class ChoiceChips<T> extends StatelessWidget {
             onTap: () => onSelected(value),
             child: Material(
               color: value == selected ? colors.accent : colors.surface,
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(24),
               child: InkWell(
-                borderRadius: BorderRadius.circular(22),
+                borderRadius: BorderRadius.circular(24),
                 onTap: () => onSelected(value),
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 44),
+                  constraints: const BoxConstraints(minHeight: 48),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 18,
                     vertical: 10,
                   ),
-                  child: Text(
-                    label(value),
-                    style: AppType.sans(
-                      size: 14,
-                      weight: FontWeight.w500,
-                      color: value == selected ? colors.onAccent : colors.text,
+                  child: Center(
+                    widthFactor: 1,
+                    heightFactor: 1,
+                    child: Text(
+                      label(value),
+                      style: AppType.sans(
+                        size: 14,
+                        weight: FontWeight.w500,
+                        color: value == selected
+                            ? colors.onAccent
+                            : colors.text,
+                      ),
                     ),
                   ),
                 ),

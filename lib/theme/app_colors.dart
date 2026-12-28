@@ -8,6 +8,7 @@ class AppColors extends ThemeExtension<AppColors> {
     required this.accent,
     required this.onAccent,
     required this.accentTint,
+    required this.threadLine,
     this.glow,
     this.surface = const Color(0xFF1C1D20),
     this.surface2 = const Color(0xFF0E0F11),
@@ -23,6 +24,7 @@ class AppColors extends ThemeExtension<AppColors> {
     accent: Color(0xFFF2B544),
     onAccent: Color(0xFF1A1300),
     accentTint: Color(0xFF2A2110),
+    threadLine: Color(0xFF5A4A22),
   );
 
   static const green = AppColors(
@@ -30,6 +32,7 @@ class AppColors extends ThemeExtension<AppColors> {
     accent: Color(0xFF7CCB5B),
     onAccent: Color(0xFF0B1A06),
     accentTint: Color(0xFF18250F),
+    threadLine: Color(0xFF35523A),
     glow: Color(0xFF1C3511),
   );
 
@@ -37,6 +40,9 @@ class AppColors extends ThemeExtension<AppColors> {
   final Color accent;
   final Color onAccent;
   final Color accentTint;
+
+  /// Line that joins the places of a thread.
+  final Color threadLine;
 
   /// Centre colour of the soft light at the top of the screen, if any.
   final Color? glow;
@@ -61,6 +67,7 @@ class AppColors extends ThemeExtension<AppColors> {
     Color? accent,
     Color? onAccent,
     Color? accentTint,
+    Color? threadLine,
     Color? glow,
     Color? surface,
     Color? surface2,
@@ -75,6 +82,7 @@ class AppColors extends ThemeExtension<AppColors> {
       accent: accent ?? this.accent,
       onAccent: onAccent ?? this.onAccent,
       accentTint: accentTint ?? this.accentTint,
+      threadLine: threadLine ?? this.threadLine,
       glow: glow ?? this.glow,
       surface: surface ?? this.surface,
       surface2: surface2 ?? this.surface2,
@@ -95,6 +103,7 @@ class AppColors extends ThemeExtension<AppColors> {
       accent: mix(accent, other.accent),
       onAccent: mix(onAccent, other.onAccent),
       accentTint: mix(accentTint, other.accentTint),
+      threadLine: mix(threadLine, other.threadLine),
       glow: Color.lerp(glow, other.glow, t),
       surface: mix(surface, other.surface),
       surface2: mix(surface2, other.surface2),

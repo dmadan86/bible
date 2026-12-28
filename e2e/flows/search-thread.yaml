@@ -1,0 +1,29 @@
+appId: ${APP_ID}
+name: Search finds a verse and the banner opens its thread
+---
+- runFlow: ../steps/fresh-start.yaml
+- extendedWaitUntil:
+    visible: 'One word, nine places.*'
+    timeout: 180000
+- tapOn: 'Search'
+- inputText: 'green pastures'
+- extendedWaitUntil:
+    visible: 'Psalm 23:2\. He maketh.*'
+    timeout: 180000
+- takeScreenshot: e2e-report/search
+- tapOn: 'Psalm 23:2\. He maketh.*'
+- extendedWaitUntil:
+    visible: 'Verse 2\. He maketh.*'
+    timeout: 180000
+- tapOn: 'Home'
+- tapOn: 'Back'
+- tapOn: 'One word, nine places.*'
+- tapOn: 'Psalm 23:1\. The LORD is my shepherd'
+- extendedWaitUntil:
+    visible: 'Verse 1\. The LORD is my shepherd.*'
+    timeout: 180000
+- tapOn: 'Home'
+- assertVisible:
+    text: 'Psalm 23:1\. The LORD is my shepherd'
+    selected: true
+- takeScreenshot: e2e-report/thread

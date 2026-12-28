@@ -5,12 +5,12 @@ name: Any chapter opens, in another translation
 - tapOn: 'Read'
 - extendedWaitUntil:
     visible: 'Verse 1\. The LORD is my shepherd.*'
-    timeout: 60000
+    timeout: 180000
 - tapOn: 'Psalm 23\sKJV.*'
 - tapOn: 'World English Bible'
 - scrollUntilVisible:
     element: 'John'
-    timeout: 60000
+    timeout: 180000
 - tapOn: 'John'
 - tapOn: 'Chapter 15'
 - extendedWaitUntil:

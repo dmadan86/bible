@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Measures the app on the running Android emulator or phone:
+#   bash e2e/performance.sh path/to/app-release.apk path/to/app-profile.apk
+# The release build gives start time and memory. The profile build, made from
+# integration_test/performance_test.dart, gives frame times.
+set -euo pipefail
+
+release="$1"
+profile="$2"
+root="$(cd "$(dirname "$0")/.." && pwd)"
+report="$root/e2e-report"
+app_id=com.example.bible_app
+# The target is 2 seconds on a mid-range phone, which only a phone can prove. An
+# emulator on GitHub draws without a graphics chip and took 1.8 to 2.7 seconds on
+# 28 December 2026. This limit is there to notice a start that becomes much slower.
+start_limit_ms=3500
+mkdir -p "$report"
+
+start_ms() {
+  adb shell am start -S -W -n "$app_id/.MainActivity" | tr -d '\r' |
+    sed -n 's/^TotalTime: //p'
+}
+
+adb uninstall "$app_id" >/dev/null 2>&1 || true
+adb install "$release" >/dev/null
+first="$(start_ms)"
+sleep 15 # The first start also unpacks the Bibles.
+
+starts=()
+for _ in 1 2 3 4 5; do
+  starts+=("$(start_ms)")
+  sleep 4
+done
+typical="$(printf '%s\n' "${starts[@]}" | sort -n | sed -n 3p)"
+memory_kb="$(adb shell dumpsys meminfo "$app_id" | tr -d '\r' |
+  sed -n 's/.*TOTAL PSS: *\([0-9]*\).*/\1/p' | head -1)"
+if [ -z "$first" ] || [ -z "$typical" ] || [ -z "$memory_kb" ]; then
+  echo "The start time or the memory could not be read." >&2
+  exit 1
+fi
+
+{
+  echo "| Release build | Result |"
+  echo "| --- | --- |"
+  echo "| First start after installing | $first ms |"
+  echo "| Cold start, middle of five | $typical ms (${starts[*]}) |"
+  echo "| Target on a mid-range phone | 2000 ms |"
+  echo "| Memory on Home | $((memory_kb / 1024)) MB |"
+  echo
+} | tee "$report/performance.md"
+
+# Another build of the same app may be signed with another key.
+adb uninstall "$app_id" >/dev/null
+status=0
+(cd "$root" && FLUTTER_TEST_OUTPUTS_DIR="$report" flutter drive --profile --no-dds --no-pub \
+  --use-application-binary="$profile" \
+  --driver=test_driver/performance_driver.dart \
+  --target=integration_test/performance_test.dart) || status=$?
+if [ -f "$report/frames.md" ]; then cat "$report/frames.md" >> "$report/performance.md"; fi
+
+if [ "$typical" -gt "$start_limit_ms" ]; then
+  echo "A cold start takes $typical ms. The limit is $start_limit_ms ms." >&2
+  status=1
+fi
+exit "$status"

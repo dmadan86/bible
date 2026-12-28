@@ -39,20 +39,14 @@ class ThreadBanner {
     required this.headline,
     required this.body,
     required this.action,
-    required this.start,
   });
 
   factory ThreadBanner.fromJson(Map<String, Object?> json) {
-    final banner = json['banner']! as Map<String, Object?>;
-    final first = (json['places']! as List<Object?>).first;
     return ThreadBanner(
-      label: banner['label']! as String,
-      headline: banner['headline']! as String,
-      body: banner['body']! as String,
-      action: banner['action']! as String,
-      start: Reference.tryParse(
-        (first! as Map<String, Object?>)['ref']! as String,
-      )!,
+      label: json['label']! as String,
+      headline: json['headline']! as String,
+      body: json['body']! as String,
+      action: json['action']! as String,
     );
   }
 
@@ -60,9 +54,38 @@ class ThreadBanner {
   final String headline;
   final String body;
   final String action;
+}
 
-  /// First place on the thread.
-  final Reference start;
+/// A place on a thread, with the few words that belong to it.
+typedef ThreadPlace = ({Reference place, String snippet});
+
+/// One word followed through the Bible.
+class Thread {
+  const Thread({
+    required this.id,
+    required this.title,
+    required this.banner,
+    required this.places,
+  });
+
+  factory Thread.fromJson(Map<String, Object?> json) => Thread(
+    id: json['id']! as String,
+    title: json['title']! as String,
+    banner: ThreadBanner.fromJson(json['banner']! as Map<String, Object?>),
+    places: [
+      for (final place
+          in (json['places']! as List<Object?>).cast<Map<String, Object?>>())
+        (
+          place: Reference.tryParse(place['ref']! as String)!,
+          snippet: place['snippet']! as String,
+        ),
+    ],
+  );
+
+  final String id;
+  final String title;
+  final ThreadBanner banner;
+  final List<ThreadPlace> places;
 }
 
 Future<List<T>> _load<T>(
@@ -82,6 +105,6 @@ final collectionsProvider = FutureProvider<List<Collection>>(
   (ref) => _load('collections', Collection.fromJson),
 );
 
-final threadBannersProvider = FutureProvider<List<ThreadBanner>>(
-  (ref) => _load('threads', ThreadBanner.fromJson),
+final threadsProvider = FutureProvider<List<Thread>>(
+  (ref) => _load('threads', Thread.fromJson),
 );
