@@ -9,6 +9,9 @@ environment:
 
 dependencies:
   add_2_calendar: ^3.1.1 # MIT
+  archive: ^4.8.3 # MIT
+  audioplayers: ^6.8.1 # MIT
+  crypto: ^3.0.8 # BSD-3-Clause
   file_picker: ^13.6.3 # MIT
   flutter:
     sdk: flutter
@@ -24,14 +27,13 @@ dependencies:
   sentry_flutter: ^10.10.0 # MIT
   share_plus: ^13.3.1 # BSD-3-Clause
   shared_preferences: ^2.5.6 # BSD-3-Clause
+  sherpa_onnx: ^2.0.4 # Apache-2.0, offline voices
   sqlite3: ^3.9.4 # MIT, bundles SQLite with FTS5
   timezone: ^0.11.2 # BSD-2-Clause
   url_launcher: ^6.3.3 # BSD-3-Clause
   wakelock_plus: ^1.8.2 # BSD-3-Clause
 
 dev_dependencies:
-  archive: ^4.8.3 # MIT
-  crypto: ^3.0.8 # BSD-3-Clause
   flutter_lints: ^6.0.0 # BSD-3-Clause
   flutter_driver:
     sdk: flutter
@@ -46,6 +48,9 @@ flutter:
     - assets/bible/
     - assets/content/
     - assets/links/
+    - assets/voices/
+    - assets/voices/licences/
+    - assets/voices/samples/
     - assets/fonts/literata/OFL.txt
     - assets/fonts/ibm_plex_sans/OFL.txt
   # Variable fonts: FontWeight sets the wght axis, AppType sets opsz.

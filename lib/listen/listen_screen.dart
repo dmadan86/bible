@@ -10,6 +10,7 @@ import '../settings/settings.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
 import '../theme/motion.dart';
+import '../voices/voices_sheet.dart';
 import '../widgets/app_message.dart';
 import '../widgets/play_sign.dart';
 import 'listen_controller.dart';
@@ -42,6 +43,11 @@ class ListenScreen extends ConsumerWidget {
                 onPlay: null,
                 // The chapter only changes while nothing is read aloud.
                 onChoose: ref.read(listenProvider.notifier).pause,
+                onVoices: () {
+                  // Two voices at once cannot be understood.
+                  ref.read(listenProvider.notifier).pause();
+                  showVoices(context);
+                },
               ),
               Expanded(
                 child: chapter == null

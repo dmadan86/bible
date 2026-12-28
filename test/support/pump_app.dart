@@ -8,11 +8,13 @@ import 'package:bible_app/device/backup_files.dart';
 import 'package:bible_app/device/calendar.dart';
 import 'package:bible_app/device/notifications.dart';
 import 'package:bible_app/device/sharing.dart';
-import 'package:bible_app/device/voice.dart';
 import 'package:bible_app/links/link_database.dart';
 import 'package:bible_app/settings/preference_store.dart';
 import 'package:bible_app/settings/settings.dart';
 import 'package:bible_app/user/user_database.dart';
+import 'package:bible_app/voices/clip_player.dart';
+import 'package:bible_app/voices/voice_files.dart';
+import 'package:bible_app/voices/voices.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -75,6 +77,8 @@ Future<ProviderContainer> pumpApp(
         sharingProvider.overrideWithValue(device),
         backupFilesProvider.overrideWithValue(device),
         voiceProvider.overrideWithValue(device),
+        clipPlayerProvider.overrideWithValue(device.clips),
+        voiceFilesProvider.overrideWithValue(device.packs),
         if (user != null) userDatabaseProvider.overrideWithValue(user),
       ],
       child: const BibleApp(),

@@ -1,23 +1,26 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
-/// The voice that is built into the device.
+/// Something that reads aloud.
 abstract interface class Voice {
   /// Gets ready to speak at [speed], where 1 is normal, and keeps the screen
-  /// on. False when the device has no English voice.
+  /// on. False when there is no English voice.
   Future<bool> start(double speed);
 
   /// Returns when [text] has been spoken, or cut short by [stop].
   Future<void> speak(String text);
 
+  /// Says that [text] comes next, so that a voice that needs time can begin.
+  void prepare(String text);
+
   /// Falls silent, and lets the screen go off again.
   Future<void> stop();
 }
 
+/// The voice that is built into the device.
 class DeviceVoice implements Voice {
   late final _speech = FlutterTts()
     ..setCompletionHandler(_finish)
@@ -86,11 +89,12 @@ class DeviceVoice implements Voice {
   }
 
   @override
+  void prepare(String text) {}
+
+  @override
   Future<void> stop() async {
     await _speech.stop();
     _finish();
     await WakelockPlus.disable();
   }
 }
-
-final voiceProvider = Provider<Voice>((ref) => DeviceVoice());
