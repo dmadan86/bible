@@ -9,3 +9,6 @@
 - Links between verses from OpenBible.info, bundled for offline use.
 - The reader opens at a chosen verse, not only at a chapter.
 - Text spacing now follows the designs more closely.
+- Verse actions: highlight, bookmark, note, reminder, calendar event, and sharing as text or as a picture.
+- A list of reminders behind the bell on Home.
+- Cover colours for Law, History, Acts and Revelation.

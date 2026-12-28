@@ -6,6 +6,7 @@ import '../bible/canon.dart';
 import '../bible/chapter.dart';
 import '../bible/reference.dart';
 import '../settings/settings.dart';
+import '../user/verse_marks.dart';
 import 'reader_controller.dart';
 import 'verse_block.dart';
 
@@ -82,8 +83,23 @@ class _VerseRow extends ConsumerWidget {
                   heading,
             ],
             selected: selected,
-            onTap: () =>
-                ref.read(readerProvider.notifier).toggleVerse(reference),
+            marks: ref.watch(
+              marksProvider.select(
+                (marks) => marks[reference] ?? VerseMarks.none,
+              ),
+            ),
+            onTap: () {
+              ref.read(readerProvider.notifier).toggleVerse(reference);
+              // The action bar takes room at the bottom. Keep the verse above.
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (!context.mounted) return;
+                Scrollable.ensureVisible(
+                  context,
+                  alignmentPolicy:
+                      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+                );
+              });
+            },
           ),
           if (isLast)
             for (final heading in chapter.headings)

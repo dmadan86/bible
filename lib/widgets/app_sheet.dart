@@ -22,6 +22,12 @@ Future<void> showAppSheet(
     ),
     builder: (context) => tall
         ? FractionallySizedBox(heightFactor: 0.9, child: builder(context))
-        : SingleChildScrollView(child: SafeArea(child: builder(context))),
+        : Padding(
+            // Stays above the keyboard.
+            padding: MediaQuery.viewInsetsOf(context),
+            child: SingleChildScrollView(
+              child: SafeArea(child: builder(context)),
+            ),
+          ),
   );
 }

@@ -1,0 +1,317 @@
+import 'dart:convert';
+import 'dart:ui' as ui;
+
+import 'package:bible_app/bible/book.dart';
+import 'package:bible_app/bible/chapter.dart';
+import 'package:bible_app/bible/reference.dart';
+import 'package:bible_app/device/calendar.dart';
+import 'package:bible_app/reader/reader_controller.dart';
+import 'package:bible_app/reader/scrolling_text.dart';
+import 'package:bible_app/reader/verse_actions.dart';
+import 'package:bible_app/reader/verse_block.dart';
+import 'package:bible_app/reader/verse_card.dart';
+import 'package:bible_app/shell/navigation_item.dart';
+import 'package:bible_app/theme/app_colors.dart';
+import 'package:bible_app/theme/app_theme.dart';
+import 'package:bible_app/user/user_database.dart';
+import 'package:bible_app/user/verse_marks.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'support/fake_device.dart';
+import 'support/pump_app.dart';
+
+const verse4 = Reference(Book.psalms, 23, 4);
+
+/// Opens Psalm 23 with verse 4 selected.
+Future<ProviderContainer> selectVerse(
+  WidgetTester tester, {
+  FakeDevice? device,
+  UserDatabase? user,
+  Size size = phone,
+  double textScale = 1,
+}) async {
+  final container = await pumpApp(
+    tester,
+    device: device,
+    user: user,
+    size: size,
+    textScale: textScale,
+  );
+  container.read(readerProvider.notifier).goTo(verse4);
+  await tester.tap(find.widgetWithText(NavigationItem, 'Read'));
+  await tester.pumpAndSettle();
+  return container;
+}
+
+Finder action(String label) => find.byWidgetPredicate(
+  (widget) => widget is Tooltip && widget.message == label,
+);
+
+Future<void> tapAction(WidgetTester tester, String label) async {
+  await tester.tap(action(label));
+  await tester.pumpAndSettle();
+}
+
+VerseBlock block(WidgetTester tester, int number) => tester.widget(
+  find
+      .byWidgetPredicate((w) => w is VerseBlock && w.verse.number == number)
+      .first,
+);
+
+void main() {
+  testWidgets('the bar has the eight actions of the design', (tester) async {
+    final semantics = tester.ensureSemantics();
+    final container = await selectVerse(tester);
+    for (final label in [
+      'Highlight',
+      'Note',
+      'Compare',
+      'Study',
+      'Bookmark',
+      'Remind',
+      'Add to calendar',
+      'Share',
+    ]) {
+      expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
+      final size = tester.getSize(action(label));
+      expect(size.width, greaterThanOrEqualTo(44), reason: label);
+      expect(size.height, 48, reason: label);
+    }
+    await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    container.read(readerProvider.notifier).toggleVerse(verse4);
+    await tester.pumpAndSettle();
+    expect(find.byType(VerseActions), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('a verse tapped at the bottom stays above the bar', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    await tester.tap(find.widgetWithText(NavigationItem, 'Read'));
+    await tester.pumpAndSettle();
+    final page = tester.getRect(find.byType(ScrollingText));
+    await tester.tapAt(Offset(120, page.bottom - 30));
+    await tester.pumpAndSettle();
+    final chosen = find.byWidgetPredicate((w) => w is VerseBlock && w.selected);
+    expect(
+      tester.getRect(chosen).bottom,
+      lessThanOrEqualTo(tester.getRect(find.byType(VerseActions)).top),
+    );
+  });
+
+  testWidgets('a highlight and a bookmark stay after the verse is left', (
+    tester,
+  ) async {
+    final user = UserDatabase.memory();
+    addTearDown(user.close);
+    final container = await selectVerse(tester, user: user);
+    await tapAction(tester, 'Highlight');
+    await tapAction(tester, 'Bookmark');
+    container.read(readerProvider.notifier).toggleVerse(verse4);
+    await tester.pumpAndSettle();
+    expect(block(tester, 4).selected, isFalse);
+    expect(
+      block(tester, 4).marks,
+      const VerseMarks(highlighted: true, bookmarked: true),
+    );
+    expect(user.marks().keys, [verse4]);
+
+    container.read(readerProvider.notifier).toggleVerse(verse4);
+    await tester.pumpAndSettle();
+    await tapAction(tester, 'Highlight');
+    await tapAction(tester, 'Bookmark');
+    expect(user.marks(), isEmpty);
+  });
+
+  testWidgets('a note is kept as it is typed, and can be deleted', (
+    tester,
+  ) async {
+    final user = UserDatabase.memory();
+    addTearDown(user.close);
+    await selectVerse(tester, user: user);
+    await tapAction(tester, 'Note');
+    await tester.enterText(find.byType(TextField), 'He becomes thou');
+    // Closed by the barrier, not by Done.
+    await tester.tapAt(const Offset(200, 20));
+    await tester.pumpAndSettle();
+    expect(user.marks()[verse4]!.note, 'He becomes thou');
+
+    await tapAction(tester, 'Note');
+    expect(find.text('He becomes thou'), findsOneWidget);
+    await tester.tap(find.text('Delete note'));
+    await tester.pumpAndSettle();
+    expect(user.marks(), isEmpty);
+  });
+
+  testWidgets('a reminder is scheduled, listed on Home and removed', (
+    tester,
+  ) async {
+    final device = FakeDevice();
+    await selectVerse(tester, device: device);
+    await tapAction(tester, 'Remind');
+    await tester.tap(find.textContaining('Tomorrow'));
+    await tester.pumpAndSettle();
+    final reminder = device.scheduled.keys.single;
+    expect(reminder.verse, verse4);
+    expect(reminder.at.isAfter(DateTime.now()), isTrue);
+    expect(reminder.at.hour, 8);
+    expect(device.scheduled.values.single, startsWith('Yea, though I walk'));
+    expect(find.textContaining('Reminder set for'), findsOneWidget);
+
+    await tester.tap(find.widgetWithText(NavigationItem, 'Home'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Reminders'));
+    await tester.pumpAndSettle();
+    expect(find.text('Psalm 23:4'), findsOneWidget);
+    await tester.tap(find.text('Remove'));
+    await tester.pumpAndSettle();
+    expect(device.scheduled, isEmpty);
+    expect(find.textContaining('No reminders'), findsOneWidget);
+  });
+
+  for (final (device, message) in [
+    (FakeDevice(allow: false), 'Notifications are off'),
+    (FakeDevice(failing: true), "couldn't be set"),
+  ]) {
+    testWidgets('no reminder is kept when: $message', (tester) async {
+      final user = UserDatabase.memory();
+      addTearDown(user.close);
+      await selectVerse(tester, device: device, user: user);
+      await tapAction(tester, 'Remind');
+      await tester.tap(find.textContaining('Tomorrow'));
+      await tester.pumpAndSettle();
+      expect(find.textContaining(message), findsOneWidget);
+      expect(user.remindersAfter(DateTime.now()), isEmpty);
+    });
+  }
+
+  testWidgets('tapping a reminder opens its verse, every time', (tester) async {
+    final device = FakeDevice();
+    final container = await pumpApp(tester, device: device);
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(find.widgetWithText(NavigationItem, 'Home'));
+      await tester.pumpAndSettle();
+      device.taps.add(verse4);
+      await tester.pumpAndSettle();
+      expect(container.read(readerProvider).selected, verse4);
+      expect(find.byType(VerseActions), findsOneWidget);
+    }
+  });
+
+  testWidgets('proposes a calendar event with the verse in it', (tester) async {
+    final device = FakeDevice();
+    await selectVerse(tester, device: device);
+    await tapAction(tester, 'Add to calendar');
+    final entry = device.entries.single;
+    expect(entry.title, 'Psalm 23:4');
+    expect(entry.notes, endsWith('they comfort me.\nPsalm 23:4 (KJV)'));
+    expect(entry.start.isAfter(DateTime.now()), isTrue);
+    expect(entry.start.minute, 0);
+  });
+
+  testWidgets('shares the verse as text and as a picture', (tester) async {
+    final device = FakeDevice();
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    await selectVerse(tester, device: device);
+    await tapAction(tester, 'Share');
+    await tester.tap(find.text('Share text'));
+    await tester.pumpAndSettle();
+    const text =
+        'Yea, though I walk through the valley of the shadow of death, I will '
+        'fear no evil: for thou art with me; thy rod and thy staff they '
+        'comfort me.\nPsalm 23:4 (KJV)';
+    expect(device.sharedTexts, [text]);
+
+    await tester.runAsync(() async {
+      await tester.tap(find.text('Share picture'));
+      for (var i = 0; i < 100 && device.sharedImages.isEmpty; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+      }
+      final MapEntry(key: name, value: png) =
+          device.sharedImages.entries.single;
+      expect(name, 'Psalm-23-4.png');
+      final codec = await ui.instantiateImageCodec(png);
+      final image = (await codec.getNextFrame()).image;
+      expect((image.width, image.height), (1080, 1080));
+      image.dispose();
+      codec.dispose();
+    });
+
+    await tester.tap(find.text('Copy text'));
+    await tester.pumpAndSettle();
+    expect(copied, text);
+  });
+
+  testWidgets('the longest verse fits its picture', (tester) async {
+    final bible = await const ProjectBibleStore().open(
+      (await const ProjectBibleStore().translations()).first,
+    );
+    addTearDown(bible.close);
+    Verse? longest;
+    for (final book in Book.values) {
+      for (var chapter = 1; chapter <= book.chapterCount; chapter++) {
+        for (final verse in bible.chapter(book, chapter).verses) {
+          if (verse.text.length > (longest?.text.length ?? 0)) longest = verse;
+        }
+      }
+    }
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildAppTheme(AppColors.amber),
+        home: Center(
+          child: VerseCard(
+            place: const Reference(Book.esther, 8, 9),
+            verse: longest!,
+            translation: 'KJV',
+          ),
+        ),
+      ),
+    );
+    expect(tester.takeException(), isNull);
+    final text = find.textContaining(
+      longest.text.substring(0, 12),
+      findRichText: true,
+    );
+    expect(tester.getSize(text.first).height, lessThanOrEqualTo(230));
+  });
+
+  for (final size in [phone, const Size(320, 568), tablet, desktop]) {
+    testWidgets('sheets hold triple text at ${size.width}', (tester) async {
+      await selectVerse(tester, size: size, textScale: 3);
+      for (final label in ['Note', 'Remind', 'Share']) {
+        await tapAction(tester, label);
+        expect(tester.takeException(), isNull, reason: label);
+        await tester.tapAt(const Offset(5, 5));
+        await tester.pumpAndSettle();
+      }
+    });
+  }
+
+  test('writes a calendar file that follows the format', () {
+    final file = iCalendar((
+      title: 'Psalm 23:4',
+      notes: 'one, two; three\nनमस्ते ${'long ' * 30}',
+      start: DateTime.utc(2027, 1, 2, 8),
+      end: DateTime.utc(2027, 1, 2, 8, 30),
+    ), now: DateTime.utc(2026, 12, 28));
+    expect(file, contains('DTSTART:20270102T080000Z\r\n'));
+    expect(file, contains(r'one\, two\; three\nनमस्ते'));
+    for (final line in file.split('\r\n')) {
+      expect(utf8.encode(line).length, lessThanOrEqualTo(75));
+    }
+    expect(file, endsWith('END:VCALENDAR\r\n'));
+  });
+}
