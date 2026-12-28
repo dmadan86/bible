@@ -9,3 +9,18 @@ name: Start the app as if it was just installed
 - extendedWaitUntil:
     visible: 'Read'
     timeout: 180000
+# The labels can be read before anything is drawn. GitHub's iPhone simulator
+# sometimes stops for over a minute while it compiles the first shaders, and the
+# app answers no taps until then. A tab that opens proves that it is drawing.
+- tapOn: 'Plans'
+- extendedWaitUntil:
+    visible:
+      text: 'Plans'
+      selected: true
+    timeout: 180000
+- tapOn: 'Home'
+- extendedWaitUntil:
+    visible:
+      text: 'Home'
+      selected: true
+    timeout: 60000
