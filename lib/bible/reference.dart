@@ -34,6 +34,8 @@ class Reference {
       ? '${book.title} $verse'
       : '${book.chapterTitle(chapter)}:$verse';
 
+  Reference get wholeChapter => Reference(book, chapter);
+
   @override
   bool operator ==(Object other) =>
       other is Reference &&

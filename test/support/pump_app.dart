@@ -4,8 +4,11 @@ import 'package:bible_app/app/app.dart';
 import 'package:bible_app/bible/bible_database.dart';
 import 'package:bible_app/bible/bible_providers.dart';
 import 'package:bible_app/bible/bible_store.dart';
+import 'package:bible_app/links/link_database.dart';
 import 'package:bible_app/settings/preference_store.dart';
 import 'package:bible_app/settings/settings.dart';
+import 'package:bible_app/user/user_database.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -28,6 +31,10 @@ class ProjectBibleStore implements BibleStore {
   @override
   Future<BibleDatabase> open(Translation translation) =>
       Future.value(BibleDatabase.open('assets/bible/${translation.id}.sqlite'));
+
+  @override
+  Future<LinkDatabase> openLinks() =>
+      Future.value(LinkDatabase.open('assets/links/links.sqlite'));
 }
 
 Future<ProviderContainer> pumpApp(
@@ -36,7 +43,10 @@ Future<ProviderContainer> pumpApp(
   double textScale = 1,
   Map<String, String> preferences = const {},
   BibleStore store = const ProjectBibleStore(),
+  UserDatabase? user,
 }) async {
+  // Assets cached by an earlier test never finish loading in this one.
+  rootBundle.clear();
   tester.view
     ..physicalSize = size
     ..devicePixelRatio = 1;
@@ -51,6 +61,7 @@ Future<ProviderContainer> pumpApp(
           MemoryPreferenceStore(preferences),
         ),
         bibleStoreProvider.overrideWithValue(store),
+        if (user != null) userDatabaseProvider.overrideWithValue(user),
       ],
       child: const BibleApp(),
     ),

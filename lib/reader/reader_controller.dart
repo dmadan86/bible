@@ -31,8 +31,15 @@ class ReaderController extends Notifier<ReaderState> {
     );
   }
 
+  /// Opens a chapter, or a verse, which is then selected.
   void goTo(Reference place) {
-    _set(ReaderState(place: place, jumps: state.jumps + 1));
+    _set(
+      ReaderState(
+        place: place.wholeChapter,
+        selected: place.verse == null ? null : place,
+        jumps: state.jumps + 1,
+      ),
+    );
   }
 
   /// Records the chapter the reader has moved to by hand.

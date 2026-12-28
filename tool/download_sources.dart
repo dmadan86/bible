@@ -5,7 +5,8 @@ import 'package:crypto/crypto.dart';
 
 import 'src/sources.dart';
 
-/// Downloads the Bible sources and records where each file came from.
+/// Downloads the Bible texts and verse links, and records where each file came
+/// from.
 ///
 /// Run from the project root: `dart run tool/download_sources.dart`
 Future<void> main() async {
@@ -16,6 +17,7 @@ Future<void> main() async {
       for (final source in sources)
         for (final url in [source.url, source.plainTextUrl])
           _download(client, url),
+      _download(client, linksUrl),
     ]);
     await File('$sourceDirectory/downloads.json').writeAsString(
       const JsonEncoder.withIndent('  ').convert(Map.fromEntries(records)),

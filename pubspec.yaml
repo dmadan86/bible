@@ -32,6 +32,7 @@ flutter:
   assets:
     - assets/bible/
     - assets/content/
+    - assets/links/
     - assets/fonts/literata/OFL.txt
     - assets/fonts/ibm_plex_sans/OFL.txt
   # Variable fonts: FontWeight sets the wght axis, AppType sets opsz.

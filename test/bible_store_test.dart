@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:bible_app/bible/bible_store.dart';
 import 'package:bible_app/bible/book.dart';
+import 'package:bible_app/bible/reference.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 
@@ -46,5 +47,13 @@ void main() {
     expect(files(), hasLength(2));
     expect(files(), contains('web-000.sqlite'));
     expect(files(), isNot(contains('kjv-000.sqlite')));
+  });
+
+  test('links open beside the translations', () async {
+    (await store.open((await store.translations()).first)).close();
+    final links = await store.openLinks();
+    expect(links.chaptersFrom(const Reference(Book.psalms, 23)), isNotEmpty);
+    links.close();
+    expect(files(), hasLength(2));
   });
 }

@@ -51,5 +51,11 @@ const sources = [
   ),
 ];
 
+/// Links between verses, voted on by readers of OpenBible.info. The licence was
+/// read in the footer of https://www.openbible.info/labs/cross-references/.
+final linksUrl = Uri.parse(
+  'https://a.openbible.info/data/cross-references.zip',
+);
+
 /// Where downloads are kept. Not committed.
 const sourceDirectory = 'build/sources';

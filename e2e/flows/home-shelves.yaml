@@ -1,0 +1,27 @@
+appId: ${APP_ID}
+name: Home remembers what was read and leads on from it
+---
+- runFlow: ../steps/fresh-start.yaml
+- extendedWaitUntil:
+    visible: 'Psalm 91, Under his wings, refuge, 16 verses'
+    timeout: 60000
+- assertNotVisible: 'Pick up where you left off'
+- tapOn: 'Psalm 91, Under his wings, refuge, 16 verses'
+- extendedWaitUntil:
+    visible: 'Psalm 91\sKJV.*'
+    timeout: 60000
+# A chapter counts as read after two seconds.
+- evalScript: ${var until = Date.now() + 4000; while (Date.now() < until) {}}
+- tapOn: 'Home'
+- extendedWaitUntil:
+    visible: 'Psalm 91, 91 of 150'
+    timeout: 20000
+- scrollUntilVisible:
+    element: 'Because you read Psalm 91'
+    direction: DOWN
+- takeScreenshot: e2e-report/home
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: 'Psalm 91, 91 of 150'
+    timeout: 60000

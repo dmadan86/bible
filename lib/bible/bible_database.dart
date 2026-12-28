@@ -3,7 +3,9 @@ import 'dart:convert';
 import 'package:sqlite3/sqlite3.dart';
 
 import 'book.dart';
+import 'canon.dart';
 import 'chapter.dart';
+import 'reference.dart';
 
 /// Read-only access to one translation, built by `tool/build_bible_db.dart`.
 class BibleDatabase {
@@ -62,6 +64,8 @@ class BibleDatabase {
     ))
       row['n'] as int,
   ];
+
+  int verseCount(Reference chapter) => verseCounts[Canon.indexOf(chapter)];
 
   void close() {
     // SQLite keeps the file open for as long as a statement exists.
