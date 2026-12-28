@@ -12,15 +12,39 @@ name: Start the app as if it was just installed
 # The labels can be read before anything is drawn. GitHub's iPhone simulator
 # sometimes stops for over a minute while it compiles the first shaders, and the
 # app answers no taps until then. A tab that opens proves that it is drawing.
-- tapOn: 'Plans'
-- extendedWaitUntil:
-    visible:
-      text: 'Plans'
-      selected: true
-    timeout: 180000
-- tapOn: 'Home'
-- extendedWaitUntil:
-    visible:
-      text: 'Home'
-      selected: true
-    timeout: 60000
+# A tap made during such a stop can get lost, so this one is tried again. The test
+# of the tabs taps each of them once.
+- repeat:
+    times: 6
+    while:
+      notVisible:
+        text: 'Plans'
+        selected: true
+    commands:
+      - tapOn: 'Plans'
+      - extendedWaitUntil:
+          visible:
+            text: 'Plans'
+            selected: true
+          timeout: 30000
+          optional: true
+- assertVisible:
+    text: 'Plans'
+    selected: true
+- repeat:
+    times: 6
+    while:
+      notVisible:
+        text: 'Home'
+        selected: true
+    commands:
+      - tapOn: 'Home'
+      - extendedWaitUntil:
+          visible:
+            text: 'Home'
+            selected: true
+          timeout: 30000
+          optional: true
+- assertVisible:
+    text: 'Home'
+    selected: true
