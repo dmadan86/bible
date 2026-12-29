@@ -11,6 +11,11 @@ name: A book on Home opens its chapters
 - extendedWaitUntil:
     visible: 'Start chapter 1'
     timeout: 20000
+# On a tablet the pictures fill the first screen.
+- scrollUntilVisible:
+    element: 'Chapter 3, not read'
+    direction: DOWN
+    centerElement: true
 - tapOn: 'Chapter 3, not read'
 - extendedWaitUntil:
     visible: 'Genesis 3\sKJV.*'

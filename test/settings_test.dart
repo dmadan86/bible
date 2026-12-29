@@ -51,6 +51,18 @@ void main() {
     }
   });
 
+  testWidgets('a tablet scrolls from anywhere, and Back stays in place', (
+    tester,
+  ) async {
+    await pumpApp(tester, size: const Size(1280, 800));
+    await _press(tester, _button);
+    final before = tester.getTopLeft(find.text('Accent')).dy;
+    await tester.dragFrom(const Offset(1100, 600), const Offset(0, -400));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('Accent')).dy, lessThan(before - 100));
+    expect(find.bySemanticsLabel('Back').hitTestable(), findsOneWidget);
+  });
+
   testWidgets('sources and the privacy policy can be read', (tester) async {
     await pumpApp(tester, size: const Size(390, 6000));
     await _press(tester, _button);
