@@ -18,6 +18,7 @@ class Cover {
     required this.tag,
     required this.meta,
     this.rank,
+    this.photo,
     this._openAt,
   });
 
@@ -48,6 +49,9 @@ class Cover {
   final String tag;
   final String meta;
   final int? rank;
+
+  /// Name of a picture in `assets/photos`, in place of plain cloth.
+  final String? photo;
   final Reference? _openAt;
 
   /// Where the reader opens: the chapter, or one verse of it.
@@ -108,6 +112,7 @@ class CoverCard extends StatelessWidget {
                 lettering: cover.lettering,
                 caption: cover.caption,
                 rank: cover.rank,
+                photo: cover.photo,
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -144,6 +149,7 @@ class CoverFace extends StatelessWidget {
     required this.caption,
     this.label = '',
     this.rank,
+    this.photo,
     super.key,
   });
 
@@ -152,6 +158,7 @@ class CoverFace extends StatelessWidget {
   final String lettering;
   final String caption;
   final int? rank;
+  final String? photo;
 
   static double _letteringSize(String text) => switch (text.length) {
     <= 3 => 64,
@@ -161,7 +168,9 @@ class CoverFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cloth = CoverColors.of(section, AppColors.of(context));
+    final cloth = photo == null
+        ? CoverColors.of(section, AppColors.of(context))
+        : CoverColors.onPhoto;
     final scale = CoverCard.scaleOf(context);
     final small = AppType.sans(
       size: 9.5,
@@ -175,61 +184,75 @@ class CoverFace extends StatelessWidget {
       height: CoverCard._height * scale,
       child: FittedBox(
         child: MediaQuery.withNoTextScaling(
-          child: Container(
-            width: CoverCard.width,
-            height: CoverCard._height,
-            padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+          child: DecoratedBox(
             decoration: BoxDecoration(
               color: cloth.background,
               borderRadius: BorderRadius.circular(6),
+              image: photo == null
+                  ? null
+                  : DecorationImage(
+                      image: AssetImage('assets/photos/$photo.jpg'),
+                      fit: BoxFit.cover,
+                    ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(label, style: small),
-                    if (rank case final rank?) Text('NO. $rank', style: small),
-                  ],
-                ),
-                const Spacer(),
-                // Long names such as 1 Thessalonians shrink to the cover's width.
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.bottomLeft,
-                  child: Text(
-                    lettering.replaceFirst(' of ', ' of\n'),
-                    style: AppType.serif(
-                      size: size,
-                      weight: FontWeight.w600,
-                      height: 0.95,
-                      letterSpacing: size * -0.01,
-                      color: cloth.foreground,
+            child: Container(
+              width: CoverCard.width,
+              height: CoverCard._height,
+              padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+              // The shade lies on the photo, and under the lettering.
+              decoration: BoxDecoration(
+                gradient: photo == null ? null : CoverColors.photoShade,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(label, style: small),
+                      if (rank case final rank?)
+                        Text('NO. $rank', style: small),
+                    ],
+                  ),
+                  const Spacer(),
+                  // Long names such as 1 Thessalonians shrink to the cover's width.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.bottomLeft,
+                    child: Text(
+                      lettering.replaceFirst(' of ', ' of\n'),
+                      style: AppType.serif(
+                        size: size,
+                        weight: FontWeight.w600,
+                        height: 0.95,
+                        letterSpacing: size * -0.01,
+                        color: cloth.foreground,
+                      ),
                     ),
                   ),
-                ),
-                Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.only(top: 6),
-                  padding: const EdgeInsets.only(top: 6),
-                  decoration: BoxDecoration(
-                    border: Border(
-                      top: BorderSide(color: cloth.foreground, width: 1.5),
+                  Container(
+                    width: double.infinity,
+                    margin: const EdgeInsets.only(top: 6),
+                    padding: const EdgeInsets.only(top: 6),
+                    decoration: BoxDecoration(
+                      border: Border(
+                        top: BorderSide(color: cloth.foreground, width: 1.5),
+                      ),
+                    ),
+                    child: Text(
+                      caption,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppType.sans(
+                        size: 11,
+                        weight: FontWeight.w500,
+                        color: cloth.foreground,
+                      ),
                     ),
                   ),
-                  child: Text(
-                    caption,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: AppType.sans(
-                      size: 11,
-                      weight: FontWeight.w500,
-                      color: cloth.foreground,
-                    ),
-                  ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

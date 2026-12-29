@@ -23,6 +23,7 @@ class Collection {
           caption: item['caption']! as String,
           tag: item['tag']! as String,
           meta: '${item['verses']} verses',
+          photo: item['photo'] as String?,
         ),
     ],
   );
