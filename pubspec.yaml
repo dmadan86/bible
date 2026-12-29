@@ -53,6 +53,7 @@ flutter:
   assets:
     - assets/bible/
     - assets/content/
+    - assets/engravings/
     - assets/links/
     - assets/photos/
     - assets/voices/

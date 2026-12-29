@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../bible/book.dart';
 import '../bible/reference.dart';
+import '../listen/listen_controller.dart';
 import '../reader/reader_controller.dart';
 import '../shell/destination.dart';
 import '../theme/app_colors.dart';
@@ -11,9 +12,11 @@ import '../theme/app_type.dart';
 import '../theme/section_colors.dart';
 import '../widgets/round_button.dart';
 import '../widgets/stroke_icon.dart';
-import 'chapter_read.dart';
+import 'book_scenes.dart';
+import 'chapter_square.dart';
 import 'progress.dart';
 import 'progress_ring.dart';
+import 'scenes_view.dart';
 
 /// One book, and every chapter with how much of it was read.
 class ProgressScreen extends ConsumerWidget {
@@ -31,6 +34,25 @@ class ProgressScreen extends ConsumerWidget {
     void open(Reference place) {
       ref.read(readerProvider.notifier).goTo(place);
       context.go(Destination.read.path);
+    }
+
+    if (BookScenes.of(book) case final scenes?) {
+      return Align(
+        alignment: Alignment.topLeft,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 680),
+          child: ScenesView(
+            book: book,
+            scenes: scenes,
+            onBack: () => context.go(Destination.home.path),
+            onRead: open,
+            onListen: (place) {
+              ref.read(listenProvider.notifier).play(from: place);
+              context.go(Destination.listen.path);
+            },
+          ),
+        ),
+      );
     }
 
     return SafeArea(
@@ -114,7 +136,7 @@ class ProgressScreen extends ConsumerWidget {
                   runSpacing: 6,
                   children: [
                     for (var i = 1; i <= book.chapterCount; i++)
-                      _ChapterSquare(
+                      ChapterSquare(
                         chapter: i,
                         read: read[Reference(book, i)],
                         color: color,
@@ -124,75 +146,6 @@ class ProgressScreen extends ConsumerWidget {
                 ),
               ),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Fills up from below as the chapter is read. A finished one is solid.
-class _ChapterSquare extends StatelessWidget {
-  const _ChapterSquare({
-    required this.chapter,
-    required this.read,
-    required this.color,
-    required this.onTap,
-  });
-
-  final int chapter;
-  final ChapterRead? read;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final whole = read?.isWhole ?? false;
-    final part = read?.part ?? 0;
-    final fill = whole ? color : color.withValues(alpha: 0.4);
-    return Semantics(
-      button: true,
-      label:
-          'Chapter $chapter, '
-          '${whole
-              ? 'read'
-              : part > 0
-              ? '${(part * 100).ceil()}% read'
-              : 'not read'}',
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Material(
-        clipBehavior: Clip.antiAlias,
-        borderRadius: BorderRadius.circular(10),
-        child: Ink(
-          width: 48,
-          height: 48,
-          decoration: BoxDecoration(
-            color: colors.surface,
-            gradient: part == 0
-                ? null
-                : LinearGradient(
-                    begin: Alignment.bottomCenter,
-                    end: Alignment.topCenter,
-                    stops: [part, part],
-                    colors: [fill, whole ? fill : colors.surface],
-                  ),
-          ),
-          child: InkWell(
-            onTap: onTap,
-            child: Center(
-              child: FittedBox(
-                child: Text(
-                  '$chapter',
-                  style: AppType.sans(
-                    size: 15,
-                    weight: FontWeight.w500,
-                    color: whole ? const Color(0xFF111214) : colors.text,
-                  ),
-                ),
-              ),
-            ),
           ),
         ),
       ),
