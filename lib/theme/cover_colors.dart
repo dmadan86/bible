@@ -25,6 +25,24 @@ class CoverColors {
     ),
   };
 
+  /// Lettering on a photo, and what is behind the photo until it is there.
+  static const onPhoto = CoverColors(Color(0xFF101114), Color(0xFFECEAE4));
+
+  /// Darkens a photo where the lettering is.
+  static const photoShade = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    stops: [0, 0.16, 0.36, 0.48, 0.74, 1],
+    colors: [
+      Color(0xA6000000),
+      Color(0x99000000),
+      Color(0x1A000000),
+      Color(0x4D000000),
+      Color(0xB3000000),
+      Color(0xCC000000),
+    ],
+  );
+
   final Color background;
   final Color foreground;
 }

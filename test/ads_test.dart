@@ -116,7 +116,9 @@ void main() {
   });
 
   group('the ad for a voice', () {
-    const watch = 'Watch an ad to download, 145 MB';
+    Finder watch() =>
+        find.bySemanticsLabel('Watch an ad to download Supertonic, 145 MB');
+    Finder download() => find.bySemanticsLabel('Download Supertonic, 145 MB');
 
     Future<FakeDevice> open(
       WidgetTester tester, {
@@ -136,29 +138,29 @@ void main() {
 
     testWidgets('unlocks it for good', (tester) async {
       final device = await open(tester);
-      expect(find.text('Download Kristin, 21 MB'), findsOneWidget);
-      await tester.tap(find.text(watch));
+      expect(find.bySemanticsLabel('Download Kristin, 21 MB'), findsOneWidget);
+      await tester.tap(watch());
       await tester.pump();
       await tester.pump();
       expect(device.ads.rewardedShown, 1);
       expect(device.packs.arriving, contains(supertonic));
-      await tester.tap(find.text('Cancel Supertonic'));
+      await tester.tap(find.bySemanticsLabel('Cancel Supertonic'));
       await tester.pumpAndSettle();
-      expect(find.text('Download Supertonic, 145 MB'), findsOneWidget);
+      expect(download(), findsOneWidget);
     });
 
     testWidgets('gives nothing when closed early', (tester) async {
       final device = await open(tester, reward: RewardResult.closed);
-      await tester.tap(find.text(watch));
+      await tester.tap(watch());
       await tester.pumpAndSettle();
       expect(device.packs.arriving, isEmpty);
       expect(find.textContaining('to the end'), findsOneWidget);
-      expect(find.text(watch), findsOneWidget);
+      expect(watch(), findsOneWidget);
     });
 
     testWidgets('is not needed when there is none', (tester) async {
       final device = await open(tester, reward: RewardResult.unavailable);
-      await tester.tap(find.text(watch));
+      await tester.tap(watch());
       await tester.pump();
       await tester.pump();
       expect(device.packs.arriving, contains(supertonic));
@@ -166,8 +168,8 @@ void main() {
 
     testWidgets('does not exist on a computer', (tester) async {
       await open(tester, available: false);
-      expect(find.text(watch), findsNothing);
-      expect(find.text('Download Supertonic, 145 MB'), findsOneWidget);
+      expect(watch(), findsNothing);
+      expect(download(), findsOneWidget);
     });
   });
 

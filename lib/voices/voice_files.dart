@@ -30,6 +30,9 @@ class DiskVoiceFiles implements VoiceFiles {
   final Directory? _folder;
   static const _unfinished = '.part-';
 
+  /// Packs that were offered once. Their files are of no use any more.
+  static const _retired = {'norman'};
+
   /// Packs can be downloaded again, so they stay out of backups: Apple asks
   /// for the cache folder, and Android leaves `voices` out by its own rules.
   late final Future<Directory> _root = () async {
@@ -48,9 +51,11 @@ class DiskVoiceFiles implements VoiceFiles {
   Future<Set<VoicePack>> installed() async {
     final root = await _root;
     if (!await root.exists()) return {};
-    // Left behind when the app was closed during a download.
     await for (final folder in root.list()) {
-      if (folder.path.contains(_unfinished)) {
+      // Unfinished ones are left behind when the app was closed during a
+      // download.
+      if (folder.path.contains(_unfinished) ||
+          _retired.contains(p.basename(folder.path))) {
         await folder.delete(recursive: true);
       }
     }

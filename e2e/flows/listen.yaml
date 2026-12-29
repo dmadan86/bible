@@ -16,6 +16,6 @@ name: A chapter can be listened to
 - assertVisible: 'Speed 1.25×'
 # Every voice can be heard before it is downloaded.
 - tapOn: 'Voices'
-- assertVisible: "This device's voice"
+- assertVisible: 'Device voice'
 - tapOn: 'Hear Kristin'
 - assertVisible: 'Download Kristin, 21 MB'
