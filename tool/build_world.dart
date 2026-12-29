@@ -64,6 +64,13 @@ Future<void> main(List<String> only) async {
 String _sortKey(Map<String, String> row) =>
     '${row['languageNameInEnglish']!.toLowerCase()} ${row['title']}';
 
+/// Some names hold invisible marks for the direction of writing, which the app
+/// works out itself.
+String _plain(String name) => name.replaceAll(
+  RegExp('[\\u061c\\u200e\\u200f\\u202a-\\u202e\\u2066-\\u2069]'),
+  '',
+);
+
 Map<String, Object?> _entry(
   Map<String, String> row,
   Map<String, Object?> result,
@@ -74,15 +81,15 @@ Map<String, Object?> _entry(
   return {
     'id': id,
     'abbreviation': id.toUpperCase(),
-    'name': row['title'],
+    'name': _plain(row['title']!),
     'language': row['languageNameInEnglish'],
-    'native': row['languageName'],
+    'native': _plain(row['languageName']!),
     'locale': _shortCodes[code] ?? code,
     if (row['textDirection'] == 'rtl') 'rtl': true,
     'books': result['books'],
     'licence': licence == 'Public Domain'
         ? 'Public domain.'
-        : '${row['Copyright']}. '
+        : '${_plain(row['Copyright']!)}. '
               '${licence.replaceFirst('Creative Commons ', 'CC ')}.',
     'details_url': 'https://ebible.org/Scriptures/details.php?id=$id',
     'bytes': result['bytes'],
