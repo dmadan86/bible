@@ -192,20 +192,22 @@ class _Dawn extends CustomPainter {
     (196.0, Color(0xFF8A6422)),
   ];
 
+  /// Falls off like a soft bell, in steps small enough that no ring is seen.
+  static final _fall = [
+    for (var i = 0; i <= 16; i++) pow(cos(pi / 2 * i / 16), 2.6).toDouble(),
+  ];
+  static final _stops = [for (var i = 0; i <= 16; i++) i / 16];
+
   void _light(Canvas canvas, Offset at, double radius, Color color) {
-    // Falls off like a soft bell, so that no edge can be seen.
-    const steps = [1.0, 0.86, 0.56, 0.27, 0.08, 0.0];
     canvas.drawCircle(
       at,
       radius,
       Paint()
-        ..blendMode = BlendMode.screen
-        ..shader = ui.Gradient.radial(
-          at,
-          radius,
-          [for (final step in steps) color.withValues(alpha: color.a * step)],
-          [for (var i = 0; i < steps.length; i++) i / (steps.length - 1)],
-        ),
+        // Other ways to mix light make a graphics chip copy the picture first.
+        ..blendMode = BlendMode.plus
+        ..shader = ui.Gradient.radial(at, radius, [
+          for (final part in _fall) color.withValues(alpha: color.a * part),
+        ], _stops),
     );
   }
 
@@ -213,7 +215,7 @@ class _Dawn extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = _night);
     final t = time.value;
-    final open = Curves.easeInOutCubic.transform((t / 0.6).clamp(0, 1));
+    final open = Curves.easeInOutCubic.transform((t / 0.52).clamp(0, 1));
     final turn = t * 2.4;
     final wide = min(size.width, size.height * 0.75);
     final middle = size.width / 2;
@@ -237,10 +239,12 @@ class _Dawn extends CustomPainter {
       wide * radius * (0.12 + 0.88 * open),
       color.withValues(alpha: open),
     );
-    glow(drift(-0.42, 0.06, 0), 0.95, const Color(0xFF1D3C8F));
-    glow(drift(0.40, 0.04, 2.1), 0.85, const Color(0xFFA8432F));
-    glow(drift(0.10, 0.12, 4.0), 0.72, const Color(0xFFE08A1E));
-    glow(drift(0.16, 0.22, 5.2), 0.34, const Color(0xFFFFD98F));
+    if (open > 0) {
+      glow(drift(-0.42, 0.06, 0), 0.95, const Color(0xFF1D3C8F));
+      glow(drift(0.40, 0.04, 2.1), 0.85, const Color(0xFF80322A));
+      glow(drift(0.10, 0.12, 4.0), 0.72, const Color(0xFF965A14));
+      glow(drift(0.16, 0.22, 5.2), 0.36, const Color(0xFF8F7C58));
+    }
 
     // The icon stands still at first, as the start screen of the system left it.
     final left = 1 - Curves.easeOut.transform((t / 0.24).clamp(0, 1));

@@ -17,8 +17,8 @@ start_limit_ms=3500
 mkdir -p "$report"
 
 start_ms() {
-  adb shell am start -S -W -n "$app_id/.MainActivity" | tr -d '\r' |
-    sed -n 's/^TotalTime: //p'
+  adb shell am start -S -W -n "$app_id/.MainActivity" | tr -d '\r' > "$report/last-start.txt"
+  sed -n 's/^TotalTime: //p' "$report/last-start.txt"
 }
 
 adb uninstall "$app_id" >/dev/null 2>&1 || true
@@ -36,6 +36,8 @@ memory_kb="$(adb shell dumpsys meminfo "$app_id" | tr -d '\r' |
   sed -n 's/.*TOTAL PSS: *\([0-9]*\).*/\1/p' | head -1)"
 if [ -z "$first" ] || [ -z "$typical" ] || [ -z "$memory_kb" ]; then
   echo "The start time or the memory could not be read." >&2
+  echo "first: $first, middle: $typical, memory: $memory_kb. The last start said:" >&2
+  cat "$report/last-start.txt" >&2
   exit 1
 fi
 
