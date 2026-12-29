@@ -11,6 +11,7 @@ import '../widgets/app_message.dart';
 import '../widgets/bookmark_sign.dart';
 import '../widgets/stroke_icon.dart';
 import 'bookmark_sheet.dart';
+import 'compare_sheet.dart';
 import 'note_sheet.dart';
 import 'reminder_sheets.dart';
 import 'share_sheet.dart';
@@ -92,7 +93,7 @@ class VerseActions extends ConsumerWidget {
             _Action(
               'Compare',
               StrokeIcon.columns,
-              onTap: () => say("Compare isn't ready yet."),
+              onTap: () => showCompare(context, verse),
             ),
             _Action(
               'Study',

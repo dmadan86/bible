@@ -58,6 +58,12 @@ final _places = <String, _Open>{
     app.read(readerProvider.notifier).toggleVerse(_verse);
     await tester.pumpAndSettle();
   },
+  'Compare': (tester, app) async {
+    await _tab(tester, 'Read');
+    app.read(readerProvider.notifier).toggleVerse(_verse);
+    await tester.pumpAndSettle();
+    await _press(tester, 'Compare');
+  },
   'Listen': (tester, app) => _tab(tester, 'Listen'),
   'Voices': (tester, app) async {
     await _tab(tester, 'Listen');

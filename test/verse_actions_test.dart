@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:ui' as ui;
 
+import 'package:bible_app/bible/bible_database.dart';
 import 'package:bible_app/bible/book.dart';
 import 'package:bible_app/bible/chapter.dart';
 import 'package:bible_app/bible/reference.dart';
@@ -84,6 +85,60 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byType(VerseActions), findsNothing);
     semantics.dispose();
+  });
+
+  testWidgets('Compare shows the verse in every Bible, and steps on', (
+    tester,
+  ) async {
+    await selectVerse(tester);
+    await tapAction(tester, 'Compare');
+    final sheet = find.byType(BottomSheet);
+    for (final id in ['kjv', 'web', 'bsb']) {
+      final bible = BibleDatabase.open('assets/bible/$id.sqlite');
+      addTearDown(bible.close);
+      final spoken = Verse.spoken(bible.verseText(verse4)!);
+      final words = find.descendant(
+        of: sheet,
+        matching: find.byWidgetPredicate(
+          (w) => w is Text && w.semanticsLabel == spoken,
+        ),
+      );
+      expect(words, findsOneWidget, reason: id);
+    }
+    Finder title(String text) =>
+        find.descendant(of: sheet, matching: find.text(text));
+    Future<void> step(String label) async {
+      await tester.tap(find.bySemanticsLabel(label));
+      await tester.pumpAndSettle();
+    }
+
+    expect(title('Psalm 23:4'), findsOneWidget);
+    for (var i = 0; i < 3; i++) {
+      await step('Next verse');
+    }
+    expect(title('Psalm 24:1'), findsOneWidget);
+    await step('Previous verse');
+    expect(title('Psalm 23:6'), findsOneWidget);
+  });
+
+  testWidgets('Compare says when a Bible leaves the verse out, and stops at '
+      'the ends', (tester) async {
+    final app = await selectVerse(tester);
+    // Not in the oldest copies, so the newer translation has it in a note.
+    app
+        .read(readerProvider.notifier)
+        .goTo(const Reference(Book.matthew, 17, 21));
+    await tester.pumpAndSettle();
+    await tapAction(tester, 'Compare');
+    expect(find.text('This Bible leaves the verse out.'), findsOneWidget);
+    await tester.tapAt(const Offset(195, 20));
+    await tester.pumpAndSettle();
+
+    app.read(readerProvider.notifier).goTo(const Reference(Book.genesis, 1, 1));
+    await tester.pumpAndSettle();
+    await tapAction(tester, 'Compare');
+    expect(find.bySemanticsLabel('Previous verse'), findsNothing);
+    expect(find.bySemanticsLabel('Next verse'), findsOneWidget);
   });
 
   testWidgets('a verse tapped at the bottom stays above the bar', (

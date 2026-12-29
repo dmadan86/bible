@@ -12,12 +12,19 @@ import '../../widgets/stroke_icon.dart';
 import '../translation.dart';
 import 'world_translations.dart';
 
-Future<void> showLanguages(BuildContext context) =>
-    showAppSheet(context, tall: true, builder: (_) => const LanguagesSheet());
+/// With [read], a new download becomes the translation that is read.
+Future<void> showLanguages(BuildContext context, {bool read = true}) =>
+    showAppSheet(
+      context,
+      tall: true,
+      builder: (_) => LanguagesSheet(read: read),
+    );
 
 /// Every translation there is to download, by language.
 class LanguagesSheet extends ConsumerStatefulWidget {
-  const LanguagesSheet({super.key});
+  const LanguagesSheet({this.read = true, super.key});
+
+  final bool read;
 
   @override
   ConsumerState<LanguagesSheet> createState() => _LanguagesSheetState();
@@ -44,7 +51,9 @@ class _LanguagesSheetState extends ConsumerState<LanguagesSheet> {
       return tell('${translation.name} could not be downloaded. Try again.');
     }
     // Opens it, unless another was chosen meanwhile.
-    if (mounted && ref.read(settingsProvider).translationId == chosen) {
+    if (mounted &&
+        widget.read &&
+        ref.read(settingsProvider).translationId == chosen) {
       settings.setTranslation(translation.id);
     }
   }
