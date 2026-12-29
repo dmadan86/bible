@@ -146,6 +146,7 @@ class _BookCard extends StatelessWidget {
             children: [
               CoverFace(
                 section: book.section,
+                photo: Cover.photoOf(book),
                 lettering: book.title,
                 caption: chapters == 1 ? '1 chapter' : '$chapters chapters',
               ),

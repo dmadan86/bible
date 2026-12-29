@@ -204,15 +204,21 @@ void main() {
     }
   });
 
-  testWidgets('photos leave the lettering of the psalms readable', (
+  testWidgets('pictures leave the lettering on covers readable', (
     tester,
   ) async {
     await pumpApp(tester);
     final covers = coversOn(tester, 'Psalms for the night');
-    final photos = [for (final cover in covers) cover.photo!];
-    expect(photos.toSet().length, 4);
+    final photos = {for (final cover in covers) cover.photo!};
+    expect(photos.length, 4);
+    for (final book in Book.values) {
+      if (Cover.photoOf(book) case final photo?) photos.add(photo);
+    }
+    expect(photos, contains('scenes/exodus-cover'));
     final key = GlobalKey();
-    for (final photo in photos) {
+    for (final (photo, label) in [
+      for (final photo in photos) ...[(photo, ' '), (photo, '')],
+    ]) {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(extensions: const [AppColors.amber]),
@@ -222,6 +228,7 @@ void main() {
               // The lettering is left out, to measure what is behind it.
               child: CoverFace(
                 section: Section.poetry,
+                label: label,
                 lettering: '',
                 caption: '',
                 photo: photo,
@@ -232,7 +239,7 @@ void main() {
       );
       final face = tester.element(find.byType(CoverFace));
       final pixels = await tester.runAsync(() async {
-        await precacheImage(AssetImage('assets/photos/$photo.jpg'), face);
+        await precacheImage(AssetImage('assets/$photo.jpg'), face);
         await tester.pump();
         final boundary =
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -258,7 +265,9 @@ void main() {
       }
 
       // The label, the big number and the caption.
-      expect(contrast(12, 12, 60, 24), greaterThan(4.5), reason: photo);
+      if (label.isNotEmpty) {
+        expect(contrast(12, 12, 60, 24), greaterThan(4.5), reason: photo);
+      }
       expect(contrast(12, 75, 112, 120), greaterThan(3), reason: photo);
       expect(contrast(12, 142, 112, 166), greaterThan(4.5), reason: photo);
     }

@@ -17,8 +17,9 @@ ROOT = Path(__file__).resolve().parents[2]
 # The page is at most 390 wide on a phone, and phones have up to 3 pixels to 1.
 SCENE = (1200, 600)
 HEADER = (1280, 960)
+COVER = (496, 704)
 
-# Name, checksum, size, which part of the height is kept, from 0 to 1, and how
+# Name, checksum of the original, size, which part of the height is kept, from 0 to 1, and how
 # much of the width is.
 PICTURES = [
     (
@@ -63,6 +64,13 @@ PICTURES = [
         0.6,
         1.0,
     ),
+    (
+        'exodus-cover',
+        'aaa8cb2bcb600c50283aa15e181fd19895039c0bd260f69db024aad8c75508b4',
+        COVER,
+        0.5,
+        1.0,
+    ),
 ]
 
 
@@ -70,10 +78,14 @@ def main():
     originals = ROOT / 'build/scenes'
     out = ROOT / 'assets/scenes'
     out.mkdir(parents=True, exist_ok=True)
+    by_checksum = {
+        hashlib.sha256(path.read_bytes()).hexdigest(): path
+        for path in originals.glob('*.png')
+    }
     for name, sha256, size, down, width in PICTURES:
-        path = originals / f'{name}.png'
-        if hashlib.sha256(path.read_bytes()).hexdigest() != sha256:
-            raise SystemExit(f'{path} is not the expected file')
+        path = by_checksum.get(sha256)
+        if path is None:
+            raise SystemExit(f'The original of {name} is not in {originals}')
         with Image.open(path) as original:
             side = round(original.width * (1 - width) / 2)
             picture = ImageOps.fit(

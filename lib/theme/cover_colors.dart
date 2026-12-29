@@ -32,13 +32,26 @@ class CoverColors {
   static const photoShade = LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
-    stops: [0, 0.16, 0.36, 0.48, 0.74, 1],
+    stops: [0, 0.16, 0.4, 0.52, 0.76, 1],
     colors: [
-      Color(0xA6000000),
       Color(0x99000000),
-      Color(0x1A000000),
+      Color(0x8C000000),
       Color(0x4D000000),
-      Color(0xB3000000),
+      Color(0x59000000),
+      Color(0xA6000000),
+      Color(0xCC000000),
+    ],
+  );
+
+  /// The same for a cover with nothing at its top.
+  static const photoShadeBelow = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    stops: [0.3, 0.52, 0.76, 1],
+    colors: [
+      Color(0x00000000),
+      Color(0x59000000),
+      Color(0xA6000000),
       Color(0xCC000000),
     ],
   );
