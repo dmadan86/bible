@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../bible/chapter.dart';
 import '../reader/scripture_text.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
@@ -45,7 +46,7 @@ class VerseRow extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      label: '$title. $text $spoken'.trimRight(),
+      label: '$title. ${Verse.spoken(text)} $spoken'.trimRight(),
       excludeSemantics: true,
       onTap: onTap,
       child: InkWell(

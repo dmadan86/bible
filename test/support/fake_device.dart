@@ -1,18 +1,20 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
-import 'dart:ui';
 
+import 'package:bible_app/ads/ad_source.dart';
 import 'package:bible_app/bible/reference.dart';
 import 'package:bible_app/device/backup_files.dart';
 import 'package:bible_app/device/calendar.dart';
 import 'package:bible_app/device/notifications.dart';
 import 'package:bible_app/device/sharing.dart';
 import 'package:bible_app/device/voice.dart';
+import 'package:bible_app/theme/app_colors.dart';
 import 'package:bible_app/user/reminder.dart';
 import 'package:bible_app/voices/clip_player.dart';
 import 'package:bible_app/voices/voice_files.dart';
 import 'package:bible_app/voices/voice_pack.dart';
+import 'package:flutter/widgets.dart';
 
 /// Stands in for the system and records what the app asks of it.
 class FakeDevice
@@ -71,6 +73,8 @@ class FakeDevice
   void prepare(String text) => prepared.add(text);
 
   final clips = FakeClips();
+  final ads = FakeAds();
+  DateTime time = DateTime(2026, 12, 28, 9);
   final packs = FakePacks();
 
   @override
@@ -116,6 +120,53 @@ class FakeDevice
     required String name,
     required Rect from,
   }) async => sharedImages[name] = png;
+}
+
+class FakeAds implements AdSource {
+  @override
+  bool available = false;
+  bool choices = false;
+  bool hasCard = true;
+  RewardResult reward = RewardResult.earned;
+  int rewardedShown = 0;
+  int choicesShown = 0;
+  final cards = <FakeCard>[];
+
+  @override
+  Future<CardAd?> loadCard(
+    AppColors colors, {
+    required VoidCallback onSeen,
+  }) async {
+    if (!hasCard) return null;
+    final card = FakeCard(onSeen);
+    cards.add(card);
+    return card;
+  }
+
+  @override
+  Future<RewardResult> showRewarded() async {
+    rewardedShown++;
+    return reward;
+  }
+
+  @override
+  Future<bool> hasPrivacyChoices() async => choices;
+
+  @override
+  Future<void> showPrivacyChoices() async => choicesShown++;
+}
+
+class FakeCard implements CardAd {
+  FakeCard(this.see);
+
+  final VoidCallback see;
+  bool disposed = false;
+
+  @override
+  Widget build(BuildContext context) => const Text('A shop');
+
+  @override
+  void dispose() => disposed = true;
 }
 
 /// Records what is played. It goes on until [finish] or [stop].

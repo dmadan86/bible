@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../bible/book.dart';
 import '../home/home_screen.dart';
 import '../listen/listen_screen.dart';
 import '../mine/mine_screen.dart';
+import '../progress/progress_screen.dart';
 import '../reader/reader_screen.dart';
 import '../screens/placeholder_screen.dart';
 import '../search/search_screen.dart';
@@ -43,6 +45,17 @@ final routerProvider = Provider<GoRouter>((ref) {
                         pageBuilder: (context, state) => FadePage(
                           key: state.pageKey,
                           child: const SearchScreen(),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'progress/:book',
+                        pageBuilder: (context, state) => FadePage(
+                          key: state.pageKey,
+                          child: ProgressScreen(
+                            book: Book.values.byName(
+                              state.pathParameters['book']!,
+                            ),
+                          ),
                         ),
                       ),
                       GoRoute(

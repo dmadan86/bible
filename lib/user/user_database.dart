@@ -5,6 +5,7 @@ import 'package:sqlite3/sqlite3.dart';
 
 import '../bible/book.dart';
 import '../bible/reference.dart';
+import '../progress/chapter_read.dart';
 import 'backup.dart';
 import 'bookmark.dart';
 import 'migrations.dart';
@@ -64,6 +65,24 @@ class UserDatabase {
     ))
       _place(row),
   ];
+
+  Map<Reference, ChapterRead> chaptersRead() => {
+    for (final row in _db.select(
+      'SELECT book, chapter, seen FROM chapters_read WHERE deleted_at IS NULL',
+    ))
+      Reference(Book.fromCode(row['book'] as String)!, row['chapter'] as int):
+          ?ChapterRead.parse(row['seen'] as String),
+  };
+
+  void setChapterRead(Reference chapter, ChapterRead read) => _db.execute(
+    'INSERT INTO chapters_read '
+    '(id, book, chapter, seen, updated_at, device_id) '
+    'VALUES (?, ?, ?, ?, ?, ?) '
+    'ON CONFLICT (book, chapter) DO UPDATE SET seen = excluded.seen, '
+    'updated_at = excluded.updated_at, deleted_at = NULL, '
+    'device_id = excluded.device_id',
+    [_newId(), chapter.book.code, chapter.chapter, '$read', _now(), _deviceId],
+  );
 
   void setHighlighted(Reference verse, bool on) =>
       _setMark('highlights', verse, on: on);
@@ -200,6 +219,7 @@ class UserDatabase {
             changed: row['updated_at'] as int,
           ),
       ],
+      chaptersRead: chaptersRead(),
       reminders: [
         for (final reminder in remindersAfter(DateTime.now()))
           (reminder.verse, reminder.at),
@@ -240,6 +260,13 @@ class UserDatabase {
             _deviceId,
           ],
         );
+      }
+      final here = chaptersRead();
+      for (final MapEntry(key: chapter, value: read)
+          in backup.chaptersRead.entries) {
+        // Read on either device is read.
+        final both = here[chapter]?.joinedWith(read) ?? read;
+        if (both != here[chapter]) setChapterRead(chapter, both);
       }
       _db.execute('COMMIT');
     } on Object {

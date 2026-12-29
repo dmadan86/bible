@@ -37,15 +37,18 @@ class ChapterHeader extends ConsumerWidget {
 
   /// The text underneath has to know this before the header is laid out.
   static double heightOf(BuildContext context) =>
-      16 +
-      math.max(44, MediaQuery.textScalerOf(context).scale(_titleSize) * 1.4);
+      12 +
+      math.max(
+        48,
+        MediaQuery.textScalerOf(context).scale(_titleSize) * 1.4 + 4,
+      );
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = AppColors.of(context);
     final translation = ref.watch(currentTranslationProvider).value;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 10, 14, 6),
+      padding: const EdgeInsets.fromLTRB(4, 8, 12, 4),
       child: Row(
         children: [
           Expanded(
@@ -61,7 +64,7 @@ class ChapterHeader extends ConsumerWidget {
                     showBookPicker(context);
                   },
                   child: Container(
-                    constraints: const BoxConstraints(minHeight: 44),
+                    constraints: const BoxConstraints(minHeight: 48),
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     // Very large text shrinks to fit rather than wrapping.
                     child: FittedBox(
@@ -106,19 +109,23 @@ class ChapterHeader extends ConsumerWidget {
               child: InkResponse(
                 onTap: onPlay,
                 radius: 22,
-                child: Container(
-                  width: 44,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: colors.surface,
-                    shape: BoxShape.circle,
+                child: SizedBox.square(
+                  dimension: 48,
+                  child: Center(
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: colors.surface,
+                        shape: BoxShape.circle,
+                      ),
+                      child: PlaySign(color: colors.accent),
+                    ),
                   ),
-                  child: PlaySign(color: colors.accent),
                 ),
               ),
             ),
-            const SizedBox(width: 2),
           ],
           if (onVoices != null)
             Semantics(
@@ -130,7 +137,7 @@ class ChapterHeader extends ConsumerWidget {
                 onTap: onVoices,
                 radius: 22,
                 child: SizedBox.square(
-                  dimension: 44,
+                  dimension: 48,
                   child: Center(
                     child: StrokeIcon(
                       StrokeIcon.voice,
@@ -150,7 +157,7 @@ class ChapterHeader extends ConsumerWidget {
               borderRadius: BorderRadius.circular(22),
               onTap: () => showReadingSettings(context),
               child: SizedBox.square(
-                dimension: 44,
+                dimension: 48,
                 child: Center(
                   child: Text(
                     'Aa',

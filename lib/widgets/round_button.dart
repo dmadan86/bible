@@ -20,6 +20,7 @@ class RoundButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     return Semantics(
+      container: true,
       button: true,
       label: label,
       excludeSemantics: true,

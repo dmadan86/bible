@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import '../bible/bible_providers.dart';
 import '../bible/reference.dart';
 import '../listen/listen_controller.dart';
+import '../progress/progress.dart';
+import '../progress/seen_verses.dart';
 import '../settings/settings.dart';
 import '../shell/bars.dart';
 import '../shell/destination.dart';
@@ -82,16 +85,23 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         return ClipRect(
           child: Stack(
             children: [
+              // Screen readers come to the bar and to the buttons for a verse
+              // first: the text after them has no end.
               Positioned.fill(
-                child: _Text(
-                  padding:
-                      _textPadding +
-                      sides +
-                      room +
-                      // The buttons for a selected verse float over the text.
-                      const EdgeInsets.only(bottom: VerseActions.height),
-                  margin: margin,
-                  room: room,
+                child: Semantics(
+                  sortKey: const OrdinalSortKey(2),
+                  container: true,
+                  explicitChildNodes: true,
+                  child: _Text(
+                    padding:
+                        _textPadding +
+                        sides +
+                        room +
+                        // The buttons for a selected verse float over the text.
+                        const EdgeInsets.only(bottom: VerseActions.height),
+                    margin: margin,
+                    room: room,
+                  ),
                 ),
               ),
               Positioned(
@@ -99,7 +109,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                 left: margin,
                 right: margin,
                 height: top,
-                child: const _SlidingHeader(),
+                child: Semantics(
+                  sortKey: const OrdinalSortKey(0),
+                  container: true,
+                  explicitChildNodes: true,
+                  child: const _SlidingHeader(),
+                ),
               ),
               Positioned(
                 left: margin,
@@ -148,27 +163,33 @@ class _Text extends ConsumerWidget {
           Positioned.fill(
             child: ClipRect(
               clipper: _BelowHeader(bars.shown, room.top),
-              child: _BarMover(
-                child: FadeIn(
-                  key: ValueKey((value, jumps, mode)),
-                  child: switch (mode) {
-                    ReadingMode.scroll => ScrollingText(
-                      database: value,
-                      start: start,
-                      padding: padding,
-                      topEdge: () => room.top * bars.shown.value,
-                      onChapterChanged: controller.arrivedAt,
-                    ),
-                    ReadingMode.swipe => PagedText(
-                      database: value,
-                      start: start,
-                      padding: padding,
-                      onChapterChanged: (place) {
-                        bars.show();
-                        controller.arrivedAt(place);
-                      },
-                    ),
-                  },
+              child: SeenVerses(
+                covered: room,
+                onSeen: (chapter, verses, count) => ref
+                    .read(chaptersReadProvider.notifier)
+                    .add(chapter, verses, count: count),
+                child: _BarMover(
+                  child: FadeIn(
+                    key: ValueKey((value, jumps, mode)),
+                    child: switch (mode) {
+                      ReadingMode.scroll => ScrollingText(
+                        database: value,
+                        start: start,
+                        padding: padding,
+                        topEdge: () => room.top * bars.shown.value,
+                        onChapterChanged: controller.arrivedAt,
+                      ),
+                      ReadingMode.swipe => PagedText(
+                        database: value,
+                        start: start,
+                        padding: padding,
+                        onChapterChanged: (place) {
+                          bars.show();
+                          controller.arrivedAt(place);
+                        },
+                      ),
+                    },
+                  ),
                 ),
               ),
             ),
@@ -304,7 +325,13 @@ class _SelectedVerseActions extends ConsumerWidget {
       animation: scope.bars.shown,
       builder: (context, child) => Transform.translate(
         offset: Offset(0, -scope.roomBelow(context)),
-        child: child,
+        // Not around the buttons' old place, where no tap would reach them.
+        child: Semantics(
+          sortKey: const OrdinalSortKey(1),
+          container: true,
+          explicitChildNodes: true,
+          child: child,
+        ),
       ),
       child: AnimatedSwitcher(
         duration: Motion.of(context, Motion.quick),

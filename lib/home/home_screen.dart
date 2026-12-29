@@ -2,8 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../ads/home_ad.dart';
 import '../app/routes.dart';
 import '../bible/reference.dart';
+import '../progress/home_progress.dart';
 import '../reader/reader_controller.dart';
 import '../reader/reminder_sheets.dart';
 import '../settings/settings.dart';
@@ -44,45 +46,54 @@ class HomeScreen extends ConsumerWidget {
               padding: const EdgeInsets.only(top: 6, bottom: 30),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 30,
                 children: [
-                  if (threads.isNotEmpty)
-                    SidewaysRow(
-                      children: [
-                        for (final thread in threads)
-                          HeroBanner(
-                            banner: thread.banner,
-                            accent: accent,
-                            onTap: () =>
-                                context.go(AppRoutes.thread(thread.id)),
-                          ),
-                      ],
-                    ),
-                  if (recent.isNotEmpty)
-                    Shelf(
-                      title: 'Pick up where you left off',
-                      covers: recent,
-                      onOpen: (cover) => open(cover.openAt),
-                    ),
-                  for (final collection in collections)
-                    Shelf(
-                      eyebrow: collection.eyebrow,
-                      title: collection.title,
-                      covers: collection.covers,
-                      onOpen: (cover) => open(cover.openAt),
-                    ),
-                  if (related != null && related.covers.isNotEmpty)
-                    Shelf(
-                      title: 'Because you read ${related.source.title}',
-                      covers: related.covers,
-                      onOpen: (cover) => open(cover.openAt),
-                    ),
-                  if (topTenEnabled && topTen.isNotEmpty)
-                    Shelf(
-                      title: 'Top 10 in India this week',
-                      covers: topTen,
-                      onOpen: (cover) => open(cover.openAt),
-                    ),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 30,
+                    children: [
+                      if (threads.isNotEmpty)
+                        SidewaysRow(
+                          children: [
+                            for (final thread in threads)
+                              HeroBanner(
+                                banner: thread.banner,
+                                accent: accent,
+                                onTap: () =>
+                                    context.go(AppRoutes.thread(thread.id)),
+                              ),
+                          ],
+                        ),
+                      if (recent.isNotEmpty)
+                        Shelf(
+                          title: 'Pick up where you left off',
+                          covers: recent,
+                          onOpen: (cover) => open(cover.openAt),
+                        ),
+                      for (final collection in collections)
+                        Shelf(
+                          eyebrow: collection.eyebrow,
+                          title: collection.title,
+                          covers: collection.covers,
+                          onOpen: (cover) => open(cover.openAt),
+                        ),
+                      if (related != null && related.covers.isNotEmpty)
+                        Shelf(
+                          title: 'Because you read ${related.source.title}',
+                          covers: related.covers,
+                          onOpen: (cover) => open(cover.openAt),
+                        ),
+                      if (topTenEnabled && topTen.isNotEmpty)
+                        Shelf(
+                          title: 'Top 10 in India this week',
+                          covers: topTen,
+                          onOpen: (cover) => open(cover.openAt),
+                        ),
+                      // Last, so that its lists never hold up a finger on the
+                      // way to the shelves.
+                      const HomeProgress(),
+                    ],
+                  ),
+                  const HomeAd(),
                 ],
               ),
             ),

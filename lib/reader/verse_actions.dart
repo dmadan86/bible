@@ -65,6 +65,8 @@ class VerseActions extends ConsumerWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
+      // Says that the buttons are there once a verse is selected.
+      liveRegion: true,
       label: '${verse.title} actions',
       child: Container(
         margin: const EdgeInsets.fromLTRB(12, 0, 12, 10),

@@ -126,18 +126,24 @@ class _BookListState extends State<_BookList> {
       itemExtent: extent,
       itemCount: _rows.length,
       itemBuilder: (context, i) => switch (_rows[i]) {
-        final Book book => InkWell(
-          onTap: () => widget.onSelected(book),
-          child: Container(
-            alignment: Alignment.centerLeft,
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Text(
-              book.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: AppType.serif(
-                size: 18,
-                color: book == widget.current ? colors.accent : colors.text,
+        final Book book => MergeSemantics(
+          child: Semantics(
+            button: true,
+            selected: book == widget.current,
+            child: InkWell(
+              onTap: () => widget.onSelected(book),
+              child: Container(
+                alignment: Alignment.centerLeft,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Text(
+                  book.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppType.serif(
+                    size: 18,
+                    color: book == widget.current ? colors.accent : colors.text,
+                  ),
+                ),
               ),
             ),
           ),
@@ -187,12 +193,15 @@ class _ChapterGrid extends StatelessWidget {
                 icon: const BackButtonIcon(),
               ),
               Expanded(
-                child: Text(
-                  book.title,
-                  style: AppType.serif(
-                    size: 20,
-                    weight: FontWeight.w500,
-                    color: colors.text,
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    book.title,
+                    style: AppType.serif(
+                      size: 20,
+                      weight: FontWeight.w500,
+                      color: colors.text,
+                    ),
                   ),
                 ),
               ),

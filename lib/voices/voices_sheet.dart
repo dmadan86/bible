@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../ads/ad_rules.dart';
+import '../ads/ad_source.dart';
 import '../settings/settings.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
@@ -56,6 +58,44 @@ class _VoicesSheetState extends ConsumerState<VoicesSheet> {
       tell('The sample could not be played.');
     }
     if (mounted && _sample == sample) setState(() => _sample = null);
+  }
+
+  /// The pack whose ad is on its way or on the screen.
+  VoicePack? _advertised;
+
+  bool _asksForAd(VoicePack pack) =>
+      ref.read(adSourceProvider).available &&
+      ref.read(adRulesProvider).asksForAd(pack);
+
+  Future<void> _watch(VoicePack pack) async {
+    if (_advertised != null) return;
+    final tell = appMessenger(context);
+    final source = ref.read(adSourceProvider);
+    final rules = ref.read(adRulesProvider);
+    setState(() {
+      _advertised = pack;
+      _sample = null;
+    });
+    RewardResult result;
+    try {
+      await _player.stop();
+      result = await source.showRewarded();
+    } on Object {
+      result = RewardResult.unavailable;
+    }
+    if (result == RewardResult.earned) rules.unlock(pack);
+    if (!mounted) return;
+    setState(() => _advertised = null);
+    switch (result) {
+      case RewardResult.earned:
+        await _download(pack);
+      case RewardResult.closed:
+        tell('Watch the ad to the end to download ${pack.name}.');
+      case RewardResult.unavailable:
+        // Not the reader's fault, so it does not cost them the voice.
+        tell('There is no ad right now, so ${pack.name} is free this time.');
+        await _download(pack);
+    }
   }
 
   Future<void> _download(VoicePack pack) async {
@@ -118,6 +158,7 @@ class _VoicesSheetState extends ConsumerState<VoicesSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Semantics(
+                      container: true,
                       header: true,
                       child: Text(
                         pack.name,
@@ -161,6 +202,15 @@ class _VoicesSheetState extends ConsumerState<VoicesSheet> {
                       label: 'Delete ${pack.name}',
                       onTap: () =>
                           ref.read(voicesProvider.notifier).delete(pack),
+                    ),
+                    null when _advertised == pack => Text(
+                      'Getting the ad',
+                      style: _small(colors),
+                    ),
+                    null when _asksForAd(pack) => SheetButton(
+                      label: 'Watch an ad to download, ${pack.size}',
+                      primary: true,
+                      onTap: () => _watch(pack),
                     ),
                     null => SheetButton(
                       label: 'Download ${pack.name}, ${pack.size}',

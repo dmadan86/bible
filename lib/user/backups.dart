@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../bible/bible_providers.dart';
 import '../device/backup_files.dart';
+import '../progress/progress.dart';
 import '../settings/settings.dart';
 import 'backup.dart';
 import 'reading_progress.dart';
@@ -58,6 +59,7 @@ class BackupsController extends Notifier<DateTime?> {
     }
     ref
       ..invalidate(marksProvider)
+      ..invalidate(chaptersReadProvider)
       ..invalidate(readingProgressProvider);
     final (count, refused) = await _restoreReminders(backup);
     return (marks: marks, reminders: count, remindersRefused: refused);
