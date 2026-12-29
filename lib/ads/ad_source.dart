@@ -7,10 +7,14 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 import '../theme/app_colors.dart';
 
-/// Which ads this build asks for. Without these it asks for Google's test ads,
-/// which may be tapped freely. Tapping one's own real ads can end an account.
+/// Which ads this build asks for. Without both of these it has no ads at all,
+/// so that nobody is ever shown a test ad by mistake.
 const _cardUnit = String.fromEnvironment('AD_CARD_UNIT');
 const _rewardedUnit = String.fromEnvironment('AD_REWARDED_UNIT');
+
+/// Asks for Google's test ads, which may be tapped freely. Tapping one's own
+/// real ads can end an account.
+const _testAds = bool.fromEnvironment('TEST_ADS');
 
 enum RewardResult {
   /// Watched to the end.
@@ -31,7 +35,8 @@ abstract interface class CardAd {
 
 /// Where ads come from.
 abstract interface class AdSource {
-  /// Google serves ads to phones and tablets only.
+  /// False where a build has no ads. Google serves them to phones and tablets
+  /// only.
   bool get available;
 
   /// Null when there is none. [onSeen] is called once it is on the screen.
@@ -52,10 +57,12 @@ class GoogleAds implements AdSource {
   static const _patience = Duration(seconds: 15);
 
   @override
-  bool get available => Platform.isAndroid || Platform.isIOS;
+  bool get available =>
+      (Platform.isAndroid || Platform.isIOS) &&
+      (_testAds || _cardUnit.isNotEmpty && _rewardedUnit.isNotEmpty);
 
   String _unit(String own, {required String android, required String ios}) =>
-      own.isNotEmpty
+      !_testAds
       ? own
       : 'ca-app-pub-3940256099942544/${Platform.isAndroid ? android : ios}';
 

@@ -30,9 +30,9 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
-	<!-- Google's own app for tests. Replace it with the one from AdMob. -->
+	<!-- Set in ios/Flutter. -->
 	<key>GADApplicationIdentifier</key>
-	<string>ca-app-pub-3940256099942544~1458002511</string>
+	<string>$(ADMOB_APP)</string>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

@@ -34,6 +34,10 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // The app as AdMob knows it. Without one, Google's own for tests: the ads
+        // library stops an app that has none, even when it never asks for an ad.
+        manifestPlaceholders["admobApp"] =
+            System.getenv("ADMOB_APP")?.ifEmpty { null } ?: "ca-app-pub-3940256099942544~3347511713"
     }
 
     signingConfigs {
@@ -49,6 +53,8 @@ android {
 
     buildTypes {
         release {
+            isMinifyEnabled = true
+            isShrinkResources = true
             signingConfig = signingConfigs.getByName(if (uploadKeystore != null) "upload" else "debug")
         }
     }
