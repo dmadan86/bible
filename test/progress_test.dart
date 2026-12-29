@@ -164,7 +164,13 @@ void main() {
         size: const Size(390, 2400),
       );
       expect(find.text('1 of 1189 chapters read'), findsOneWidget);
-      expect(find.text('Poetry'), findsNothing);
+      for (final group in ['LAW', 'POETRY', 'PROPHET', 'GOSPEL']) {
+        final inBooks = find.descendant(
+          of: find.byType(HomeProgress),
+          matching: find.text(group),
+        );
+        expect(inBooks, findsNothing);
+      }
       for (final old in [true, false]) {
         final books = Book.values.where((b) => b.isOldTestament == old);
         final scrollable = inside(old ? oldBooks : newBooks);

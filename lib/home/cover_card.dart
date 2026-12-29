@@ -138,14 +138,14 @@ class CoverCard extends StatelessWidget {
 
 /// The cover itself, laid out at its design size and grown with the card.
 class CoverFace extends StatelessWidget {
-  CoverFace({
+  const CoverFace({
     required this.section,
     required this.lettering,
     required this.caption,
-    String? label,
+    this.label = '',
     this.rank,
     super.key,
-  }) : label = label ?? section.name.toUpperCase();
+  });
 
   final Section section;
   final String label;
