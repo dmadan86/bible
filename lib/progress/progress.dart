@@ -70,20 +70,3 @@ class Progress {
 
   String get inChapters => '$whole of $chapters';
 }
-
-extension SectionBooks on Section {
-  String get title => switch (this) {
-    Section.law => 'Law',
-    Section.history => 'History',
-    Section.poetry => 'Poetry',
-    Section.prophet => 'Prophets',
-    Section.gospel => 'Gospels',
-    Section.acts => 'Acts',
-    Section.letter => 'Letters',
-    Section.revelation => 'Revelation',
-  };
-
-  Iterable<Book> get books => Book.values.where((b) => b.section == this);
-
-  bool get isOldTestament => index < Section.gospel.index;
-}

@@ -9,8 +9,8 @@ import 'package:bible_app/shell/navigation_item.dart';
 import 'package:bible_app/theme/section_colors.dart';
 import 'package:bible_app/user/backup.dart';
 import 'package:bible_app/user/user_database.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support/pump_app.dart';
 
@@ -53,18 +53,9 @@ void main() {
     });
   });
 
-  test('every chapter belongs to one section with its own colour', () {
-    expect(
-      Section.values.fold(0, (n, s) => n + Progress.of(s.books, {}).chapters),
-      1189,
-    );
+  test('every chapter counts, and every section has its own colour', () {
+    expect(Progress.of(Book.values, {}).chapters, 1189);
     expect(Section.values.map(sectionColor).toSet().length, 8);
-    for (final section in Section.values) {
-      expect(
-        section.books.every((b) => b.isOldTestament == section.isOldTestament),
-        isTrue,
-      );
-    }
   });
 
   test('a start shows, and only the end is 100%', () {
@@ -145,7 +136,16 @@ void main() {
   });
 
   group('Home', () {
-    testWidgets('shows both testaments and opens a section', (tester) async {
+    final oldBooks = find.byType(Scrollbar).first;
+    final newBooks = find.byType(Scrollbar).last;
+    Finder inside(Finder list) =>
+        find.descendant(of: list, matching: find.byType(Scrollable));
+    double place(WidgetTester tester, Finder within) =>
+        tester.state<ScrollableState>(inside(within).first).position.pixels;
+
+    testWidgets('lists every book of both testaments and opens one', (
+      tester,
+    ) async {
       final user = database()
         ..setChapterRead(psalm23, const ChapterRead({1, 2, 3, 4, 5, 6}, 6))
         ..setChapterRead(
@@ -157,26 +157,68 @@ void main() {
         user: user,
         size: const Size(390, 2400),
       );
-      expect(find.text('Old Testament'), findsOneWidget);
-      expect(find.text('New Testament'), findsOneWidget);
       expect(find.text('1 of 1189 chapters read'), findsOneWidget);
-      await tester.tap(find.text('Poetry'));
+      expect(find.text('Poetry'), findsNothing);
+      for (final old in [true, false]) {
+        final books = Book.values.where((b) => b.isOldTestament == old);
+        final scrollable = inside(old ? oldBooks : newBooks);
+        for (final book in books) {
+          await tester.scrollUntilVisible(
+            find.bySemanticsLabel(RegExp('^${book.title}, ')),
+            56,
+            scrollable: scrollable,
+          );
+        }
+      }
+      final psalms = find.bySemanticsLabel(RegExp('^Psalms, '));
+      await tester.scrollUntilVisible(
+        psalms,
+        -56,
+        scrollable: inside(oldBooks),
+      );
+      await tester.ensureVisible(psalms);
       await tester.pumpAndSettle();
-      expect(find.text('1 of 243 chapters read'), findsOneWidget);
+      await tester.tap(psalms);
+      await tester.pumpAndSettle();
+      expect(find.text('1 of 150 chapters read'), findsOneWidget);
       expect(find.bySemanticsLabel('Chapter 23, read'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Chapter 24, 20% read'));
       await tester.pumpAndSettle();
       expect(app.read(readerProvider).place, const Reference(Book.psalms, 24));
     });
 
+    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
+      testWidgets('a list shows its bar, and passes its end on to Home '
+          'on ${platform.name}', (tester) async {
+        await pumpApp(tester);
+        final books = oldBooks;
+        final home = find.byType(SingleChildScrollView).first;
+        await tester.ensureVisible(books);
+        await tester.pumpAndSettle();
+        expect(tester.widget<Scrollbar>(books).thumbVisibility, isTrue);
+
+        final start = place(tester, home);
+        await tester.drag(books, const Offset(0, -120));
+        await tester.pumpAndSettle();
+        expect(place(tester, books), greaterThan(60));
+        expect(place(tester, home), start);
+
+        await tester.drag(books, const Offset(0, 300));
+        await tester.pumpAndSettle();
+        expect(place(tester, books), 0);
+        expect(place(tester, home), lessThan(start));
+      }, variant: TargetPlatformVariant.only(platform));
+    }
+
     testWidgets('fits large text on a small phone, and a desktop', (
       tester,
     ) async {
       await pumpApp(tester, size: const Size(320, 640), textScale: 2);
       expect(tester.takeException(), isNull);
-      final letters = find.text('Letters');
-      await tester.ensureVisible(letters);
-      await tester.tap(letters);
+      final matthew = find.text('Matthew');
+      await tester.ensureVisible(matthew);
+      await tester.pumpAndSettle();
+      await tester.tap(matthew);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
       await pumpApp(tester, size: desktop);
