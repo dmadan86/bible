@@ -13,7 +13,8 @@ name: A Bible in another language downloads and stays
     timeout: 20000
 - tapOn: 'Search'
 - inputText: 'Valera 1909'
-- hideKeyboard
+# Closes the keyboard. Maestro cannot hide the one of an iPhone.
+- pressKey: Enter
 - extendedWaitUntil:
     visible: 'Download Santa Biblia.*'
     timeout: 20000
