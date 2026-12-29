@@ -7,6 +7,6 @@ abstract final class AppRoutes {
 
   static String thread(String id) => '${Destination.home.path}/thread/$id';
 
-  static String progress(Section section) =>
-      '${Destination.home.path}/progress/${section.name}';
+  static String progress(Book book) =>
+      '${Destination.home.path}/progress/${book.name}';
 }

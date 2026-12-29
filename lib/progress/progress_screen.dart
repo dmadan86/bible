@@ -15,19 +15,18 @@ import 'chapter_read.dart';
 import 'progress.dart';
 import 'progress_ring.dart';
 
-/// Every book of one section, and every chapter with how much of it was read.
+/// One book, and every chapter with how much of it was read.
 class ProgressScreen extends ConsumerWidget {
-  const ProgressScreen({required this.section, super.key});
+  const ProgressScreen({required this.book, super.key});
 
-  final Section section;
+  final Book book;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = AppColors.of(context);
-    final color = sectionColor(section);
+    final color = sectionColor(book.section);
     final read = ref.watch(chaptersReadProvider);
-    final books = section.books.toList();
-    final progress = Progress.of(books, read);
+    final progress = Progress.of([book], read);
 
     void open(Reference place) {
       ref.read(readerProvider.notifier).goTo(place);
@@ -40,152 +39,93 @@ class ProgressScreen extends ConsumerWidget {
         alignment: Alignment.topLeft,
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 680),
-          child: ListView.builder(
+          child: ListView(
             padding: EdgeInsets.only(
               bottom: 30 + MediaQuery.paddingOf(context).bottom,
             ),
-            itemCount: books.length + 1,
-            itemBuilder: (context, i) => i > 0
-                ? _BookProgress(
-                    book: books[i - 1],
-                    color: color,
-                    read: read,
-                    onOpen: open,
-                  )
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(12, 10, 20, 8),
-                        child: RoundButton(
-                          label: 'Back',
-                          shapes: StrokeIcon.back,
-                          onTap: () => context.go(Destination.home.path),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Row(
-                          spacing: 16,
-                          children: [
-                            ProgressRing(
-                              part: progress.part,
-                              color: color,
-                              size: 64,
-                              child: Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: FittedBox(
-                                  child: Text(
-                                    progress.percent,
-                                    style: AppType.sans(
-                                      size: 16,
-                                      weight: FontWeight.w600,
-                                      color: colors.text,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Semantics(
-                                    container: true,
-                                    header: true,
-                                    child: Text(
-                                      section.title,
-                                      style: AppType.serif(
-                                        size: 28,
-                                        weight: FontWeight.w500,
-                                        color: color,
-                                      ),
-                                    ),
-                                  ),
-                                  Text(
-                                    '${progress.inChapters} chapters read',
-                                    style: AppType.sans(
-                                      size: 14,
-                                      color: colors.textMuted,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BookProgress extends StatelessWidget {
-  const _BookProgress({
-    required this.book,
-    required this.color,
-    required this.read,
-    required this.onOpen,
-  });
-
-  final Book book;
-  final Color color;
-  final Map<Reference, ChapterRead> read;
-  final ValueChanged<Reference> onOpen;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final progress = Progress.of([book], read);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 26, 20, 0),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 10,
-        children: [
-          Semantics(
-            container: true,
-            header: true,
-            label: '${book.title}, ${progress.percent} read',
-            excludeSemantics: true,
-            child: Row(
-              spacing: 12,
-              children: [
-                Expanded(
-                  child: Text(
-                    book.title,
-                    style: AppType.serif(
-                      size: 18,
-                      weight: FontWeight.w500,
-                      color: colors.text,
-                    ),
-                  ),
-                ),
-                Text(
-                  progress.percent,
-                  style: AppType.sans(size: 13, color: colors.textDim),
-                ),
-              ],
-            ),
-          ),
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
             children: [
-              for (var chapter = 1; chapter <= book.chapterCount; chapter++)
-                _ChapterSquare(
-                  chapter: chapter,
-                  read: read[Reference(book, chapter)],
-                  color: color,
-                  onTap: () => onOpen(Reference(book, chapter)),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 20, 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: RoundButton(
+                    label: 'Back',
+                    shapes: StrokeIcon.back,
+                    onTap: () => context.go(Destination.home.path),
+                  ),
                 ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: Row(
+                  spacing: 16,
+                  children: [
+                    ProgressRing(
+                      part: progress.part,
+                      color: color,
+                      size: 64,
+                      child: Padding(
+                        padding: const EdgeInsets.all(12),
+                        child: FittedBox(
+                          child: Text(
+                            progress.percent,
+                            style: AppType.sans(
+                              size: 16,
+                              weight: FontWeight.w600,
+                              color: colors.text,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Semantics(
+                            container: true,
+                            header: true,
+                            child: Text(
+                              book.title,
+                              style: AppType.serif(
+                                size: 28,
+                                weight: FontWeight.w500,
+                                color: color,
+                              ),
+                            ),
+                          ),
+                          Text(
+                            '${progress.inChapters} chapters read',
+                            style: AppType.sans(
+                              size: 14,
+                              color: colors.textMuted,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 26, 20, 0),
+                child: Wrap(
+                  spacing: 6,
+                  runSpacing: 6,
+                  children: [
+                    for (var i = 1; i <= book.chapterCount; i++)
+                      _ChapterSquare(
+                        chapter: i,
+                        read: read[Reference(book, i)],
+                        color: color,
+                        onTap: () => open(Reference(book, i)),
+                      ),
+                  ],
+                ),
+              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }

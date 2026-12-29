@@ -1,0 +1,17 @@
+appId: ${APP_ID}
+name: A book on Home opens its chapters
+---
+- runFlow: ../steps/fresh-start.yaml
+- scrollUntilVisible:
+    element: 'Genesis, .*'
+    direction: DOWN
+    centerElement: true
+- takeScreenshot: e2e-report/books
+- tapOn: 'Genesis, .*'
+- extendedWaitUntil:
+    visible: '0 of 50 chapters read'
+    timeout: 20000
+- tapOn: 'Chapter 3, not read'
+- extendedWaitUntil:
+    visible: 'Genesis 3\sKJV.*'
+    timeout: 180000

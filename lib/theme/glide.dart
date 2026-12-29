@@ -6,13 +6,8 @@ class GlideScrollBehavior extends MaterialScrollBehavior {
   const GlideScrollBehavior();
 
   @override
-  ScrollPhysics getScrollPhysics(BuildContext context) {
-    final rate = View.of(context).display.refreshRate;
-    return GlideScrollPhysics(
-      frame: 1 / (rate > 0 ? rate : 60),
-      parent: super.getScrollPhysics(context),
-    );
-  }
+  ScrollPhysics getScrollPhysics(BuildContext context) =>
+      GlideScrollPhysics.on(context, parent: super.getScrollPhysics(context));
 }
 
 /// Flutter counts the time of a glide from the first frame after the finger
@@ -20,6 +15,15 @@ class GlideScrollBehavior extends MaterialScrollBehavior {
 /// frame further on, and that first frame moves like the others.
 class GlideScrollPhysics extends ScrollPhysics {
   const GlideScrollPhysics({required this.frame, super.parent});
+
+  /// Made for the screen that shows [context].
+  factory GlideScrollPhysics.on(BuildContext context, {ScrollPhysics? parent}) {
+    final rate = View.of(context).display.refreshRate;
+    return GlideScrollPhysics(
+      frame: 1 / (rate > 0 ? rate : 60),
+      parent: parent,
+    );
+  }
 
   /// Length of a frame in seconds.
   final double frame;
