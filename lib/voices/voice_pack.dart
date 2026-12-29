@@ -21,13 +21,20 @@ class PackFile {
 /// A voice of a pack, by its number in the model.
 @immutable
 class PackVoiceInfo {
-  const PackVoiceInfo(this.number, this.name, {required this.female});
+  const PackVoiceInfo(
+    this.number,
+    this.name, {
+    required this.female,
+    this.british = false,
+  });
 
   final int number;
   final String name;
   final bool female;
+  final bool british;
 
-  String get kind => female ? 'Female' : 'Male';
+  String get kind =>
+      '${female ? 'Female' : 'Male'}${british ? ', British' : ''}';
 }
 
 /// Voices that can be downloaded and then work without a connection.
@@ -78,7 +85,35 @@ class VoicePack {
   static const _archives =
       'https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models';
 
+  static const _kittenVoices = [
+    PackVoiceInfo(0, 'Jasper', female: false),
+    PackVoiceInfo(1, 'Bella', female: true),
+    PackVoiceInfo(2, 'Bruno', female: false),
+    PackVoiceInfo(3, 'Luna', female: true),
+    PackVoiceInfo(4, 'Hugo', female: false),
+    PackVoiceInfo(5, 'Rosie', female: true),
+    PackVoiceInfo(6, 'Leo', female: false),
+    PackVoiceInfo(7, 'Kiki', female: true),
+  ];
+
   static const all = [
+    VoicePack(
+      id: 'kitten-plus',
+      name: 'Kitten Plus',
+      model: VoiceModel.kitten,
+      files: [
+        PackFile(
+          '$_archives/kitten-micro-en-v0_8.tar.bz2',
+          bytes: 44423643,
+          sha256:
+              '85faaea7511ca9d1d2f251fed0a4553b'
+              'df0d1ee046102fa60ddd8046c751f76f',
+        ),
+      ],
+      voices: _kittenVoices,
+      licence: 'Apache License 2.0, KittenML',
+      licenceUrl: 'https://huggingface.co/KittenML/kitten-tts-micro-0.8',
+    ),
     VoicePack(
       id: 'kristin',
       name: 'Kristin',
@@ -97,6 +132,23 @@ class VoicePack {
       licenceUrl:
           'https://huggingface.co/rhasspy/piper-voices/blob/main/'
           'en/en_US/kristin/medium/MODEL_CARD',
+    ),
+    VoicePack(
+      id: 'cori',
+      name: 'Cori',
+      model: VoiceModel.piper,
+      files: [
+        PackFile(
+          '$_archives/vits-piper-en_GB-cori-medium-int8.tar.bz2',
+          bytes: 20768736,
+          sha256:
+              '169ca8aff3adb271f009a4924c99928a'
+              '811dbf2b52eaca2dbb460e8c34478c93',
+        ),
+      ],
+      voices: [PackVoiceInfo(0, 'Cori', female: true, british: true)],
+      licence: 'Public domain recordings, Piper voice by Bryce Beattie',
+      licenceUrl: 'https://brycebeattie.com/files/tts/',
     ),
     VoicePack(
       id: 'kitten',
@@ -125,12 +177,7 @@ class VoicePack {
               '9242357fbb99d840d9351209b486dabb',
         ),
       ],
-      voices: [
-        PackVoiceInfo(0, 'Jasper', female: false),
-        PackVoiceInfo(1, 'Bella', female: true),
-        PackVoiceInfo(2, 'Bruno', female: false),
-        PackVoiceInfo(3, 'Luna', female: true),
-      ],
+      voices: _kittenVoices,
       licence: 'Apache License 2.0, KittenML',
       licenceUrl: 'https://huggingface.co/KittenML/kitten-tts-nano-0.8-int8',
     ),
@@ -221,7 +268,16 @@ class VoicePack {
               'e684e732aec91c0e860cd30e982c08bd',
         ),
       ],
-      voices: [PackVoiceInfo(0, 'Kokoro', female: true)],
+      voices: [
+        PackVoiceInfo(0, 'Kokoro', female: true),
+        PackVoiceInfo(1, 'Bella', female: true),
+        PackVoiceInfo(3, 'Sarah', female: true),
+        PackVoiceInfo(6, 'Michael', female: false),
+        PackVoiceInfo(7, 'Emma', female: true, british: true),
+        PackVoiceInfo(8, 'Isabella', female: true, british: true),
+        PackVoiceInfo(9, 'George', female: false, british: true),
+        PackVoiceInfo(10, 'Lewis', female: false, british: true),
+      ],
       licence: 'Apache License 2.0, hexgrad',
       licenceUrl: 'https://huggingface.co/hexgrad/Kokoro-82M',
     ),

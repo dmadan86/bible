@@ -114,7 +114,8 @@ void main() {
 
   group('the packs', () {
     test('are complete, and every voice has a sample', () {
-      expect({for (final pack in VoicePack.all) pack.id}.length, 4);
+      expect({for (final pack in VoicePack.all) pack.id}.length, 6);
+      expect(VoicePack.byId('kokoro')!.voices.last.kind, 'Male, British');
       for (final pack in VoicePack.all) {
         for (final file in pack.files) {
           expect(file.sha256, matches(RegExp(r'^[0-9a-f]{64}$')));

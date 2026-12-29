@@ -1,13 +1,14 @@
 """Writes the samples in assets/voices/samples with the packs themselves.
 
     pip install sherpa-onnx==2.0.4 numpy
-    python tool/voices/build_samples.py
+    python tool/voices/build_samples.py [pack ...]
 
 Needs ffmpeg, and the unpacked packs in build/voices, each in a folder with
 the name of its archive.
 """
 
 import subprocess
+import sys
 import wave
 from pathlib import Path
 
@@ -41,7 +42,7 @@ def model(pack, folder):
         'tokens': file(folder, 'tokens.txt'),
         'lexicon': WORDS,
     }
-    if pack == 'kitten':
+    if pack in ('kitten', 'kitten-plus'):
         voices = file(folder, 'voices.bin')
         return so.OfflineTtsModelConfig(
             kitten=so.OfflineTtsKittenModelConfig(voices=voices, **common)
@@ -55,21 +56,24 @@ def model(pack, folder):
 
 
 PACKS = {
-    'kristin': ('vits-piper-en_US-kristin-medium-int8', 1),
-    'kitten': ('kitten-nano-en-v0_8-int8', 4),
-    'supertonic': ('sherpa-onnx-supertonic-3-tts-int8-2026-05-11', 10),
-    'kokoro': ('kokoro-int8-en-v0_19', 1),
+    'kitten-plus': ('kitten-micro-en-v0_8', range(8)),
+    'kristin': ('vits-piper-en_US-kristin-medium-int8', [0]),
+    'cori': ('vits-piper-en_GB-cori-medium-int8', [0]),
+    'kitten': ('kitten-nano-en-v0_8-int8', range(8)),
+    'supertonic': ('sherpa-onnx-supertonic-3-tts-int8-2026-05-11', range(10)),
+    'kokoro': ('kokoro-int8-en-v0_19', [0, 1, 3, 6, 7, 8, 9, 10]),
 }
 
 
 def main():
     out = ROOT / 'assets/voices/samples'
     out.mkdir(parents=True, exist_ok=True)
-    for pack, (folder, voices) in PACKS.items():
+    for pack in sys.argv[1:] or PACKS:
+        folder, voices = PACKS[pack]
         tts = so.OfflineTts(
             so.OfflineTtsConfig(model=model(pack, ROOT / 'build/voices' / folder))
         )
-        for number in range(voices):
+        for number in voices:
             config = so.GenerationConfig()
             config.sid = number
             if pack == 'supertonic':
