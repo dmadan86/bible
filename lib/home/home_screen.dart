@@ -88,8 +88,6 @@ class HomeScreen extends ConsumerWidget {
                           covers: topTen,
                           onOpen: (cover) => open(cover.openAt),
                         ),
-                      // Last, so that its lists never hold up a finger on the
-                      // way to the shelves.
                       const HomeProgress(),
                     ],
                   ),

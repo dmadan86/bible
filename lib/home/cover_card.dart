@@ -102,10 +102,12 @@ class CoverCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 8,
             children: [
-              SizedBox(
-                width: width * scale,
-                height: _height * scale,
-                child: FittedBox(child: _Face(cover)),
+              CoverFace(
+                section: cover.place.book.section,
+                label: cover.label,
+                lettering: cover.lettering,
+                caption: cover.caption,
+                rank: cover.rank,
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
@@ -134,11 +136,22 @@ class CoverCard extends StatelessWidget {
   }
 }
 
-/// The cover itself, laid out at its design size.
-class _Face extends StatelessWidget {
-  const _Face(this.cover);
+/// The cover itself, laid out at its design size and grown with the card.
+class CoverFace extends StatelessWidget {
+  const CoverFace({
+    required this.section,
+    required this.lettering,
+    required this.caption,
+    this.label = '',
+    this.rank,
+    super.key,
+  });
 
-  final Cover cover;
+  final Section section;
+  final String label;
+  final String lettering;
+  final String caption;
+  final int? rank;
 
   static double _letteringSize(String text) => switch (text.length) {
     <= 3 => 64,
@@ -148,74 +161,77 @@ class _Face extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cloth = CoverColors.of(
-      cover.place.book.section,
-      AppColors.of(context),
-    );
+    final cloth = CoverColors.of(section, AppColors.of(context));
+    final scale = CoverCard.scaleOf(context);
     final small = AppType.sans(
       size: 9.5,
       weight: FontWeight.w600,
       letterSpacing: 9.5 * 0.14,
       color: cloth.foreground,
     );
-    final size = _letteringSize(cover.lettering);
-    return MediaQuery.withNoTextScaling(
-      child: Container(
-        width: CoverCard.width,
-        height: CoverCard._height,
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-        decoration: BoxDecoration(
-          color: cloth.background,
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    final size = _letteringSize(lettering);
+    return SizedBox(
+      width: CoverCard.width * scale,
+      height: CoverCard._height * scale,
+      child: FittedBox(
+        child: MediaQuery.withNoTextScaling(
+          child: Container(
+            width: CoverCard.width,
+            height: CoverCard._height,
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
+            decoration: BoxDecoration(
+              color: cloth.background,
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(cover.label, style: small),
-                if (cover.rank case final rank?)
-                  Text('NO. $rank', style: small),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(label, style: small),
+                    if (rank case final rank?) Text('NO. $rank', style: small),
+                  ],
+                ),
+                const Spacer(),
+                // Long names such as 1 Thessalonians shrink to the cover's width.
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.bottomLeft,
+                  child: Text(
+                    lettering.replaceFirst(' of ', ' of\n'),
+                    style: AppType.serif(
+                      size: size,
+                      weight: FontWeight.w600,
+                      height: 0.95,
+                      letterSpacing: size * -0.01,
+                      color: cloth.foreground,
+                    ),
+                  ),
+                ),
+                Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.only(top: 6),
+                  padding: const EdgeInsets.only(top: 6),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      top: BorderSide(color: cloth.foreground, width: 1.5),
+                    ),
+                  ),
+                  child: Text(
+                    caption,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppType.sans(
+                      size: 11,
+                      weight: FontWeight.w500,
+                      color: cloth.foreground,
+                    ),
+                  ),
+                ),
               ],
             ),
-            const Spacer(),
-            // Long names such as 1 Thessalonians shrink to the cover's width.
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.bottomLeft,
-              child: Text(
-                cover.lettering.replaceFirst(' of ', ' of\n'),
-                style: AppType.serif(
-                  size: size,
-                  weight: FontWeight.w600,
-                  height: 0.95,
-                  letterSpacing: size * -0.01,
-                  color: cloth.foreground,
-                ),
-              ),
-            ),
-            Container(
-              width: double.infinity,
-              margin: const EdgeInsets.only(top: 6),
-              padding: const EdgeInsets.only(top: 6),
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: cloth.foreground, width: 1.5),
-                ),
-              ),
-              child: Text(
-                cover.caption,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: AppType.sans(
-                  size: 11,
-                  weight: FontWeight.w500,
-                  color: cloth.foreground,
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );
