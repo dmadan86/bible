@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:ui' as ui;
 
@@ -9,13 +10,17 @@ import 'app_info.dart';
 /// The first moments of the app: the light of the icon opens into a dawn, the
 /// name comes up, and the app appears from behind it.
 ///
-/// The app is there from the first frame, so nothing waits for this. A tap ends
-/// it early, screen readers never meet it, and it stays away from readers who
+/// The app gets ready behind it from the first frame, so nothing waits for this.
+/// A tap ends it early. It stays away from screen readers, and from readers who
 /// asked their device for less motion.
 class Opening extends StatefulWidget {
   const Opening({required this.child, super.key});
 
   static const length = Duration(milliseconds: 2600);
+
+  /// The icon stands still while the app does its first and hardest work.
+  /// Moving at the same time would make the start longer.
+  static const stillness = Duration(milliseconds: 250);
 
   final Widget child;
 
@@ -24,11 +29,21 @@ class Opening extends StatefulWidget {
 }
 
 class _OpeningState extends State<Opening> with SingleTickerProviderStateMixin {
-  late final _time = AnimationController(vsync: this, duration: Opening.length)
-    ..addStatusListener((status) {
-      if (status.isCompleted) setState(() => _over = true);
-    });
+  late final AnimationController _time =
+      AnimationController(vsync: this, duration: Opening.length)
+        ..addStatusListener((status) {
+          if (status.isCompleted) setState(() => _over = true);
+        })
+        ..addListener(() {
+          if (!_painted && _time.value > OpeningPicture.leaving - 0.08) {
+            setState(() => _painted = true);
+          }
+        });
+  Timer? _still;
   bool _over = false;
+
+  /// The app is painted only shortly before it is seen.
+  bool _painted = false;
   bool _asked = false;
 
   @override
@@ -36,23 +51,26 @@ class _OpeningState extends State<Opening> with SingleTickerProviderStateMixin {
     super.didChangeDependencies();
     if (_asked) return;
     _asked = true;
-    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+    final device = MediaQuery.maybeOf(context);
+    if (device != null &&
+        (device.disableAnimations || device.accessibleNavigation)) {
       _over = true;
       return;
     }
-    // Building the app takes most of the first frame. Counting starts after it.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _time.forward();
+      if (mounted) _still = Timer(Opening.stillness, _time.forward);
     });
   }
 
   @override
   void dispose() {
+    _still?.cancel();
     _time.dispose();
     super.dispose();
   }
 
   void _skip() {
+    _still?.cancel();
     if (_time.value < OpeningPicture.leaving) {
       _time.forward(from: OpeningPicture.leaving);
     }
@@ -64,7 +82,8 @@ class _OpeningState extends State<Opening> with SingleTickerProviderStateMixin {
     child: Stack(
       fit: StackFit.expand,
       children: [
-        KeyedSubtree(key: const ValueKey('app'), child: widget.child),
+        // Everything but painting goes on in here.
+        Offstage(offstage: !_over && !_painted, child: widget.child),
         if (!_over)
           ExcludeSemantics(
             child: GestureDetector(

@@ -266,6 +266,7 @@ class _GoogleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
+    container: true,
     button: true,
     child: Material(
       color: const Color(0xFFFFFFFF),

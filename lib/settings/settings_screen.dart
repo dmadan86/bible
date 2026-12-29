@@ -114,6 +114,7 @@ class _AccountCard extends ConsumerWidget {
     final colors = AppColors.of(context);
     final account = ref.watch(accountProvider).value;
     return Semantics(
+      container: true,
       button: true,
       child: Material(
         color: colors.accentTint,
@@ -203,6 +204,7 @@ class SettingsRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     return Semantics(
+      container: true,
       button: true,
       child: InkWell(
         onTap: onTap,

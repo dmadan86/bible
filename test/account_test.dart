@@ -140,6 +140,7 @@ void main() {
     final accounts = FakeAccounts();
     await _open(tester, accounts);
     expect(find.text('Continue with Apple'), findsOneWidget);
+    expect(find.bySemanticsLabel('Continue with Google'), findsOneWidget);
     await _press(tester, 'Continue with Google');
     expect(accounts.used, [SignInWay.google]);
     expect(find.text('Ruth'), findsOneWidget);
