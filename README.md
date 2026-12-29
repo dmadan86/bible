@@ -1,4 +1,4 @@
-<h1 align="center">Waves Bible</h1>
+<h1 align="center">Bible Waves</h1>
 
 <p align="center">
   <a href="https://github.com/dmadan86/bible/actions/workflows/ci.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/dmadan86/bible/ci.yml?branch=main&label=tests&style=flat-square&labelColor=1f2328" /></a>

@@ -12,7 +12,7 @@ import 'package:supabase/supabase.dart';
 import '../account/account.dart';
 import 'session_store.dart';
 
-/// Accounts of Waves Bible, which live in a Supabase project of its own. Only files in this
+/// Accounts of Bible Waves, which live in a Supabase project of its own. Only files in this
 /// folder know of Supabase, so that the project can move.
 class SupabaseAccounts implements AccountGateway {
   SupabaseAccounts({

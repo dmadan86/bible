@@ -3,7 +3,7 @@ import 'package:meta/meta.dart';
 
 import '../backend/supabase_accounts.dart';
 
-/// Someone who is signed in to Waves Bible.
+/// Someone who is signed in to Bible Waves.
 @immutable
 class Account {
   const Account({required this.id, required this.email, this.name});
@@ -35,7 +35,7 @@ enum AccountProblem implements Exception {
   badEmail('That does not look like an email address.'),
   wrongCode('That code is wrong or too old. Check it, or ask for a new one.'),
   tooOften('Too many tries. Wait a minute, then try again.'),
-  offline("Waves Bible can't be reached. Check the connection and try again."),
+  offline("Bible Waves can't be reached. Check the connection and try again."),
   other("That didn't work. Try again later.");
 
   const AccountProblem(this.words);

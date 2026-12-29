@@ -25,11 +25,11 @@ h2 {{ margin-top: 2rem; font-size: 1.15rem; color: #f2b544; }}
 </html>
 """
 
-DELETE = """# Delete your Waves Bible account
+DELETE = """# Delete your Bible Waves account
 
 ## In the app
 
-Open Waves Bible, tap the round button at the top right of Home, then your name, then Delete account. The account is deleted at once.
+Open Bible Waves, tap the round button at the top right of Home, then your name, then Delete account. The account is deleted at once.
 
 ## Without the app
 

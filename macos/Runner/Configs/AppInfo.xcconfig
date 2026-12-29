@@ -11,4 +11,4 @@ PRODUCT_NAME = bible_app
 PRODUCT_BUNDLE_IDENTIFIER = app.waves.bible
 
 // The copyright displayed in application information
-PRODUCT_COPYRIGHT = Copyright © 2026 Waves Bible. All rights reserved.
+PRODUCT_COPYRIGHT = Copyright © 2026 Bible Waves. All rights reserved.

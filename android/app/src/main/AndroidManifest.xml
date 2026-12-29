@@ -21,7 +21,7 @@
         android:name="android.permission.ACCESS_ADSERVICES_TOPICS"
         tools:node="remove"/>
     <application
-        android:label="Waves Bible"
+        android:label="Bible Waves"
         android:name="${applicationName}"
         android:usesCleartextTraffic="false"
         android:icon="@mipmap/ic_launcher"

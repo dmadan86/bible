@@ -162,7 +162,7 @@ def store():
     picture = mark(420)
     banner.paste(picture, (60, 40), picture)
     font = ImageFont.truetype(str(ROOT / 'assets/fonts/literata/Literata.ttf'), 76)
-    ImageDraw.Draw(banner).text((500, 262), 'Waves Bible', font=font, fill='#F5F1E8', anchor='lm')
+    ImageDraw.Draw(banner).text((500, 262), 'Bible Waves', font=font, fill='#F5F1E8', anchor='lm')
     save(banner, out / 'play-banner-1024x500.png')
 
 

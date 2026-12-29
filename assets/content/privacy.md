@@ -1,6 +1,6 @@
-# Privacy policy of Waves Bible
+# Privacy policy of Bible Waves
 
-Waves Bible is made by Madan. Last changed on 30 December 2026.
+Bible Waves is made by Madan. Last changed on 30 December 2026.
 
 ## What stays on your device
 
