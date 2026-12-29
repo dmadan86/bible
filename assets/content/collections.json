@@ -7,10 +7,10 @@
       "eyebrow": "When sleep won't come",
       "title": "Psalms for the night",
       "items": [
-        { "ref": "PSA.91", "section": "poetry", "label": "PSALM", "big": "91", "caption": "Under his wings", "tag": "refuge", "verses": 16 },
-        { "ref": "PSA.4", "section": "poetry", "label": "PSALM", "big": "4", "caption": "Lay me down in peace", "tag": "sleep", "verses": 8 },
-        { "ref": "PSA.121", "section": "poetry", "label": "PSALM", "big": "121", "caption": "My help cometh", "tag": "help", "verses": 8 },
-        { "ref": "PSA.46", "section": "poetry", "label": "PSALM", "big": "46", "caption": "A very present help", "tag": "strength", "verses": 11 }
+        { "ref": "PSA.91", "photo": "stars", "section": "poetry", "label": "PSALM", "big": "91", "caption": "Under his wings", "tag": "refuge", "verses": 16 },
+        { "ref": "PSA.4", "photo": "dusk", "section": "poetry", "label": "PSALM", "big": "4", "caption": "Lay me down in peace", "tag": "sleep", "verses": 8 },
+        { "ref": "PSA.121", "photo": "mountain", "section": "poetry", "label": "PSALM", "big": "121", "caption": "My help cometh", "tag": "help", "verses": 8 },
+        { "ref": "PSA.46", "photo": "storm", "section": "poetry", "label": "PSALM", "big": "46", "caption": "A very present help", "tag": "strength", "verses": 11 }
       ]
     }
   ],

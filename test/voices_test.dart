@@ -102,7 +102,7 @@ void main() {
 
   group('the packs', () {
     test('are complete, and every voice has a sample', () {
-      expect({for (final pack in VoicePack.all) pack.id}.length, 5);
+      expect({for (final pack in VoicePack.all) pack.id}.length, 4);
       for (final pack in VoicePack.all) {
         for (final file in pack.files) {
           expect(file.sha256, matches(RegExp(r'^[0-9a-f]{64}$')));
@@ -121,7 +121,14 @@ void main() {
           expect(VoiceChoice.parse('$choice'), choice);
         }
       }
-      for (final text in [null, '', 'gone/1', 'kitten/99', 'kitten']) {
+      for (final text in [
+        null,
+        '',
+        'gone/1',
+        'norman/0',
+        'kitten/99',
+        'kitten',
+      ]) {
         expect(VoiceChoice.parse(text), isNull);
       }
     });
@@ -162,10 +169,9 @@ void main() {
     VoicePack pack(List<PackFile> files) => VoicePack(
       id: 'kitten',
       name: 'Test',
-      about: '',
       model: VoiceModel.kitten,
       files: files,
-      voices: const [PackVoiceInfo(0, 'One')],
+      voices: const [PackVoiceInfo(0, 'One', female: true)],
       licence: '',
       licenceUrl: '',
     );
@@ -223,6 +229,14 @@ void main() {
       Directory(p.join(folder.path, 'kitten.part-1')).createSync();
       expect(await DiskVoiceFiles(folder).installed(), isEmpty);
       expect(folder.listSync(), isEmpty);
+    });
+
+    test('clears away a pack that is no longer offered', () async {
+      for (final name in ['norman', 'kristin']) {
+        Directory(p.join(folder.path, name)).createSync();
+      }
+      expect(await DiskVoiceFiles(folder).installed(), {kristin});
+      expect(p.basename(folder.listSync().single.path), 'kristin');
     });
   });
 
@@ -352,7 +366,7 @@ void main() {
 
     testWidgets('downloads a voice and uses it', (tester) async {
       final app = await open(tester);
-      await tester.tap(find.text('Download Kristin, 21 MB'));
+      await tester.tap(find.bySemanticsLabel('Download Kristin, 21 MB'));
       await tester.pump();
       device.packs.arriving[kristin]!.add(0.42);
       await tester.pump();
@@ -360,55 +374,78 @@ void main() {
       expect(find.text('Downloading, 42%'), findsOneWidget);
       unawaited(device.packs.arriving[kristin]!.close());
       await tester.pumpAndSettle();
-      expect(find.text('Delete Kristin'), findsOneWidget);
+      expect(find.text('DOWNLOADED'), findsOneWidget);
       expect(chosen(app), 'kristin/0');
 
+      await tester.tap(find.byTooltip('More about Kristin'));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Delete Kristin'));
       await tester.pumpAndSettle();
       expect(chosen(app), isNull);
-      expect(find.text('Download Kristin, 21 MB'), findsOneWidget);
+      expect(find.text('DOWNLOADED'), findsNothing);
+      expect(find.bySemanticsLabel('Download Kristin, 21 MB'), findsOneWidget);
     });
 
     testWidgets('a download can be cancelled, or fail', (tester) async {
       final app = await open(tester);
-      await tester.tap(find.text('Download Kristin, 21 MB'));
+      await tester.tap(find.bySemanticsLabel('Download Kristin, 21 MB'));
       await tester.pump();
-      await tester.tap(find.text('Cancel Kristin'));
+      await tester.tap(find.bySemanticsLabel('Cancel Kristin'));
       await tester.pumpAndSettle();
       expect(device.packs.cancelled, [kristin]);
 
-      await tester.tap(find.text('Download Kristin, 21 MB'));
+      await tester.tap(find.bySemanticsLabel('Download Kristin, 21 MB'));
       await tester.pump();
       device.packs.arriving[kristin]!.addError(Exception('no network'));
       await tester.pumpAndSettle();
       expect(find.textContaining('could not be downloaded'), findsOneWidget);
-      expect(find.text('Download Kristin, 21 MB'), findsOneWidget);
+      expect(find.bySemanticsLabel('Download Kristin, 21 MB'), findsOneWidget);
       expect(chosen(app), isNull);
     });
 
-    testWidgets('a voice of a pack can be chosen once it is there', (
+    testWidgets('every voice of a pack can be heard before it is here', (
       tester,
     ) async {
-      final app = await open(tester, present: {kitten});
-      final low = find.text('Voice 3, low').first;
-      await tester.scrollUntilVisible(
-        low,
-        200,
-        scrollable: find
-            .descendant(
-              of: find.byType(ListView),
-              matching: find.byType(Scrollable),
-            )
-            .last,
-      );
+      await open(tester);
+      expect(find.text('Bella'), findsNothing);
+      await tester.tap(find.text('Kitten'));
       await tester.pumpAndSettle();
-      await tester.tap(low);
+      await tester.tap(find.bySemanticsLabel('Hear Kitten, Bella'));
+      await tester.pump();
+      expect(device.clips.played, ['voices/samples/kitten-1.mp3']);
+      expect(find.bySemanticsLabel('Stop Kitten, Bella'), findsOneWidget);
+      device.clips.finish();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a pack opens when it arrives, and one voice can be chosen', (
+      tester,
+    ) async {
+      final app = await open(tester);
+      await tester.tap(find.bySemanticsLabel('Download Kitten, 28 MB'));
+      await tester.pump();
+      unawaited(device.packs.arriving[kitten]!.close());
+      await tester.pumpAndSettle();
+      expect(chosen(app), isNull);
+      await tester.tap(find.text('Bruno'));
       await tester.pumpAndSettle();
       expect(chosen(app), 'kitten/2');
+      expect(find.text('Bruno · 28 MB'), findsOneWidget);
+      await tester.tap(find.text('Device voice'));
+      await tester.pumpAndSettle();
+      expect(chosen(app), isNull);
     });
 
     testWidgets('fits large text on a small phone', (tester) async {
-      await open(tester, textScale: 2, size: const Size(320, 640));
+      await open(
+        tester,
+        present: {kitten},
+        textScale: 2,
+        size: const Size(320, 640),
+      );
+      await tester.ensureVisible(find.text('Kitten'));
+      await tester.tap(find.text('Kitten'));
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
   });
