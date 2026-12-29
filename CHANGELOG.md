@@ -5,6 +5,7 @@
 - App shell with a tab bar on phones and a side rail on larger screens.
 - King James Version, World English Bible and Berean Standard Bible, bundled for offline reading.
 - The bars around the text slide away while reading on. Chapters, tabs and pages fade in, and the verse buttons slide in. All of it stays still for people who asked their device for less motion.
+- Bibles in 288 languages to download, one at a time, and read without a connection. The list can be searched, right-to-left scripts run the right way, and Listen uses the voice of the device for each language.
 - Listen reads a chapter aloud with the voice of the device, and follows along verse by verse. It stops when the app is left.
 - Screen readers reach the bar and the verse buttons before the text, hear headings and buttons as such, and no longer hear printed signs. Verses can be chosen with the keyboard.
 - Home shows how much of the Old and New Testament has been read, and lists every book by name. Each testament has its own list with a scrollbar, and a book opens its chapters. What stays on the screen for a few seconds, or is heard in Listen, counts.

@@ -42,13 +42,16 @@ class _ScrollingTextState extends State<ScrollingText> {
   /// Row number of each chapter's title. Its verses are the rows after it.
   late final List<int> _titleRows = () {
     var next = 0;
+    // A chapter that the translation does not have takes no rows at all.
     return [
       for (final count in widget.database.verseCounts)
-        (next += count + 1) - count - 1,
+        if (count == 0) next else (next += count + 1) - count - 1,
     ];
   }();
-  late final int _rowCount =
-      _titleRows.last + widget.database.verseCounts.last + 1;
+  late final int _rowCount = widget.database.verseCounts.fold(
+    0,
+    (sum, count) => count == 0 ? sum : sum + count + 1,
+  );
 
   /// The verse to open at. Whatever comes before it sits just above, out of
   /// sight. For the first verse that is the chapter title, which the bar over

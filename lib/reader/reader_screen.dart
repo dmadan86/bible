@@ -20,6 +20,7 @@ import '../theme/motion.dart';
 import '../user/reading_progress.dart';
 import 'chapter_header.dart';
 import 'chapter_scrubber.dart';
+import 'missing_chapter.dart';
 import 'paged_text.dart';
 import 'reader_controller.dart';
 import 'scrolling_text.dart';
@@ -156,7 +157,11 @@ class _Text extends ConsumerWidget {
     // Only read when the text opens: a selected verse is where to open it.
     final ReaderState(:place, :selected) = ref.read(readerProvider);
     final start = selected?.wholeChapter == place ? selected! : place;
+    final rightToLeft =
+        ref.watch(currentTranslationProvider).value?.rightToLeft ?? false;
     return switch (database) {
+      AsyncValue(:final value?) when value.verseCount(place) == 0 =>
+        MissingChapter(place, database: value, padding: padding),
       AsyncValue(:final value?) => Stack(
         children: [
           // A new key opens the text afresh at the chosen place.
@@ -171,24 +176,29 @@ class _Text extends ConsumerWidget {
                 child: _BarMover(
                   child: FadeIn(
                     key: ValueKey((value, jumps, mode)),
-                    child: switch (mode) {
-                      ReadingMode.scroll => ScrollingText(
-                        database: value,
-                        start: start,
-                        padding: padding,
-                        topEdge: () => room.top * bars.shown.value,
-                        onChapterChanged: controller.arrivedAt,
-                      ),
-                      ReadingMode.swipe => PagedText(
-                        database: value,
-                        start: start,
-                        padding: padding,
-                        onChapterChanged: (place) {
-                          bars.show();
-                          controller.arrivedAt(place);
-                        },
-                      ),
-                    },
+                    child: Directionality(
+                      textDirection: rightToLeft
+                          ? TextDirection.rtl
+                          : TextDirection.ltr,
+                      child: switch (mode) {
+                        ReadingMode.scroll => ScrollingText(
+                          database: value,
+                          start: start,
+                          padding: padding,
+                          topEdge: () => room.top * bars.shown.value,
+                          onChapterChanged: controller.arrivedAt,
+                        ),
+                        ReadingMode.swipe => PagedText(
+                          database: value,
+                          start: start,
+                          padding: padding,
+                          onChapterChanged: (place) {
+                            bars.show();
+                            controller.arrivedAt(place);
+                          },
+                        ),
+                      },
+                    ),
                   ),
                 ),
               ),

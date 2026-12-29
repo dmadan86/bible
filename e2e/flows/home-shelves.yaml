@@ -2,9 +2,9 @@ appId: ${APP_ID}
 name: Home remembers what was read and leads on from it
 ---
 - runFlow: ../steps/fresh-start.yaml
-- extendedWaitUntil:
-    visible: 'Psalm 91, Under his wings, refuge, 16 verses'
-    timeout: 180000
+- scrollUntilVisible:
+    element: 'Psalm 91, Under his wings, refuge, 16 verses'
+    direction: DOWN
 - assertNotVisible: 'Pick up where you left off'
 - tapOn: 'Psalm 91, Under his wings, refuge, 16 verses'
 - extendedWaitUntil:

@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 
+import '../bible/bible_providers.dart';
 import '../device/voice.dart';
 import '../settings/settings.dart';
 import 'clip_player.dart';
@@ -121,6 +122,11 @@ Future<Directory> _workFolder() async {
 
 /// The voice that was chosen, or that of the device while it is not there.
 final voiceProvider = Provider<Voice>((ref) {
+  final locale = ref.watch(
+    currentTranslationProvider.select((t) => t.value?.locale ?? 'en'),
+  );
+  // The voices to download only know English.
+  if (locale != 'en') return DeviceVoice(locale);
   final choice = VoiceChoice.parse(
     ref.watch(settingsProvider.select((s) => s.voice)),
   );

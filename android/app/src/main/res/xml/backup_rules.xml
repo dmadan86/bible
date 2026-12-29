@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Downloaded voices are larger than a backup may be. Android 11 and older. -->
+<!-- Downloaded voices and translations are larger than a backup may be. Android 11 and older. -->
 <full-backup-content>
     <exclude domain="file" path="voices/"/>
+    <exclude domain="file" path="translations/"/>
     <exclude domain="file" path="voice_words.txt"/>
 </full-backup-content>

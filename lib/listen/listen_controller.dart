@@ -92,7 +92,7 @@ class ListenController extends Notifier<ListenState> {
         return;
       }
       final verses = bible.chapter(place.book, place.chapter).verses;
-      final left = verses.where((v) => v.number >= (verse ?? 1)).toList();
+      final left = verses.where((v) => v.last >= (verse ?? 1)).toList();
       for (final (i, next) in left.indexed) {
         verse = next.number;
         state = ListenState(place, verse: verse, playing: true);

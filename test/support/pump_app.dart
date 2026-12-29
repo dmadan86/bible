@@ -20,6 +20,7 @@ import 'package:bible_app/voices/voices.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_device.dart';
@@ -40,6 +41,9 @@ class ProjectBibleStore implements BibleStore {
   );
 
   @override
+  Future<List<Translation>> catalogue() async => const [];
+
+  @override
   Future<BibleDatabase> open(Translation translation) =>
       Future.value(BibleDatabase.open('assets/bible/${translation.id}.sqlite'));
 
@@ -56,6 +60,7 @@ Future<ProviderContainer> pumpApp(
   BibleStore store = const ProjectBibleStore(),
   UserDatabase? user,
   FakeDevice? device,
+  List<Override> overrides = const [],
 }) async {
   device ??= FakeDevice();
   // Assets cached by an earlier test never finish loading in this one.
@@ -84,6 +89,7 @@ Future<ProviderContainer> pumpApp(
         clipPlayerProvider.overrideWithValue(device.clips),
         voiceFilesProvider.overrideWithValue(device.packs),
         if (user != null) userDatabaseProvider.overrideWithValue(user),
+        ...overrides,
       ],
       child: const BibleApp(),
     ),

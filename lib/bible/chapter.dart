@@ -14,11 +14,22 @@ class VerseLine {
 }
 
 class Verse {
-  const Verse({required this.number, required this.text, required this.lines});
+  const Verse({
+    required this.number,
+    int? last,
+    required this.text,
+    required this.lines,
+  }) : last = last ?? number;
 
   final int number;
+
+  /// Some translations join verses. This is the last of them, or [number].
+  final int last;
   final String text;
   final List<VerseLine> lines;
+
+  /// The number as printed: "4", or "4–5" for joined verses.
+  String get label => last == number ? '$number' : '$number–$last';
 
   /// [text] for screen readers, without the printed paragraph signs.
   static String spoken(String text) => text.replaceAll(RegExp('¶ ?'), '');

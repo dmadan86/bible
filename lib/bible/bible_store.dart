@@ -6,37 +6,17 @@ import 'package:path/path.dart' as p;
 
 import '../links/link_database.dart';
 import 'bible_database.dart';
+import 'translation.dart';
+import 'world/translation_files.dart';
 
-class Translation {
-  const Translation({
-    required this.id,
-    required this.abbreviation,
-    required this.name,
-    required this.sha256,
-  });
-
-  factory Translation.fromJson(Map<String, Object?> json) => Translation(
-    id: json['id']! as String,
-    abbreviation: json['abbreviation']! as String,
-    name: json['name']! as String,
-    sha256: json['sha256']! as String,
-  );
-
-  final String id;
-  final String abbreviation;
-  final String name;
-  final String sha256;
-
-  static List<Translation> listFromManifest(String manifest) => [
-    for (final json
-        in (jsonDecode(manifest) as Map<String, Object?>)['translations']!
-            as List<Object?>)
-      Translation.fromJson(json! as Map<String, Object?>),
-  ];
-}
+export 'translation.dart';
 
 abstract interface class BibleStore {
+  /// The translations that are part of the app.
   Future<List<Translation>> translations();
+
+  /// Those that can be downloaded.
+  Future<List<Translation>> catalogue();
   Future<BibleDatabase> open(Translation translation);
   Future<LinkDatabase> openLinks();
 }
@@ -47,10 +27,14 @@ abstract interface class BibleStore {
 /// first time it is opened. The copy belongs in a cache directory: it can be
 /// made again at any time and should not fill up the user's backups.
 class BundledBibleStore implements BibleStore {
-  BundledBibleStore({required this.directory, AssetBundle? bundle})
-    : _bundle = bundle ?? rootBundle;
+  BundledBibleStore({
+    required this.directory,
+    required this.files,
+    AssetBundle? bundle,
+  }) : _bundle = bundle ?? rootBundle;
 
   final Future<Directory> Function() directory;
+  final TranslationFiles files;
   final AssetBundle _bundle;
 
   @override
@@ -60,13 +44,20 @@ class BundledBibleStore implements BibleStore {
       );
 
   @override
+  Future<List<Translation>> catalogue() async => Translation.listFromCatalogue(
+    await _bundle.loadString('assets/bible/world.json'),
+  );
+
+  @override
   Future<BibleDatabase> open(Translation translation) async =>
       BibleDatabase.open(
-        await _unpack(
-          'assets/bible/${translation.id}.sqlite',
-          id: translation.id,
-          sha256: translation.sha256,
-        ),
+        translation.download != null
+            ? await files.pathOf(translation)
+            : await _unpack(
+                'assets/bible/${translation.id}.sqlite',
+                id: translation.id,
+                sha256: translation.sha256,
+              ),
       );
 
   @override

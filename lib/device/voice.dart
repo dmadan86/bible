@@ -22,6 +22,11 @@ abstract interface class Voice {
 
 /// The voice that is built into the device.
 class DeviceVoice implements Voice {
+  DeviceVoice([this.language = 'en']);
+
+  /// Language code of the text, such as `ta`.
+  final String language;
+
   late final _speech = FlutterTts()
     ..setCompletionHandler(_finish)
     ..setErrorHandler((message) {
@@ -40,9 +45,9 @@ class DeviceVoice implements Voice {
 
   @override
   Future<bool> start(double speed) async {
-    final language = await _language();
-    if (language == null) return false;
-    await _speech.setLanguage(language);
+    final tag = await _language();
+    if (tag == null) return false;
+    await _speech.setLanguage(tag);
     await _speech.setSpeechRate(rateFor(speed, defaultTargetPlatform));
     // Heard with the iPhone's silent switch on, as other audio is.
     await _speech.setIosAudioCategory(
@@ -54,15 +59,14 @@ class DeviceVoice implements Voice {
     return true;
   }
 
-  /// English as spoken where the reader lives, if there is a voice for it.
+  /// The language as spoken where the reader lives, if there is a voice for it.
   Future<String?> _language() async {
     final locale = PlatformDispatcher.instance.locale;
-    for (final language in {
-      if (locale.languageCode == 'en') locale.toLanguageTag(),
-      'en-US',
-      'en-GB',
+    for (final tag in {
+      if (locale.languageCode == language) locale.toLanguageTag(),
+      if (language == 'en') ...['en-US', 'en-GB'] else language,
     }) {
-      if (await _speech.isLanguageAvailable(language) == true) return language;
+      if (await _speech.isLanguageAvailable(tag) == true) return tag;
     }
     return null;
   }
