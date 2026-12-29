@@ -6,6 +6,13 @@ abstract final class Motion {
   static const page = Duration(milliseconds: 240);
   static const Curve curve = Curves.easeOutCubic;
 
+  /// From one verse to the next while listening. It has the time to be calm.
+  static const verse = Duration(milliseconds: 620);
+
+  /// A word that lights up as it is spoken.
+  static const word = Duration(milliseconds: 260);
+  static const Curve verseCurve = Curves.easeInOutCubic;
+
   /// [duration], or nothing for people who asked their device for less motion.
   static Duration of(BuildContext context, Duration duration) =>
       MediaQuery.disableAnimationsOf(context) ? Duration.zero : duration;

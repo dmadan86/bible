@@ -228,8 +228,8 @@ class _TextState extends ConsumerState<_Text> {
       Scrollable.ensureVisible(
         row,
         alignment: _line,
-        duration: Motion.of(row, Motion.page),
-        curve: Motion.curve,
+        duration: Motion.of(row, Motion.verse),
+        curve: Motion.verseCurve,
       );
     });
   }

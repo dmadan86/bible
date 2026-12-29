@@ -362,18 +362,36 @@ void main() {
       expect(find.bySemanticsLabel(second), findsOneWidget);
       expect(spoken(tester), '');
       device.sayPart!(0.5);
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(spoken(tester), 'He maketh me to lie down in green pastures:');
       device.sayPart!(1);
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(spoken(tester), second);
       final late = device.sayPart!;
       await nextVerse(tester);
       expect(spoken(tester), '');
       await tapPlay(tester);
       late(0.5);
-      await tester.pump();
+      await tester.pumpAndSettle();
       expect(spoken(tester), '');
+    });
+
+    testWidgets('glides from one verse to the next', (tester) async {
+      await openListen(tester, wholeChapter: false);
+      await tapPlay(tester);
+      double top() =>
+          tester.getRect(find.textContaining('He maketh me').first).top;
+      final tops = [top()];
+      device.finishSpeaking();
+      for (var i = 0; i < 12; i++) {
+        await tester.pump(const Duration(milliseconds: 60));
+        tops.add(top());
+      }
+      await tester.pumpAndSettle();
+      expect(tops.last, lessThan(tops.first - 40));
+      for (var i = 1; i < tops.length; i++) {
+        expect((tops[i] - tops[i - 1]).abs(), lessThan(45), reason: '$tops');
+      }
     });
 
     testWidgets('goes back and on, playing or not', (tester) async {
