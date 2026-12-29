@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Plays short pieces of sound, one at a time.
 abstract interface class ClipPlayer {
-  /// Returns when the file has been played, or cut short by [stop].
-  Future<void> playFile(String path);
+  /// Returns when the file has been played, or cut short by [stop]. Calls
+  /// [onStart] when it is first heard.
+  Future<void> playFile(String path, {VoidCallback? onStart});
 
   /// The same for an asset, named without `assets/`.
   Future<void> playAsset(String name);
@@ -33,15 +35,17 @@ class DeviceClipPlayer implements ClipPlayer {
     playing?.complete();
   }
 
-  Future<void> _play(Source source) async {
+  Future<void> _play(Source source, {VoidCallback? onStart}) async {
     await stop();
     final playing = _playing = Completer<void>();
     await _player.play(source);
+    if (identical(_playing, playing)) onStart?.call();
     return playing.future;
   }
 
   @override
-  Future<void> playFile(String path) => _play(DeviceFileSource(path));
+  Future<void> playFile(String path, {VoidCallback? onStart}) =>
+      _play(DeviceFileSource(path), onStart: onStart);
 
   @override
   Future<void> playAsset(String name) => _play(AssetSource(name));

@@ -39,6 +39,9 @@ class FakeDevice
   bool screenKeptOn = false;
   Completer<void>? _speaking;
 
+  /// Whether the voice needs time before it is heard.
+  bool slow = false;
+
   /// Tells how much of the verse was said.
   ValueChanged<double>? sayPart;
 
@@ -61,6 +64,7 @@ class FakeDevice
     sayPart = onPart;
     if (failing) throw Exception('no');
     spoken.add(text);
+    if (!slow) onPart?.call(0);
     return (_speaking = Completer<void>()).future;
   }
 
@@ -74,7 +78,7 @@ class FakeDevice
   final prepared = <String>[];
 
   @override
-  void prepare(String text) => prepared.add(text);
+  void prepare(String text, {double? speed}) => prepared.add(text);
 
   final clips = FakeClips();
   final ads = FakeAds();
@@ -188,9 +192,10 @@ class FakeClips implements ClipPlayer {
   Future<void> playAsset(String name) => playFile(name);
 
   @override
-  Future<void> playFile(String path) {
+  Future<void> playFile(String path, {VoidCallback? onStart}) {
     finish();
     played.add(path);
+    onStart?.call();
     return (_playing = Completer<void>()).future;
   }
 

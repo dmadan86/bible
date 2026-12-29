@@ -5,6 +5,7 @@ import 'dart:isolate';
 import 'package:path/path.dart' as p;
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 
+import 'silence.dart';
 import 'voice_pack.dart';
 
 /// Turns text into sound with a downloaded pack.
@@ -189,7 +190,7 @@ class SherpaEngine implements VoiceEngine {
             audio.samples.isNotEmpty &&
             sherpa.writeWave(
               filename: path,
-              samples: audio.samples,
+              samples: withoutSilence(audio.samples, audio.sampleRate),
               sampleRate: audio.sampleRate,
             );
         if (!written) error = 'No sound';

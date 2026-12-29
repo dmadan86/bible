@@ -10,9 +10,10 @@ import 'package:bible_app/reader/reader_controller.dart';
 import 'package:bible_app/reader/verse_block.dart';
 import 'package:bible_app/settings/settings.dart';
 import 'package:bible_app/shell/navigation_item.dart';
-import 'package:flutter/widgets.dart';
+import 'package:bible_app/voices/voices.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'support/fake_device.dart';
 import 'support/pump_app.dart';
@@ -153,6 +154,54 @@ void main() {
       await nextVerse(tester);
     }
     expect(verse(117).hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('goes on when the chosen voice is found only now', (
+    tester,
+  ) async {
+    device = FakeDevice();
+    final other = FakeDevice();
+    final app = await pumpApp(
+      tester,
+      device: device,
+      voice: (ref) =>
+          ref.watch(voicesProvider.select((s) => s.hasValue)) ? device : other,
+    );
+    await tester.tap(tab('Read'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Listen to this chapter'));
+    await tester.pumpAndSettle();
+    expect(app.read(listenProvider).playing, isTrue);
+    expect(device.spoken, hasLength(1));
+    expect(other.spoken, isEmpty);
+  });
+
+  testWidgets('gets the voice ready while the screen is open', (tester) async {
+    final app = await openListen(tester);
+    expect(device.prepared.single, startsWith('The Lord is my shepherd'));
+    app.read(listenProvider.notifier).goTo(2);
+    await tester.pumpAndSettle();
+    expect(device.prepared.last, startsWith('He maketh me'));
+    // Not for every chapter that is passed in the reader.
+    await tester.tap(tab('Read'));
+    await tester.pumpAndSettle();
+    final count = device.prepared.length;
+    app.read(readerProvider.notifier).goTo(const Reference(Book.john, 3));
+    await tester.pumpAndSettle();
+    expect(device.prepared.length, count);
+  });
+
+  testWidgets('shows that the voice needs time', (tester) async {
+    final app = await openListen(tester);
+    device.slow = true;
+    await tester.tap(find.bySemanticsLabel(RegExp('^Play Psalm')));
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(app.read(listenProvider).waiting, isTrue);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    device.sayPart!(0);
+    await tester.pumpAndSettle();
+    expect(find.byType(CircularProgressIndicator), findsNothing);
   });
 
   testWidgets('reading elsewhere leaves it alone until it is paused', (
@@ -308,6 +357,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(app.read(listenProvider).verse, 6);
       expect(app.read(listenProvider).playing, isTrue);
+      // A drag shows where it would go, and goes there when it ends.
+      final count = device.spoken.length;
+      final drag = await tester.startGesture(
+        bar.centerRight - const Offset(5, 0),
+      );
+      await drag.moveBy(const Offset(-60, 0));
+      await drag.moveTo(bar.centerLeft - const Offset(30, 0));
+      await tester.pump();
+      expect(find.text('Verse 1 of 6'), findsOneWidget);
+      expect(device.spoken.length, count);
+      await drag.up();
+      await tester.pumpAndSettle();
+      expect(app.read(listenProvider).verse, 1);
+      expect(device.spoken.length, count + 1);
     });
 
     testWidgets('keeps the words of a long verse in view', (tester) async {

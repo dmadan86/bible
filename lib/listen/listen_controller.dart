@@ -26,6 +26,7 @@ class ListenState {
     this.place, {
     this.verse,
     this.playing = false,
+    this.waiting = false,
     this.problem,
   });
 
@@ -35,6 +36,9 @@ class ListenState {
   /// Verse that is being read, or where reading goes on. Null at the start.
   final int? verse;
   final bool playing;
+
+  /// Whether the voice is not heard yet, because it needs time.
+  final bool waiting;
 
   /// Why reading stopped, if it was not the listener's doing.
   final ListenProblem? problem;
@@ -81,7 +85,8 @@ class ListenController extends Notifier<ListenState> {
   /// Goes up whenever reading starts or stops, which ends the run before it.
   int _run = 0;
 
-  /// The one that is speaking, even when another has been chosen since.
+  /// The one that is speaking, even when another has been chosen since. Null
+  /// before it is known which one it will be.
   Voice? _voice;
 
   @override
@@ -96,8 +101,48 @@ class ListenController extends Notifier<ListenState> {
     ref.listen(settingsProvider.select((s) => s.translationId), (_, _) {
       pause();
     });
-    ref.listen(voiceProvider, (_, _) => pause());
+    // While nothing has been said yet, it may be the chosen voice that was
+    // found only now.
+    ref.listen(voiceProvider, (_, _) {
+      if (_voice != null) pause();
+    });
     return ListenState(ref.read(readerProvider).place);
+  }
+
+  /// The voice that was chosen, once it is known whether it is here.
+  Future<Voice> _chosen() async {
+    await ref.read(bibleProvider.future);
+    try {
+      await ref.read(voicesProvider.future);
+    } on Exception {
+      // Leaves the voice of the device.
+    }
+    return ref.read(voiceProvider);
+  }
+
+  /// Lets the voice begin with what [play] would read, so that it is heard
+  /// sooner.
+  Future<void> warmUp() async {
+    if (state.playing) return;
+    final run = _run;
+    try {
+      final voice = await _chosen();
+      final bible = await ref.read(bibleProvider.future);
+      if (run != _run) return;
+      final ListenState(:place, :verse) = state;
+      final next = bible
+          .chapter(place.book, place.chapter)
+          .verses
+          .where((v) => v.last >= (verse ?? 1))
+          .firstOrNull;
+      if (next == null) return;
+      voice.prepare(
+        spokenText(next),
+        speed: ref.read(settingsProvider).listenSpeed,
+      );
+    } on Exception {
+      // Whoever plays it hears of a problem.
+    }
   }
 
   /// Reads on from where it stopped, or from [from].
@@ -105,13 +150,15 @@ class ListenController extends Notifier<ListenState> {
     final run = ++_run;
     final place = from?.wholeChapter ?? state.place;
     var verse = from == null ? state.verse : from.verse;
-    final voice = ref.read(voiceProvider);
-    _voice = voice;
-    state = ListenState(place, verse: verse, playing: true);
+    final before = _voice;
+    _voice = null;
+    state = ListenState(place, verse: verse, playing: true, waiting: true);
     try {
-      await voice.stop();
+      await before?.stop();
+      final voice = await _chosen();
       final bible = await ref.read(bibleProvider.future);
       if (run != _run) return;
+      _voice = voice;
       final ready = await voice.start(ref.read(settingsProvider).listenSpeed);
       if (run != _run) {
         // Paused meanwhile, and the screen has just been told to stay on.
@@ -135,11 +182,19 @@ class ListenController extends Notifier<ListenState> {
         for (final (i, next) in left.indexed) {
           verse = next.number;
           part.set(0);
-          state = ListenState(chapter, verse: verse, playing: true);
+          final heard = ListenState(chapter, verse: verse, playing: true);
+          state = ListenState(
+            chapter,
+            verse: verse,
+            playing: true,
+            waiting: true,
+          );
           final spoken = voice.speak(
             spokenText(next),
             onPart: (now) {
-              if (run == _run) part.set(now);
+              if (run != _run) return;
+              if (state.waiting) state = heard;
+              part.set(now);
             },
           );
           if (i + 1 < left.length) voice.prepare(spokenText(left[i + 1]));
@@ -178,7 +233,7 @@ class ListenController extends Notifier<ListenState> {
         verse: verse,
         problem: ListenProblem.failed,
       );
-      await voice.stop();
+      await _voice?.stop();
     }
   }
 

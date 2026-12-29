@@ -31,6 +31,19 @@ class _ListenScreenState extends ConsumerState<ListenScreen> {
 
   bool _wholeChapter = false;
 
+  /// Other tabs stay alive behind the open one, with their tickers off.
+  bool _shown = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final shown = TickerMode.valuesOf(context).enabled;
+    if (shown && !_shown) _warmUp();
+    _shown = shown;
+  }
+
+  void _warmUp() => ref.read(listenProvider.notifier).warmUp();
+
   void _showVoices() {
     // Two voices at once cannot be understood.
     ref.read(listenProvider.notifier).pause();
@@ -41,6 +54,9 @@ class _ListenScreenState extends ConsumerState<ListenScreen> {
   Widget build(BuildContext context) {
     ref.listen(listenProvider.select((s) => s.problem), (_, problem) {
       if (problem != null) appMessenger(context)(problem.message);
+    });
+    ref.listen(listenProvider.select((s) => (s.place, s.verse)), (_, _) {
+      if (_shown) _warmUp();
     });
     final place = ref.watch(listenProvider.select((s) => s.place));
     final chapter = ref

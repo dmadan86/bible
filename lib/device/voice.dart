@@ -11,11 +11,13 @@ abstract interface class Voice {
   Future<bool> start(double speed);
 
   /// Returns when [text] has been spoken, or cut short by [stop]. Tells
-  /// [onPart] how much of it was, from 0 to 1, where the voice knows.
+  /// [onPart] how much of it was, from 0 to 1: always when it begins, and
+  /// after that where the voice knows.
   Future<void> speak(String text, {ValueChanged<double>? onPart});
 
   /// Says that [text] comes next, so that a voice that needs time can begin.
-  void prepare(String text);
+  /// Before [start], [speed] is the one it will be started with.
+  void prepare(String text, {double? speed});
 
   /// Falls silent, and lets the screen go off again.
   Future<void> stop();
@@ -96,11 +98,12 @@ class DeviceVoice implements Voice {
       _speaking = null;
       throw Exception('The voice did not start');
     }
+    if (identical(_speaking, speaking)) onPart?.call(0);
     return speaking.future;
   }
 
   @override
-  void prepare(String text) {}
+  void prepare(String text, {double? speed}) {}
 
   @override
   Future<void> stop() async {

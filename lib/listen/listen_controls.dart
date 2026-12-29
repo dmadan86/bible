@@ -47,7 +47,9 @@ class ListenControls extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = AppColors.of(context);
-    final ListenState(:place, :verse, :playing) = ref.watch(listenProvider);
+    final ListenState(:place, :verse, :playing, :waiting) = ref.watch(
+      listenProvider,
+    );
     final speed = ref.watch(settingsProvider.select((s) => s.listenSpeed));
     final sleeps = ref.watch(sleepTimerProvider) != null;
     final controller = ref.read(listenProvider.notifier);
@@ -57,8 +59,6 @@ class ListenControls extends ConsumerWidget {
         ? 0
         : math.max(0, verses.indexWhere((v) => v.last >= verse));
     final letters = [for (final v in verses) v.text.length];
-    final left = letters.skip(now).fold(0, (sum, n) => sum + n);
-    final small = AppType.sans(size: 14, height: 1.3, color: colors.textMuted);
     void toggle() => playing ? controller.pause() : controller.play();
     void step(int by) => controller.goTo(verses[now + by].number);
     final voice = _voiceName(ref);
@@ -71,25 +71,9 @@ class ListenControls extends ConsumerWidget {
           _VerseBar(
             letters: letters,
             now: now,
+            name: (i) => 'Verse ${verses[i].number} of ${verses.last.last}',
+            speed: speed,
             onChoose: (i) => controller.goTo(verses[i].number),
-          ),
-          Row(
-            spacing: 12,
-            children: [
-              Expanded(
-                child: Text(
-                  'Verse ${verses[now].number} of ${verses.last.last}',
-                  style: small,
-                ),
-              ),
-              Expanded(
-                child: Text(
-                  timeLeft(left.toDouble(), speed),
-                  textAlign: TextAlign.end,
-                  style: small,
-                ),
-              ),
-            ],
           ),
           const SizedBox(height: 10),
           Row(
@@ -122,6 +106,7 @@ class ListenControls extends ConsumerWidget {
               Semantics(
                 button: true,
                 label: playing ? 'Pause' : 'Play ${place.title}',
+                value: waiting ? 'Getting the voice ready' : null,
                 excludeSemantics: true,
                 onTap: toggle,
                 child: Material(
@@ -132,12 +117,18 @@ class ListenControls extends ConsumerWidget {
                     onTap: toggle,
                     child: SizedBox.square(
                       dimension: 72,
-                      child: Center(
-                        child: PlaySign(
-                          color: colors.onAccent,
-                          playing: playing,
-                          size: 28,
-                        ),
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Center(
+                            child: PlaySign(
+                              color: colors.onAccent,
+                              playing: playing,
+                              size: 28,
+                            ),
+                          ),
+                          if (waiting) _WaitingRing(color: colors.onAccent),
+                        ],
                       ),
                     ),
                   ),
@@ -207,24 +198,68 @@ class ListenControls extends ConsumerWidget {
   }
 }
 
-/// One piece for each verse, as wide as the verse is long. A tap goes there.
-class _VerseBar extends StatelessWidget {
+/// Turns while the voice is not heard yet. Shows only when that takes a while.
+class _WaitingRing extends StatelessWidget {
+  const _WaitingRing({required this.color});
+
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+    tween: Tween(begin: 0, end: 1),
+    duration: const Duration(milliseconds: 600),
+    curve: const Interval(0.5, 1),
+    builder: (context, shown, child) => Opacity(opacity: shown, child: child),
+    child: Padding(
+      padding: const EdgeInsets.all(5),
+      child: CircularProgressIndicator(strokeWidth: 3, color: color),
+    ),
+  );
+}
+
+/// One piece for each verse, as wide as the verse is long. A tap goes there,
+/// and so does the end of a drag.
+class _VerseBar extends StatefulWidget {
   const _VerseBar({
     required this.letters,
     required this.now,
+    required this.name,
+    required this.speed,
     required this.onChoose,
   });
 
   final List<int> letters;
   final int now;
+  final String Function(int) name;
+  final double speed;
   final ValueChanged<int> onChoose;
+
+  @override
+  State<_VerseBar> createState() => _VerseBarState();
+}
+
+class _VerseBarState extends State<_VerseBar> {
+  /// The verse under a finger that is dragging.
+  int? _dragged;
+
+  void _endDrag() {
+    final dragged = _dragged;
+    if (dragged == null) return;
+    setState(() => _dragged = null);
+    widget.onChoose(dragged);
+  }
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final _VerseBar(:letters, :now, :name, :speed, :onChoose) = widget;
     final last = letters.length - 1;
-    String name(int i) => 'Verse ${i + 1} of ${letters.length}';
-    return Semantics(
+    final shown = _dragged ?? now;
+    final left = letters.skip(shown).fold(0.0, (sum, n) => sum + n);
+    final small = AppType.sans(size: 14, height: 1.3, color: colors.textMuted);
+    int verseAt(Offset at, double width) =>
+        _VerseBarPainter.verseAt((at.dx / width).clamp(0, 1), letters);
+    final bar = Semantics(
       container: true,
       slider: true,
       label: 'Place in the chapter',
@@ -237,12 +272,13 @@ class _VerseBar extends StatelessWidget {
         builder: (context, box) => GestureDetector(
           excludeFromSemantics: true,
           behavior: HitTestBehavior.opaque,
-          onTapUp: (details) => onChoose(
-            _VerseBarPainter.verseAt(
-              details.localPosition.dx / box.maxWidth,
-              letters,
-            ),
-          ),
+          onTapUp: (details) =>
+              onChoose(verseAt(details.localPosition, box.maxWidth)),
+          onHorizontalDragUpdate: (details) => setState(() {
+            _dragged = verseAt(details.localPosition, box.maxWidth);
+          }),
+          onHorizontalDragEnd: (_) => _endDrag(),
+          onHorizontalDragCancel: () => setState(() => _dragged = null),
           child: SizedBox(
             width: double.infinity,
             height: 48,
@@ -250,8 +286,8 @@ class _VerseBar extends StatelessWidget {
               builder: (context, ref, _) => CustomPaint(
                 painter: _VerseBarPainter(
                   letters: letters,
-                  now: now,
-                  part: ref.watch(spokenPartProvider),
+                  now: shown,
+                  part: _dragged == null ? ref.watch(spokenPartProvider) : 1,
                   color: colors.accent,
                   track: colors.track,
                 ),
@@ -260,6 +296,24 @@ class _VerseBar extends StatelessWidget {
           ),
         ),
       ),
+    );
+    return Column(
+      children: [
+        bar,
+        Row(
+          spacing: 12,
+          children: [
+            Expanded(child: Text(name(shown), style: small)),
+            Expanded(
+              child: Text(
+                ListenControls.timeLeft(left, speed),
+                textAlign: TextAlign.end,
+                style: small,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
