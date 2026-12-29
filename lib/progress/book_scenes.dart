@@ -45,6 +45,47 @@ class BookScenes {
   final List<Scene> scenes;
 
   static const _all = {
+    Book.genesis: BookScenes(
+      cover: 'genesis-cover',
+      picture: 'genesis',
+      scenes: [
+        Scene(
+          'In the garden',
+          first: 1,
+          last: 5,
+          picture: 'genesis-eden',
+          color: Color(0xFF9CCB7E),
+        ),
+        Scene(
+          'The flood and the promise',
+          first: 6,
+          last: 11,
+          picture: 'genesis-ark',
+          color: Color(0xFF7FB8DE),
+        ),
+        Scene(
+          'As many as the stars',
+          first: 12,
+          last: 25,
+          picture: 'genesis-stars',
+          color: Color(0xFFA9A6F0),
+        ),
+        Scene(
+          'A stairway to heaven',
+          first: 26,
+          last: 36,
+          picture: 'genesis-ladder',
+          color: Color(0xFFF2B544),
+        ),
+        Scene(
+          'Joseph in Egypt',
+          first: 37,
+          last: 50,
+          picture: 'genesis-joseph',
+          color: Color(0xFFE58A5C),
+        ),
+      ],
+    ),
     Book.exodus: BookScenes(
       cover: 'exodus-cover',
       picture: 'exodus',

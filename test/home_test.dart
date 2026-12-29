@@ -214,7 +214,10 @@ void main() {
     for (final book in Book.values) {
       if (Cover.photoOf(book) case final photo?) photos.add(photo);
     }
-    expect(photos, contains('scenes/exodus-cover'));
+    expect(
+      photos,
+      containsAll(['scenes/genesis-cover', 'scenes/exodus-cover']),
+    );
     final key = GlobalKey();
     for (final (photo, label) in [
       for (final photo in photos) ...[(photo, ' '), (photo, '')],
