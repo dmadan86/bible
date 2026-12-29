@@ -1,13 +1,13 @@
 """Makes the pictures of the book pages from their originals.
 
     pip install pillow
-    python tool/scenes/build_scenes.py <folder with the originals>
+    python tool/scenes/build_scenes.py
 
-The originals are 2720 pixels wide and are not kept in this repository.
+The originals go in build/scenes. They are up to 2720 pixels wide, and are not
+kept in this repository.
 """
 
 import hashlib
-import sys
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -67,7 +67,7 @@ PICTURES = [
 
 
 def main():
-    originals = Path(sys.argv[1])
+    originals = ROOT / 'build/scenes'
     out = ROOT / 'assets/scenes'
     out.mkdir(parents=True, exist_ok=True)
     for name, sha256, size, down, width in PICTURES:
