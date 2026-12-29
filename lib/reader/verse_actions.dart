@@ -60,6 +60,7 @@ class VerseActions extends ConsumerWidget {
         ref.read(marksProvider)[verse] ?? VerseMarks.none,
     ];
     final controller = ref.read(marksProvider.notifier);
+    final reader = ref.read(readerProvider.notifier);
     final bible = ref.watch(bibleProvider).value;
     final translation = ref.watch(currentTranslationProvider).value;
     final passage = Passage.of(bible, verses);
@@ -106,9 +107,9 @@ class VerseActions extends ConsumerWidget {
       button: true,
       label: 'Clear selection',
       excludeSemantics: true,
-      onTap: ref.read(readerProvider.notifier).clearSelection,
+      onTap: reader.clearSelection,
       child: InkResponse(
-        onTap: ref.read(readerProvider.notifier).clearSelection,
+        onTap: reader.clearSelection,
         radius: 22,
         child: SizedBox(
           width: 48,
@@ -123,6 +124,7 @@ class VerseActions extends ConsumerWidget {
       selected: highlight,
       // The colour they already have takes it away again.
       onSelected: (color) {
+        reader.useSelection();
         for (final verse in verses) {
           controller.setHighlight(verse, color == highlight ? null : color);
         }
@@ -265,7 +267,7 @@ class VerseActions extends ConsumerWidget {
 }
 
 /// An icon with its name underneath.
-class _Action extends StatelessWidget {
+class _Action extends ConsumerWidget {
   const _Action(
     this.label,
     this.shapes, {
@@ -294,8 +296,15 @@ class _Action extends StatelessWidget {
   final BookmarkLook? look;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = AppColors.of(context);
+    final act = onTap;
+    final tap = act == null
+        ? null
+        : () {
+            ref.read(readerProvider.notifier).useSelection();
+            act();
+          };
     final on = active ?? false;
     return Semantics(
       button: true,
@@ -303,10 +312,10 @@ class _Action extends StatelessWidget {
       toggled: active,
       label: spoken ?? label,
       excludeSemantics: true,
-      onTap: onTap,
+      onTap: tap,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
+        onTap: tap,
         child: SizedBox(
           width: _width,
           height: height,

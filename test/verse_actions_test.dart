@@ -244,6 +244,32 @@ void main() {
     expect(find.byType(VerseActions), findsNothing);
   });
 
+  testWidgets('a verse tapped after an action leaves the others alone', (
+    tester,
+  ) async {
+    final user = UserDatabase.memory();
+    addTearDown(user.close);
+    final app = await selectVerse(tester, user: user);
+    final reader = app.read(readerProvider.notifier);
+    const verse5 = Reference(Book.psalms, 23, 5);
+    await tapAction(tester, 'Bookmark');
+    await tester.tap(find.bySemanticsLabel('Blue'));
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    reader.toggleVerse(verse5);
+    await tester.pumpAndSettle();
+    expect(app.read(readerProvider).verses, [verse5]);
+    await tapAction(tester, 'Highlight, teal');
+    expect(
+      user.marks()[verse4]!.bookmark,
+      const BookmarkLook.color(MarkColor.blue),
+    );
+    expect(user.marks()[verse4]!.highlight, isNull);
+    // One more tap still takes a verse out.
+    reader.toggleVerse(verse5);
+    expect(app.read(readerProvider).verses, isEmpty);
+  });
+
   testWidgets('a verse in another chapter starts a new selection', (
     tester,
   ) async {
