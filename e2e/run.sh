@@ -23,7 +23,7 @@ fi
 
 case "$platform" in
   android)
-    app_id=com.example.bible_app
+    app_id=app.waves.bible
     adb shell settings put global hide_error_dialogs 1
     adb install -r "$app"
     # A freshly started emulator can already show "Pixel Launcher isn't responding",
@@ -50,7 +50,7 @@ case "$platform" in
     adb shell am force-stop "$app_id"
     ;;
   ios)
-    app_id=com.example.bibleApp
+    app_id=app.waves.bible
     xcrun simctl install booted "$app"
     export MAESTRO_DRIVER_STARTUP_TIMEOUT=300000
     ;;

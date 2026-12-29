@@ -56,7 +56,7 @@ class DeviceNotifications implements Notifications {
         macOS: darwin,
         windows: WindowsInitializationSettings(
           appName: appName,
-          appUserModelId: 'com.example.bible_app',
+          appUserModelId: 'app.waves.bible',
           guid: '6f0b2f4e-6c0d-4a57-9d0e-3f5a7c1b8e24',
           groupName: 'reminders',
         ),

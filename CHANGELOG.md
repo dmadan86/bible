@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The app is called Waves Bible, `app.waves.bible`. It installs next to test copies with the old name; a backup file carries your data over.
 - App shell with a tab bar on phones and a side rail on larger screens.
 - King James Version, World English Bible and Berean Standard Bible, bundled for offline reading.
 - The bars around the text slide away while reading on. Chapters, tabs and pages fade in, and the verse buttons slide in. All of it stays still for people who asked their device for less motion.

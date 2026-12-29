@@ -8,6 +8,7 @@
 | `select-verse` | A verse can be selected and cleared |
 | `choose-chapter` | The picker opens a chapter in another translation |
 | `scroll-on` | Scrolling runs on into the next chapter |
+| `another-language` | A Bible in Spanish downloads, opens and stays after a restart. Needs a build with `--dart-define=TRANSLATIONS_URL=...` |
 | `settings-survive-restart` | Swipe mode, text size and place are kept after a restart |
 
 With an emulator or simulator running:

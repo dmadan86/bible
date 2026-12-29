@@ -9,7 +9,7 @@ release="$1"
 profile="$2"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 report="$root/e2e-report"
-app_id=com.example.bible_app
+app_id=app.waves.bible
 # The target is 2 seconds on a mid-range phone, which only a phone can prove. An
 # emulator on GitHub draws without a graphics chip and took 1.8 to 2.7 seconds on
 # 28 December 2026. This limit is there to notice a start that becomes much slower.

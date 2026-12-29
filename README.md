@@ -1,4 +1,4 @@
-<h1 align="center">A quiet Bible reader</h1>
+<h1 align="center">Waves Bible</h1>
 
 <p align="center">
   <a href="https://github.com/dmadan86/bible/actions/workflows/ci.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/dmadan86/bible/ci.yml?branch=main&label=tests&style=flat-square&labelColor=1f2328" /></a>
@@ -16,7 +16,7 @@
   <img src="docs/images/settings.png" width="30%" alt="Reading settings: scroll or swipe, text size, accent" />
 </p>
 
-> **Status: early development.** The app has no final name yet and is not in any store. Home, reading, listening and Mine work. Write is an empty screen for now, and Plans is hidden.
+> **Status: early development.** The app is not in any store yet. Home, reading, listening and Mine work. Write is an empty screen for now, and Plans is hidden.
 
 ## Why this app?
 
@@ -116,8 +116,15 @@ flutter test
 | CI | Format, analyze, all tests, coverage |
 | Build | Release builds for Windows, macOS, iOS and Android, unsigned |
 | E2E | Maestro flows on emulators and a simulator, and performance on an emulator, on every push and nightly |
+| Release | Started by hand from `main`: tests, builds and signs the Android app, and puts it on a testing track of Google Play |
 | Security | gitleaks, OSV, Trivy, zizmor and CodeQL |
 | Scorecard | OpenSSF supply-chain checks |
+
+### Releases
+
+`gh workflow run release.yml -f track=internal` builds the app bundle and uploads it to internal testing as a draft. With `track=none`, the default, it only builds. It never publishes to production; a person does that in the Play Console.
+
+The workflow runs in the GitHub environment `play-store`, which only `main` can use. The environment holds the upload key as `UPLOAD_KEYSTORE` (base64) and `UPLOAD_KEYSTORE_PASSWORD`. Google recognises the workflow by its identity, so there is no key for the Play account: the variables `PLAY_IDENTITY_PROVIDER` and `PLAY_SERVICE_ACCOUNT` name both sides. `TRANSLATIONS_URL`, `AD_CARD_UNIT` and `AD_REWARDED_UNIT` are variables, and `SENTRY_DSN` is a secret. All other builds are signed with a debug key.
 
 ## How it's built
 

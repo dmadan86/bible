@@ -1,2 +1,2 @@
-/// Placeholder until the app name is decided.
-const appName = '[APP NAME]';
+/// The name of the app, as in the stores.
+const appName = 'Waves Bible';
