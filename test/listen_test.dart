@@ -12,6 +12,7 @@ import 'package:bible_app/reader/verse_block.dart';
 import 'package:bible_app/settings/settings.dart';
 import 'package:bible_app/shell/navigation_item.dart';
 import 'package:bible_app/voices/voices.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -284,6 +285,22 @@ void main() {
     device.finishSpeaking();
     await tester.pumpAndSettle();
     expect(player.shown, isNull);
+  });
+
+  testWidgets('asks Android only for what it knows', (tester) async {
+    final calls = <String>[];
+    const channel = MethodChannel('flutter_tts');
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls.add(call.method);
+      return call.method == 'isLanguageAvailable' ? true : 1;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    // Not awaited: it ends by keeping the screen on, which no system here does.
+    DeviceVoice().start(1).ignore();
+    await tester.pumpAndSettle();
+    expect(calls, contains('setSpeechRate'));
+    expect(calls, isNot(contains('autoStopSharedSession')));
   });
 
   testWidgets('says so when there is no voice, or it breaks', (tester) async {
