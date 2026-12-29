@@ -13,6 +13,7 @@ import 'package:bible_app/theme/cover_colors.dart';
 import 'package:bible_app/threads/thread_screen.dart';
 import 'package:bible_app/user/user_database.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -200,6 +201,66 @@ void main() {
         final b = cloth.foreground.computeLuminance() + 0.05;
         expect(a > b ? a / b : b / a, greaterThanOrEqualTo(4.5));
       }
+    }
+  });
+
+  testWidgets('photos leave the lettering of the psalms readable', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    final covers = coversOn(tester, 'Psalms for the night');
+    final photos = [for (final cover in covers) cover.photo!];
+    expect(photos.toSet().length, 4);
+    final key = GlobalKey();
+    for (final photo in photos) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: ThemeData(extensions: const [AppColors.amber]),
+          home: Center(
+            child: RepaintBoundary(
+              key: key,
+              // The lettering is left out, to measure what is behind it.
+              child: CoverFace(
+                section: Section.poetry,
+                lettering: '',
+                caption: '',
+                photo: photo,
+              ),
+            ),
+          ),
+        ),
+      );
+      final face = tester.element(find.byType(CoverFace));
+      final pixels = await tester.runAsync(() async {
+        await precacheImage(AssetImage('assets/photos/$photo.jpg'), face);
+        await tester.pump();
+        final boundary =
+            key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+        final image = await boundary.toImage();
+        return image.toByteData();
+      });
+      double contrast(int left, int top, int right, int bottom) {
+        var light = 0.0;
+        for (var y = top; y < bottom; y++) {
+          for (var x = left; x < right; x++) {
+            final at = (y * 124 + x) * 4;
+            light += Color.fromARGB(
+              255,
+              pixels!.getUint8(at),
+              pixels.getUint8(at + 1),
+              pixels.getUint8(at + 2),
+            ).computeLuminance();
+          }
+        }
+        light /= (right - left) * (bottom - top);
+        final text = CoverColors.onPhoto.foreground.computeLuminance();
+        return (text + 0.05) / (light + 0.05);
+      }
+
+      // The label, the big number and the caption.
+      expect(contrast(12, 12, 60, 24), greaterThan(4.5), reason: photo);
+      expect(contrast(12, 75, 112, 120), greaterThan(3), reason: photo);
+      expect(contrast(12, 142, 112, 166), greaterThan(4.5), reason: photo);
     }
   });
 

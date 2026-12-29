@@ -65,7 +65,7 @@ Releases can send crash reports to [Sentry](https://sentry.io), and do so only a
 
 More languages can be downloaded in the app: 410 translations in 288 languages, 136 of them whole Bibles. All come from [eBible.org](https://ebible.org) and are in the public domain or under CC BY or CC BY-SA. Those for non-commercial use only, or that may not be changed, are left out. `tool/download_world.dart` fetches the sources, and `tool/build_world.dart` compares every chapter with the plain-text edition of eBible.org and only lists a translation in [`assets/bible/world.json`](assets/bible/world.json) when no words are missing. The app needs the address of the packed files when it is built: `--dart-define=TRANSLATIONS_URL=https://.../`. Without it, the button for more languages stays hidden.
 
-The World English Bible and the Berean Standard Bible leave a few verses to footnotes, so their counts are lower. The sources come from [eBible.org](https://ebible.org). Addresses, dates and checksums are in [`assets/bible/manifest.json`](assets/bible/manifest.json). The fonts, Literata and IBM Plex Sans, are under the SIL Open Font License; see [`assets/fonts/SOURCES.md`](assets/fonts/SOURCES.md).
+The World English Bible and the Berean Standard Bible leave a few verses to footnotes, so their counts are lower. The sources come from [eBible.org](https://ebible.org). Addresses, dates and checksums are in [`assets/bible/manifest.json`](assets/bible/manifest.json). The fonts, Literata and IBM Plex Sans, are under the SIL Open Font License; see [`assets/fonts/SOURCES.md`](assets/fonts/SOURCES.md). The photos on the covers are free of copyright; see [`assets/photos/SOURCES.md`](assets/photos/SOURCES.md).
 
 ## Links between verses
 
