@@ -10,6 +10,8 @@ environment:
 dependencies:
   add_2_calendar: ^3.1.1 # MIT
   archive: ^4.8.3 # MIT
+  audio_service: ^0.18.19 # MIT
+  audio_session: ^0.2.4 # MIT
   audioplayers: ^6.8.1 # MIT
   crypto: ^3.0.8 # BSD-3-Clause
   file_picker: ^13.6.3 # MIT

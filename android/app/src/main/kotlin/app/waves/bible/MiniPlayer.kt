@@ -58,6 +58,8 @@ class MiniPlayer(private val activity: Activity, messenger: BinaryMessenger) {
 
     fun onChanged(isSmall: Boolean) = channel.invokeMethod("small", isSmall)
 
+    fun onClosed() = channel.invokeMethod("closed", null)
+
     /** Newer systems open the window themselves. */
     fun onLeave() {
         if (!playing || !works) return

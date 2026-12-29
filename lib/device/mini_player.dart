@@ -4,7 +4,8 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum MiniButton { previous, toggle, next }
+/// What is tapped in the window. [close] is the button of the system.
+enum MiniButton { previous, toggle, next, close }
 
 /// The small window over other apps in which reading aloud goes on when the
 /// app is left.
@@ -29,6 +30,8 @@ class DeviceMiniPlayer implements MiniPlayer {
           _small.add(call.arguments as bool);
         case 'tapped':
           _taps.add(MiniButton.values.byName(call.arguments as String));
+        case 'closed':
+          _taps.add(MiniButton.close);
       }
     });
   }

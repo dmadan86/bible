@@ -63,6 +63,8 @@ class DeviceVoice implements Voice {
       const [],
       IosTextToSpeechAudioMode.spokenAudio,
     );
+    // The iPhone would fall asleep between two verses.
+    await _speech.autoStopSharedSession(false);
     await WakelockPlus.enable();
     return true;
   }
@@ -92,8 +94,7 @@ class DeviceVoice implements Voice {
   Future<void> speak(String text, {ValueChanged<double>? onPart}) async {
     _onPart = onPart;
     final speaking = _speaking = Completer<void>();
-    // Other audio turns down while this speaks.
-    final accepted = await _speech.speak(text, focus: true);
+    final accepted = await _speech.speak(text);
     if (accepted == 0 && identical(_speaking, speaking)) {
       _speaking = null;
       throw Exception('The voice did not start');

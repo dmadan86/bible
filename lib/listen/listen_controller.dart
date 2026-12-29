@@ -1,4 +1,4 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../ads/ad_rules.dart';
@@ -91,9 +91,6 @@ class ListenController extends Notifier<ListenState> {
 
   @override
   ListenState build() {
-    // Phones stop an app they cannot see, mostly in the middle of a word.
-    final lifecycle = AppLifecycleListener(onPause: pause);
-    ref.onDispose(lifecycle.dispose);
     // Looking something up in the reader does not disturb the reading.
     ref.listen(readerProvider.select((s) => s.place), (_, place) {
       if (!state.playing) state = ListenState(place);

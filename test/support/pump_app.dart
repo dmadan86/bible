@@ -9,6 +9,7 @@ import 'package:bible_app/bible/bible_store.dart';
 import 'package:bible_app/device/backup_files.dart';
 import 'package:bible_app/device/calendar.dart';
 import 'package:bible_app/device/notifications.dart';
+import 'package:bible_app/device/now_playing.dart';
 import 'package:bible_app/device/sharing.dart';
 import 'package:bible_app/device/voice.dart';
 import 'package:bible_app/links/link_database.dart';
@@ -87,6 +88,7 @@ Future<ProviderContainer> pumpApp(
         backupFilesProvider.overrideWithValue(device),
         adSourceProvider.overrideWithValue(device.ads),
         clockProvider.overrideWithValue(() => device!.time),
+        nowPlayingProvider.overrideWithValue(device.player),
         voiceProvider.overrideWith(voice ?? (_) => device!),
         clipPlayerProvider.overrideWithValue(device.clips),
         voiceFilesProvider.overrideWithValue(device.packs),

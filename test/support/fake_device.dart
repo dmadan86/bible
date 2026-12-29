@@ -7,6 +7,7 @@ import 'package:bible_app/bible/reference.dart';
 import 'package:bible_app/device/backup_files.dart';
 import 'package:bible_app/device/calendar.dart';
 import 'package:bible_app/device/notifications.dart';
+import 'package:bible_app/device/now_playing.dart';
 import 'package:bible_app/device/sharing.dart';
 import 'package:bible_app/device/voice.dart';
 import 'package:bible_app/theme/app_colors.dart';
@@ -80,6 +81,7 @@ class FakeDevice
   @override
   void prepare(String text, {double? speed}) => prepared.add(text);
 
+  final player = FakePlayer();
   final clips = FakeClips();
   final ads = FakeAds();
   DateTime time = DateTime(2026, 12, 28, 9);
@@ -128,6 +130,18 @@ class FakeDevice
     required String name,
     required Rect from,
   }) async => sharedImages[name] = png;
+}
+
+/// The player of the system. Null while there is none.
+class FakePlayer implements NowPlaying {
+  final taps = StreamController<PlayerOrder>.broadcast();
+  Playing? shown;
+
+  @override
+  Stream<PlayerOrder> get orders => taps.stream;
+
+  @override
+  Future<void> show(Playing? playing) async => shown = playing;
 }
 
 class FakeAds implements AdSource {

@@ -1,6 +1,7 @@
 import 'package:bible_app/bible/book.dart';
 import 'package:bible_app/bible/chapter.dart';
 import 'package:bible_app/bible/reference.dart';
+import 'package:bible_app/device/now_playing.dart';
 import 'package:bible_app/device/voice.dart';
 import 'package:bible_app/listen/listen_controller.dart';
 import 'package:bible_app/listen/listen_controls.dart';
@@ -219,15 +220,32 @@ void main() {
     expect(app.read(listenProvider).place, const Reference(Book.john, 4));
   });
 
-  testWidgets('falls silent when the app is left or changes translation', (
-    tester,
-  ) async {
+  testWidgets('falls silent when the translation changes', (tester) async {
     final app = await openListen(tester);
     await tapPlay(tester);
     app.read(settingsProvider.notifier).setTranslation('web');
     await tester.pumpAndSettle();
     expect(app.read(listenProvider).playing, isFalse);
+  });
+
+  testWidgets('goes on in the background, with the player of the system', (
+    tester,
+  ) async {
+    final app = await openListen(tester);
+    final player = device.player;
+    Future<void> order(PlayerOrder order) async {
+      player.taps.add(order);
+      await tester.pumpAndSettle();
+    }
+
+    expect(player.shown, isNull);
     await tapPlay(tester);
+    expect(player.shown!.title, 'Psalm 23');
+    expect(player.shown!.subtitle, 'Verse 1');
+    expect(player.shown!.position, Duration.zero);
+    expect(player.shown!.playing, isTrue);
+    expect(player.shown!.waiting, isFalse);
+
     for (final state in [
       AppLifecycleState.inactive,
       AppLifecycleState.hidden,
@@ -236,8 +254,7 @@ void main() {
       tester.binding.handleAppLifecycleStateChanged(state);
     }
     await tester.pump();
-    expect(app.read(listenProvider).playing, isFalse);
-    expect(device.screenKeptOn, isFalse);
+    expect(app.read(listenProvider).playing, isTrue);
     for (final state in [
       AppLifecycleState.hidden,
       AppLifecycleState.inactive,
@@ -245,6 +262,28 @@ void main() {
     ]) {
       tester.binding.handleAppLifecycleStateChanged(state);
     }
+
+    await order(const StepOrder(1));
+    expect(player.shown!.subtitle, 'Verse 2');
+    final second = player.shown!.position;
+    expect(second, greaterThan(Duration.zero));
+    await order(SeekOrder(player.shown!.length));
+    expect(player.shown!.subtitle, 'Verse 6');
+    await order(SeekOrder(second));
+    expect(player.shown!.subtitle, 'Verse 2');
+
+    await order(const PauseOrder());
+    expect(app.read(listenProvider).playing, isFalse);
+    expect(player.shown!.playing, isFalse);
+    expect(player.shown!.position, second);
+    await order(const PlayOrder());
+    expect(player.shown!.playing, isTrue);
+    expect(player.shown!.subtitle, 'Verse 2');
+
+    await order(SeekOrder(player.shown!.length));
+    device.finishSpeaking();
+    await tester.pumpAndSettle();
+    expect(player.shown, isNull);
   });
 
   testWidgets('says so when there is no voice, or it breaks', (tester) async {

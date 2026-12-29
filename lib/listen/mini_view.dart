@@ -22,6 +22,8 @@ class MiniMode extends Notifier<bool> {
           controller.step(-1);
         case MiniButton.next:
           controller.step(1);
+        case MiniButton.close:
+          controller.pause();
         case MiniButton.toggle:
           ref.read(listenProvider).playing
               ? controller.pause()

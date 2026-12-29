@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../device/notifications.dart';
 import '../listen/mini_view.dart';
+import '../listen/player_link.dart';
 import '../reader/reader_controller.dart';
 import '../settings/settings.dart';
 import '../shell/destination.dart';
@@ -27,7 +28,9 @@ class BibleApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(_reminderOpener);
+    ref
+      ..watch(_reminderOpener)
+      ..watch(playerLinkProvider);
     final accent = ref.watch(settingsProvider.select((s) => s.accent));
     return MaterialApp.router(
       title: appName,
