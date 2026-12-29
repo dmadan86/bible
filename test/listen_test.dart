@@ -367,7 +367,13 @@ void main() {
           ),
         ),
       );
-      return ((verse.textSpan! as TextSpan).children!.first as TextSpan).text!;
+      final spans = (verse.textSpan! as TextSpan).children!.cast<TextSpan>();
+      final lit = spans.first.style!.color;
+      // The words said last have lit up as well.
+      return [
+        for (final span in spans)
+          if (span.style?.color == lit) span.text,
+      ].join();
     }
 
     testWidgets('lights the words as they are said', (tester) async {
