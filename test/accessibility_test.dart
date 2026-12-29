@@ -43,7 +43,7 @@ final _places = <String, _Open>{
   },
   'Reminders': (tester, app) => _press(tester, 'Reminders'),
   'Thread': (tester, app) => _press(tester, RegExp('^One word')),
-  'Progress': (tester, app) => _press(tester, RegExp('^Poetry, ')),
+  'Progress': (tester, app) => _press(tester, RegExp('^Genesis, ')),
   'Reader': (tester, app) => _tab(tester, 'Read'),
   'Book picker': (tester, app) async {
     await _tab(tester, 'Read');
@@ -121,7 +121,7 @@ void main() {
       expect(_contrast(colors.onAccent, colors.accent), greaterThan(4.5));
       for (final section in Section.values) {
         final color = sectionColor(section);
-        // The brightest corner of a tile.
+        // Brighter than the list of books, for tinted surfaces.
         final tile = Color.alphaBlend(
           color.withValues(alpha: 0.26),
           colors.surface,
@@ -158,7 +158,10 @@ void main() {
     final handle = tester.ensureSemantics();
     final app = await pumpApp(tester, user: _user());
     await _places['Progress']!(tester, app);
-    expect(_spoken(tester), containsAll(['Back [button]', 'Poetry [heading]']));
+    expect(
+      _spoken(tester),
+      containsAll(['Back [button]', 'Genesis [heading]']),
+    );
     app.read(readerProvider.notifier).goTo(const Reference(Book.genesis, 1, 6));
     await _tab(tester, 'Read');
     expect(_spoken(tester).join(), contains('Verse 6. And God said'));

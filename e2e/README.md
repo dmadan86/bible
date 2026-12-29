@@ -8,6 +8,7 @@
 | `select-verse` | A verse can be selected and cleared |
 | `choose-chapter` | The picker opens a chapter in another translation |
 | `scroll-on` | Scrolling runs on into the next chapter |
+| `open-book` | A book listed on Home opens its chapters, and a chapter opens in the reader |
 | `settings-survive-restart` | Swipe mode, text size and place are kept after a restart |
 
 With an emulator or simulator running:

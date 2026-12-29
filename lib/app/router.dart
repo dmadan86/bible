@@ -48,12 +48,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                         ),
                       ),
                       GoRoute(
-                        path: 'progress/:section',
+                        path: 'progress/:book',
                         pageBuilder: (context, state) => FadePage(
                           key: state.pageKey,
                           child: ProgressScreen(
-                            section: Section.values.byName(
-                              state.pathParameters['section']!,
+                            book: Book.values.byName(
+                              state.pathParameters['book']!,
                             ),
                           ),
                         ),

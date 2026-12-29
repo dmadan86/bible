@@ -69,7 +69,6 @@ class HomeScreen extends ConsumerWidget {
                           covers: recent,
                           onOpen: (cover) => open(cover.openAt),
                         ),
-                      const HomeProgress(),
                       for (final collection in collections)
                         Shelf(
                           eyebrow: collection.eyebrow,
@@ -89,6 +88,9 @@ class HomeScreen extends ConsumerWidget {
                           covers: topTen,
                           onOpen: (cover) => open(cover.openAt),
                         ),
+                      // Last, so that its lists never hold up a finger on the
+                      // way to the shelves.
+                      const HomeProgress(),
                     ],
                   ),
                   const HomeAd(),
