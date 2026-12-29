@@ -118,11 +118,15 @@ class SupabaseAccounts implements AccountGateway {
 
   static Future<void>? _googleReady;
 
+  /// Google takes it only once in the life of the app.
+  static final _googleNonce = _nonce();
+
   Future<void> _google() async {
     try {
       await (_googleReady ??= GoogleSignIn.instance.initialize(
         clientId: Platform.isIOS ? _googleApple : null,
         serverClientId: _googleServer,
+        nonce: _hashed(_googleNonce),
       ));
       final account = await GoogleSignIn.instance.authenticate();
       final token = account.authentication.idToken;
@@ -130,17 +134,22 @@ class SupabaseAccounts implements AccountGateway {
       await _client.auth.signInWithIdToken(
         provider: OAuthProvider.google,
         idToken: token,
+        nonce: _googleNonce,
       );
     } on GoogleSignInException catch (error) {
       if (error.code != GoogleSignInExceptionCode.canceled) rethrow;
     }
   }
 
-  /// Ties the answer of Apple to this one request.
+  /// Ties the answer of Google or Apple to a question of this app. They see it
+  /// only hashed.
   static String _nonce() {
     final random = Random.secure();
     return base64Url.encode([for (var i = 0; i < 32; i++) random.nextInt(256)]);
   }
+
+  static String _hashed(String nonce) =>
+      '${sha256.convert(utf8.encode(nonce))}';
 
   Future<void> _withApple() async {
     final nonce = _nonce();
@@ -150,7 +159,7 @@ class SupabaseAccounts implements AccountGateway {
           AppleIDAuthorizationScopes.email,
           AppleIDAuthorizationScopes.fullName,
         ],
-        nonce: '${sha256.convert(utf8.encode(nonce))}',
+        nonce: _hashed(nonce),
       );
       final token = credential.identityToken;
       if (token == null) throw AccountProblem.other;
