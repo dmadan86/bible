@@ -110,7 +110,7 @@ class _ScenesViewState extends ConsumerState<ScenesView> {
               Text(
                 begun
                     ? '${progress.inChapters} chapters read'
-                    : 'Scenes that light up as you read',
+                    : 'Scenes that grow brighter as you read',
                 style: AppType.sans(
                   size: 14,
                   height: 1.4,
@@ -235,6 +235,8 @@ class _SceneTile extends StatelessWidget {
                       color: onPicture.textDim,
                     ),
                   ),
+                  const SizedBox(height: 8),
+                  _ReadLine(part: lit, color: colors.cloth),
                 ],
               ),
             ),
@@ -268,6 +270,34 @@ class _SceneTile extends StatelessWidget {
       ],
     );
   }
+}
+
+/// How much of a scene is read.
+class _ReadLine extends StatelessWidget {
+  const _ReadLine({required this.part, required this.color});
+
+  /// From 0 to 1.
+  final double part;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => ClipRRect(
+    borderRadius: BorderRadius.circular(1.5),
+    child: ColoredBox(
+      color: const Color(0x40FFFFFF),
+      child: SizedBox(
+        height: 3,
+        width: double.infinity,
+        child: AnimatedFractionallySizedBox(
+          duration: Motion.of(context, const Duration(milliseconds: 700)),
+          curve: Motion.curve,
+          alignment: AlignmentDirectional.centerStart,
+          widthFactor: part,
+          child: ColoredBox(color: color),
+        ),
+      ),
+    ),
+  );
 }
 
 /// A picture as wide as the page, with words at its foot. It grows when large
