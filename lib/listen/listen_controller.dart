@@ -254,6 +254,19 @@ class ListenController extends Notifier<ListenState> {
     }
   }
 
+  /// Goes [by] verses on, or back, as far as the chapter goes.
+  void step(int by) {
+    final verses = ref
+        .read(bibleProvider)
+        .value
+        ?.chapter(state.place.book, state.place.chapter)
+        .verses;
+    if (verses == null || verses.isEmpty) return;
+    final now = verses.indexWhere((v) => v.last >= (state.verse ?? 1));
+    final next = (now < 0 ? 0 : now) + by;
+    if (next >= 0 && next < verses.length) goTo(verses[next].number);
+  }
+
   /// Goes on to the next of [speeds], and starts the verse again with it.
   void changeSpeed() {
     final now = speeds.indexOf(ref.read(settingsProvider).listenSpeed);

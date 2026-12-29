@@ -36,6 +36,9 @@ class VerseStage extends ConsumerStatefulWidget {
 
   static const _longestWord = 24;
 
+  /// Paragraph signs mean nothing where a verse stands alone.
+  static String shown(Verse verse) => verse.text.replaceAll('¶', '').trim();
+
   @override
   ConsumerState<VerseStage> createState() => _VerseStageState();
 }
@@ -109,7 +112,7 @@ class _VerseStageState extends ConsumerState<VerseStage> {
           constraints: const BoxConstraints(minHeight: 48),
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           child: Text(
-            _shown(verses[i]),
+            VerseStage.shown(verses[i]),
             style: AppType.serif(
               size: 18 * larger,
               height: 1.45,
@@ -141,8 +144,8 @@ class _VerseStageState extends ConsumerState<VerseStage> {
                   padding: const EdgeInsets.symmetric(horizontal: 10),
                   child: FadeIn(
                     key: ValueKey(verses[now].number),
-                    child: _Spoken(
-                      text: _shown(verses[now]),
+                    child: SpokenText(
+                      text: VerseStage.shown(verses[now]),
                       style: AppType.serif(
                         size: _sizeFor(verses[now].text) * larger,
                         weight: FontWeight.w500,
@@ -162,13 +165,16 @@ class _VerseStageState extends ConsumerState<VerseStage> {
       ),
     );
   }
-
-  /// Paragraph signs mean nothing where a verse stands alone.
-  static String _shown(Verse verse) => verse.text.replaceAll('¶', '').trim();
 }
 
-class _Spoken extends ConsumerWidget {
-  const _Spoken({required this.text, required this.style, required this.lit});
+/// The words of a verse. Those that were spoken are [lit].
+class SpokenText extends ConsumerWidget {
+  const SpokenText({
+    required this.text,
+    required this.style,
+    required this.lit,
+    super.key,
+  });
 
   final String text;
   final TextStyle style;

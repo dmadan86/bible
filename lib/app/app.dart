@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../device/notifications.dart';
+import '../listen/mini_view.dart';
 import '../reader/reader_controller.dart';
 import '../settings/settings.dart';
 import '../shell/destination.dart';
@@ -39,7 +40,7 @@ class BibleApp extends ConsumerWidget {
       // Without this, Android draws a light button bar under a black app.
       builder: (context, child) => AnnotatedRegion(
         value: systemBars(AppColors.of(context)),
-        child: child!,
+        child: MiniSwitch(child: child!),
       ),
     );
   }

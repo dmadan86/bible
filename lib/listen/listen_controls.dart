@@ -60,7 +60,6 @@ class ListenControls extends ConsumerWidget {
         : math.max(0, verses.indexWhere((v) => v.last >= verse));
     final letters = [for (final v in verses) v.text.length];
     void toggle() => playing ? controller.pause() : controller.play();
-    void step(int by) => controller.goTo(verses[now + by].number);
     final voice = _voiceName(ref);
 
     return Padding(
@@ -96,7 +95,7 @@ class ListenControls extends ConsumerWidget {
               ),
               _Control(
                 label: 'Verse before',
-                onTap: now == 0 ? null : () => step(-1),
+                onTap: now == 0 ? null : () => controller.step(-1),
                 child: StrokeIcon(
                   StrokeIcon.previous,
                   color: now == 0 ? colors.track : colors.text,
@@ -136,7 +135,9 @@ class ListenControls extends ConsumerWidget {
               ),
               _Control(
                 label: 'Next verse',
-                onTap: now == verses.length - 1 ? null : () => step(1),
+                onTap: now == verses.length - 1
+                    ? null
+                    : () => controller.step(1),
                 child: StrokeIcon(
                   StrokeIcon.next,
                   color: now == verses.length - 1 ? colors.track : colors.text,
