@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:bible_app/app/routes.dart';
 import 'package:bible_app/app/router.dart';
+import 'package:bible_app/app/routes.dart';
 import 'package:bible_app/bible/book.dart';
 import 'package:bible_app/bible/reference.dart';
 import 'package:bible_app/listen/listen_controller.dart';
