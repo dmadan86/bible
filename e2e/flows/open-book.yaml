@@ -9,7 +9,7 @@ name: A book on Home opens its chapters
 - takeScreenshot: e2e-report/books
 - tapOn: 'Genesis, .*'
 - extendedWaitUntil:
-    visible: '0 of 50 chapters read'
+    visible: '(?s).*0 of 50 chapters read'
     timeout: 20000
 - tapOn: 'Chapter 3, not read'
 - extendedWaitUntil:

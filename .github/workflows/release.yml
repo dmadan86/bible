@@ -1,0 +1,117 @@
+# Builds the signed Android app and puts it on a testing track of Google Play.
+# Started by hand, from main only. Production is left to a person in the Play Console.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      track:
+        description: Where the build goes
+        type: choice
+        options: [none, internal, alpha]
+        default: none
+      status:
+        description: Google takes only drafts until the app has been set up
+        type: choice
+        options: [draft, completed]
+        default: draft
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Signed app bundle
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: play-store
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # No caches here: another workflow could have written to them.
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          flutter-version-file: .flutter-version
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter analyze
+      - run: flutter test
+      - name: Build and sign
+        env:
+          KEYSTORE: ${{ secrets.UPLOAD_KEYSTORE }}
+          UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
+          TRANSLATIONS_URL: ${{ vars.TRANSLATIONS_URL }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+          AD_CARD_UNIT: ${{ vars.AD_CARD_UNIT }}
+          AD_REWARDED_UNIT: ${{ vars.AD_REWARDED_UNIT }}
+          # Google Play wants a higher number for every upload.
+          BUILD_NUMBER: ${{ github.run_number }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "The secret UPLOAD_KEYSTORE is missing." >&2
+            exit 1
+          fi
+          export UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          trap 'rm -f "$UPLOAD_KEYSTORE"' EXIT
+          base64 -d <<< "$KEYSTORE" > "$UPLOAD_KEYSTORE"
+          defines=()
+          for name in TRANSLATIONS_URL SENTRY_DSN AD_CARD_UNIT AD_REWARDED_UNIT; do
+            [ -n "${!name}" ] && defines+=("--dart-define=$name=${!name}")
+          done
+          flutter build appbundle --release \
+            --build-number="$((BUILD_NUMBER * 100 + ATTEMPT))" "${defines[@]}"
+      - name: Check who signed it
+        env:
+          EXPECTED: 65:0F:FE:2F:41:B7:36:4E:82:CB:6D:B1:76:63:29:03:07:D7:1D:58:4E:8E:09:6A:B6:18:24:EA:D9:D9:7D:BA
+        run: |
+          keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab |
+            tee /dev/stderr | grep -qF "$EXPECTED"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app-bundle
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14
+
+  publish:
+    name: Google Play (${{ inputs.track }})
+    if: inputs.track != 'none'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: play-store
+    permissions:
+      contents: read
+      # Lets Google recognise this workflow, so no key has to be stored.
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: app-bundle
+      - id: google
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.PLAY_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.PLAY_SERVICE_ACCOUNT }}
+          token_format: access_token
+          access_token_lifetime: 1200s
+          access_token_scopes: https://www.googleapis.com/auth/androidpublisher
+          create_credentials_file: false
+      - name: Upload
+        env:
+          PLAY_TOKEN: ${{ steps.google.outputs.access_token }}
+          TRACK: ${{ inputs.track }}
+          STATUS: ${{ inputs.status }}
+        run: bash tool/play_upload.sh app-release.aab "$TRACK" "$STATUS"
