@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:bible_app/bible/book.dart';
 import 'package:bible_app/bible/reference.dart';
 import 'package:bible_app/home/cover_card.dart';
@@ -204,6 +206,23 @@ void main() {
     }
   });
 
+  test('every book has a cover, and its source is written down', () {
+    final sources = File('assets/covers/SOURCES.md').readAsStringSync();
+    for (final book in Book.values) {
+      expect(File('assets/${Cover.photoOf(book)}.jpg').existsSync(), isTrue);
+      expect(sources, contains('`${book.name}.jpg`'));
+    }
+  });
+
+  testWidgets('only covers near the screen load their picture', (tester) async {
+    await pumpApp(tester, size: const Size(390, 2400));
+    final loaded = tester
+        .widgetList<CoverFace>(find.byType(CoverFace))
+        .where((face) => face.photo?.startsWith('covers/') ?? false);
+    expect(loaded, isNotEmpty);
+    expect(loaded.length, lessThan(16));
+  });
+
   testWidgets('pictures leave the lettering on covers readable', (
     tester,
   ) async {
@@ -212,12 +231,8 @@ void main() {
     final photos = {for (final cover in covers) cover.photo!};
     expect(photos.length, 4);
     for (final book in Book.values) {
-      if (Cover.photoOf(book) case final photo?) photos.add(photo);
+      photos.add(Cover.photoOf(book));
     }
-    expect(
-      photos,
-      containsAll(['scenes/genesis-cover', 'scenes/exodus-cover']),
-    );
     final key = GlobalKey();
     for (final (photo, label) in [
       for (final photo in photos) ...[(photo, ' '), (photo, '')],

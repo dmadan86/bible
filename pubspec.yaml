@@ -55,6 +55,7 @@ flutter:
   assets:
     - assets/bible/
     - assets/content/
+    - assets/covers/
     - assets/scenes/
     - assets/links/
     - assets/photos/

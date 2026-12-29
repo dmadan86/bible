@@ -34,8 +34,8 @@ class CoverColors {
     end: Alignment.bottomCenter,
     stops: [0, 0.16, 0.4, 0.52, 0.76, 1],
     colors: [
-      Color(0x99000000),
-      Color(0x8C000000),
+      Color(0xA3000000),
+      Color(0x96000000),
       Color(0x4D000000),
       Color(0x59000000),
       Color(0xA6000000),

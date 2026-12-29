@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import '../app/routes.dart';
 import '../bible/book.dart';
+import '../bible/reference.dart';
 import '../home/cover_card.dart';
 import '../home/shelf.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
 import '../theme/section_colors.dart';
+import 'chapter_read.dart';
 import 'progress.dart';
 import 'progress_ring.dart';
 
@@ -60,19 +62,38 @@ class HomeProgress extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 12),
-          SidewaysRow(
-            children: [
-              for (final book in _booksOf(old: old))
-                _BookCard(book: book, progress: Progress.of([book], read)),
-            ],
-          ),
+          _Books(_booksOf(old: old), read),
         ],
       ],
     );
   }
 
-  static Iterable<Book> _booksOf({required bool old}) =>
-      Book.values.where((book) => book.isOldTestament == old);
+  static List<Book> _booksOf({required bool old}) => [
+    for (final book in Book.values)
+      if (book.isOldTestament == old) book,
+  ];
+}
+
+class _Books extends StatelessWidget {
+  const _Books(this.books, this.read);
+
+  final List<Book> books;
+  final Map<Reference, ChapterRead> read;
+
+  @override
+  Widget build(BuildContext context) => SidewaysRow.builder(
+    // The longest line under a cover is the one of the most chapters.
+    tallest: _BookCard(
+      book: Book.psalms,
+      progress: Progress.of([Book.psalms], const {}),
+      plain: true,
+    ),
+    count: books.length,
+    itemBuilder: (context, index) => _BookCard(
+      book: books[index],
+      progress: Progress.of([books[index]], read),
+    ),
+  );
 }
 
 class _TestamentTitle extends StatelessWidget {
@@ -118,10 +139,17 @@ class _TestamentTitle extends StatelessWidget {
 
 /// The cover of a book, as on the other shelves, over how far it is read.
 class _BookCard extends StatelessWidget {
-  const _BookCard({required this.book, required this.progress});
+  const _BookCard({
+    required this.book,
+    required this.progress,
+    this.plain = false,
+  });
 
   final Book book;
   final Progress progress;
+
+  /// Without its picture.
+  final bool plain;
 
   @override
   Widget build(BuildContext context) {
@@ -146,7 +174,7 @@ class _BookCard extends StatelessWidget {
             children: [
               CoverFace(
                 section: book.section,
-                photo: Cover.photoOf(book),
+                photo: plain ? null : Cover.photoOf(book),
                 lettering: book.title,
                 caption: chapters == 1 ? '1 chapter' : '$chapters chapters',
               ),

@@ -3,7 +3,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../bible/book.dart';
 import '../bible/reference.dart';
-import '../progress/book_scenes.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
 import '../theme/cover_colors.dart';
@@ -44,11 +43,8 @@ class Cover {
     );
   }
 
-  /// The picture on the cover of [book], if it has one.
-  static String? photoOf(Book book) => switch (BookScenes.of(book)) {
-    BookScenes(:final cover) => 'scenes/$cover',
-    null => null,
-  };
+  /// The picture on the cover of [book].
+  static String photoOf(Book book) => 'covers/${book.name}';
 
   final Reference place;
   final String label;

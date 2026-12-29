@@ -28,17 +28,10 @@ class Scene {
 
 /// The scenes of a book. Together they hold each chapter once, in order.
 class BookScenes {
-  const BookScenes({
-    required this.cover,
-    required this.picture,
-    required this.scenes,
-  });
+  const BookScenes({required this.picture, required this.scenes});
 
   /// Null for a book that has no pictures yet.
   static BookScenes? of(Book book) => _all[book];
-
-  /// On the cover of the book.
-  final String cover;
 
   /// Behind the name of the book.
   final String picture;
@@ -46,7 +39,6 @@ class BookScenes {
 
   static const _all = {
     Book.genesis: BookScenes(
-      cover: 'genesis-cover',
       picture: 'genesis',
       scenes: [
         Scene(
@@ -87,7 +79,6 @@ class BookScenes {
       ],
     ),
     Book.exodus: BookScenes(
-      cover: 'exodus-cover',
       picture: 'exodus',
       scenes: [
         Scene(
