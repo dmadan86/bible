@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:bible_app/bible/bible_database.dart';
@@ -26,6 +28,9 @@ class FakeEngine implements VoiceEngine {
   bool closed = false;
   Object? problem;
 
+  /// Written in place of the text.
+  List<int>? sound;
+
   @override
   Future<void> make(
     String text, {
@@ -35,7 +40,7 @@ class FakeEngine implements VoiceEngine {
   }) async {
     if (problem case final problem?) throw problem;
     made.add((text, speed));
-    File(path).writeAsStringSync(text);
+    File(path).writeAsBytesSync(sound ?? utf8.encode(text));
   }
 
   @override
@@ -286,6 +291,28 @@ void main() {
       expect(engine.made.length, 2);
       await voice.stop();
       expect(screenOn, isFalse);
+    });
+
+    test('tells how far it is, by the length of its sound', () async {
+      // One second of sound, 16 bits at 8000 a second.
+      final head = ByteData(44)
+        ..setUint32(28, 16000, Endian.little)
+        ..setUint32(40, 16000, Endian.little);
+      engine.sound = [
+        ...'RIFF'.codeUnits,
+        ...head.buffer.asUint8List().skip(4),
+      ];
+      await voice.start(1);
+      final parts = <double>[];
+      final spoken = voice.speak('In the beginning.', onPart: parts.add);
+      await until(() => parts.length >= 3);
+      expect(parts, orderedEquals([...parts]..sort()));
+      expect(parts.first, inExclusiveRange(0, 0.6));
+      clips.finish();
+      await spoken;
+      final count = parts.length;
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(parts.length, count);
     });
 
     test('says the same words again when a verse repeats them', () async {

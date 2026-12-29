@@ -7,23 +7,38 @@ import '../bible/reference.dart';
 import '../reader/chapter_header.dart';
 import '../reader/chapter_rows.dart';
 import '../reader/missing_chapter.dart';
-import '../settings/settings.dart';
 import '../theme/app_colors.dart';
-import '../theme/app_type.dart';
 import '../theme/motion.dart';
 import '../voices/voices_sheet.dart';
 import '../widgets/app_message.dart';
-import '../widgets/play_sign.dart';
 import 'listen_controller.dart';
+import 'listen_controls.dart';
+import 'verse_stage.dart';
 
-/// A chapter that is read aloud. The verse being read is lit.
-class ListenScreen extends ConsumerWidget {
+/// A chapter that is read aloud, one verse at a time or as a whole.
+class ListenScreen extends ConsumerStatefulWidget {
   const ListenScreen({super.key});
 
+  @override
+  ConsumerState<ListenScreen> createState() => _ListenScreenState();
+}
+
+class _ListenScreenState extends ConsumerState<ListenScreen> {
   static const _maxWidth = 680.0;
 
+  /// Less height than this has no room for both the text and what is under it.
+  static const _lowScreen = 520.0;
+
+  bool _wholeChapter = false;
+
+  void _showVoices() {
+    // Two voices at once cannot be understood.
+    ref.read(listenProvider.notifier).pause();
+    showVoices(context);
+  }
+
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     ref.listen(listenProvider.select((s) => s.problem), (_, problem) {
       if (problem != null) appMessenger(context)(problem.message);
     });
@@ -32,44 +47,122 @@ class ListenScreen extends ConsumerWidget {
         .watch(bibleProvider)
         .value
         ?.chapter(place.book, place.chapter);
-    return SafeArea(
-      bottom: false,
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _maxWidth),
-          child: Column(
-            children: [
-              ChapterHeader(
-                place: place,
-                onPlay: null,
-                // The chapter only changes while nothing is read aloud.
-                onChoose: ref.read(listenProvider.notifier).pause,
-                onVoices: () {
-                  // Two voices at once cannot be understood.
-                  ref.read(listenProvider.notifier).pause();
-                  showVoices(context);
-                },
-              ),
-              Expanded(
-                child: chapter == null
-                    ? const SizedBox.shrink()
-                    : chapter.verses.isEmpty
-                    ? MissingChapter(
-                        place,
-                        database: ref.watch(bibleProvider).requireValue,
-                        padding: const EdgeInsets.symmetric(horizontal: 14),
-                      )
-                    : _Text(
-                        key: ValueKey(place),
-                        place: place,
-                        chapter: chapter,
+    final controls = chapter == null || chapter.verses.isEmpty
+        ? null
+        : ListenControls(
+            chapter: chapter,
+            wholeChapter: _wholeChapter,
+            onWholeChapter: () =>
+                setState(() => _wholeChapter = !_wholeChapter),
+            onVoices: _showVoices,
+          );
+    final text = chapter == null
+        ? const SizedBox.shrink()
+        : chapter.verses.isEmpty
+        ? MissingChapter(
+            place,
+            database: ref.watch(bibleProvider).requireValue,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+          )
+        : _wholeChapter
+        ? _Text(key: ValueKey(place), place: place, chapter: chapter)
+        : VerseStage(key: ValueKey(place), chapter: chapter);
+    final header = ChapterHeader(
+      place: place,
+      onPlay: null,
+      // The chapter only changes while nothing is read aloud.
+      onChoose: ref.read(listenProvider.notifier).pause,
+    );
+    return _NightSky(
+      child: SafeArea(
+        bottom: false,
+        child: LayoutBuilder(
+          builder: (context, box) {
+            if (box.maxHeight < _lowScreen && box.maxWidth > box.maxHeight) {
+              return Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      children: [
+                        header,
+                        Expanded(child: text),
+                      ],
+                    ),
+                  ),
+                  if (controls != null)
+                    SizedBox(
+                      width: box.maxWidth * 0.45,
+                      child: Center(
+                        child: SingleChildScrollView(child: controls),
                       ),
+                    ),
+                ],
+              );
+            }
+            return Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: _maxWidth),
+                child: Column(
+                  children: [
+                    header,
+                    Expanded(child: text),
+                    // Very large text takes no more than its share.
+                    if (controls != null)
+                      ConstrainedBox(
+                        constraints: BoxConstraints(
+                          maxHeight: box.maxHeight * 0.55,
+                        ),
+                        child: SingleChildScrollView(child: controls),
+                      ),
+                  ],
+                ),
               ),
-              if (chapter != null) _AudioBar(chapter: chapter),
-            ],
-          ),
+            );
+          },
         ),
       ),
+    );
+  }
+}
+
+/// Stars behind the text, which go out towards the controls.
+class _NightSky extends StatelessWidget {
+  const _NightSky({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final background = AppColors.of(context).background;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Align(
+          alignment: Alignment.topCenter,
+          child: FractionallySizedBox(
+            heightFactor: 0.62,
+            widthFactor: 1,
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  // Ends before the photo does, whose edge would show.
+                  stops: const [0, 0.96],
+                  colors: [background.withValues(alpha: 0.5), background],
+                ),
+              ),
+              child: Image.asset(
+                'assets/photos/stars.jpg',
+                fit: BoxFit.cover,
+                excludeFromSemantics: true,
+              ),
+            ),
+          ),
+        ),
+        child,
+      ],
     );
   }
 }
@@ -187,126 +280,6 @@ class _Row extends ConsumerWidget {
       onTap: () => ref
           .read(listenProvider.notifier)
           .play(from: Reference(place.book, place.chapter, number)),
-    );
-  }
-}
-
-/// Copied from the audio player in `B-Tablet.dc.html`.
-class _AudioBar extends ConsumerWidget {
-  const _AudioBar({required this.chapter});
-
-  final Chapter chapter;
-
-  /// How much of the chapter lies before [verse], by its length in letters.
-  double _done(int? verse) {
-    if (verse == null) return 0;
-    var before = 0;
-    var all = 0;
-    for (final v in chapter.verses) {
-      if (v.number < verse) before += v.text.length;
-      all += v.text.length;
-    }
-    return all == 0 ? 0 : before / all;
-  }
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final colors = AppColors.of(context);
-    final ListenState(:place, :verse, :playing) = ref.watch(listenProvider);
-    final speed = ref.watch(settingsProvider.select((s) => s.listenSpeed));
-    final controller = ref.read(listenProvider.notifier);
-    final speedText = '${speed.toString().replaceFirst(RegExp(r'\.0$'), '')}×';
-    void toggle() => playing ? controller.pause() : controller.play();
-    return Container(
-      margin: const EdgeInsets.fromLTRB(14, 6, 14, 10),
-      padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(28),
-      ),
-      child: Row(
-        spacing: 14,
-        children: [
-          Semantics(
-            button: true,
-            label: playing ? 'Pause' : 'Play ${place.title}',
-            excludeSemantics: true,
-            onTap: toggle,
-            child: Material(
-              color: colors.accent,
-              shape: const CircleBorder(),
-              child: InkWell(
-                customBorder: const CircleBorder(),
-                onTap: toggle,
-                child: SizedBox.square(
-                  dimension: 48,
-                  child: Center(
-                    child: PlaySign(color: colors.onAccent, playing: playing),
-                  ),
-                ),
-              ),
-            ),
-          ),
-          // Very large text shrinks, so that the line beside it keeps its room.
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 110),
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              child: Text(
-                verse == null ? 'Follow along' : 'Verse $verse',
-                style: AppType.sans(
-                  size: 13.5,
-                  weight: FontWeight.w500,
-                  color: colors.text,
-                ),
-              ),
-            ),
-          ),
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(2),
-              child: Container(
-                height: 3,
-                color: colors.track,
-                child: AnimatedFractionallySizedBox(
-                  duration: Motion.of(context, Motion.page),
-                  curve: Motion.curve,
-                  alignment: Alignment.centerLeft,
-                  widthFactor: _done(verse),
-                  child: ColoredBox(color: colors.accent),
-                ),
-              ),
-            ),
-          ),
-          Semantics(
-            button: true,
-            label: 'Speed $speedText',
-            excludeSemantics: true,
-            onTap: controller.changeSpeed,
-            child: InkWell(
-              borderRadius: BorderRadius.circular(22),
-              onTap: controller.changeSpeed,
-              child: SizedBox(
-                width: 52,
-                height: 48,
-                child: Center(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      speedText,
-                      style: AppType.sans(
-                        size: 14,
-                        weight: FontWeight.w600,
-                        color: colors.text,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

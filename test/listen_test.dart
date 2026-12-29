@@ -3,7 +3,9 @@ import 'package:bible_app/bible/chapter.dart';
 import 'package:bible_app/bible/reference.dart';
 import 'package:bible_app/device/voice.dart';
 import 'package:bible_app/listen/listen_controller.dart';
+import 'package:bible_app/listen/listen_controls.dart';
 import 'package:bible_app/listen/listen_screen.dart';
+import 'package:bible_app/listen/verse_stage.dart';
 import 'package:bible_app/reader/reader_controller.dart';
 import 'package:bible_app/reader/verse_block.dart';
 import 'package:bible_app/settings/settings.dart';
@@ -45,6 +47,7 @@ void main() {
     FakeDevice? using,
     Size size = phone,
     double textScale = 1,
+    bool wholeChapter = true,
   }) async {
     device = using ?? FakeDevice();
     final app = await pumpApp(
@@ -55,11 +58,18 @@ void main() {
     );
     await tester.tap(tab('Listen'));
     await tester.pumpAndSettle();
+    if (wholeChapter) {
+      await tester.ensureVisible(find.text('Full chapter'));
+      await tester.tap(find.text('Full chapter'));
+      await tester.pumpAndSettle();
+    }
     return app;
   }
 
   Future<void> tapPlay(WidgetTester tester) async {
-    await tester.tap(find.bySemanticsLabel(RegExp('^(Play Psalm.*|Pause)\$')));
+    final play = find.bySemanticsLabel(RegExp('^(Play Psalm.*|Pause)\$'));
+    await tester.ensureVisible(play);
+    await tester.tap(play);
     await tester.pumpAndSettle();
   }
 
@@ -133,6 +143,9 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Listen to this chapter'));
     await tester.pumpAndSettle();
     expect(device.spoken.single, startsWith('Thy word is a lamp'));
+    expect(find.text('Verse 105 of 176'), findsOneWidget);
+    await tester.tap(find.text('Full chapter'));
+    await tester.pumpAndSettle();
     expect(lit(tester), 105);
     expect(verse(105).hitTestable(), findsOneWidget);
     // The text keeps up with the voice.
@@ -200,24 +213,159 @@ void main() {
     ('a landscape phone', const Size(844, 390)),
     ('a desktop', desktop),
   ]) {
-    testWidgets('fits $name at triple text size', (tester) async {
-      await openListen(tester, size: size, textScale: 3);
-      await tapPlay(tester);
-      expect(tester.takeException(), isNull);
-    });
+    for (final wholeChapter in [true, false]) {
+      testWidgets('fits $name at triple text size, '
+          '${wholeChapter ? 'whole' : 'by verse'}', (tester) async {
+        await openListen(
+          tester,
+          size: size,
+          textScale: 3,
+          wholeChapter: wholeChapter,
+        );
+        await tapPlay(tester);
+        expect(tester.takeException(), isNull);
+      });
+    }
   }
 
   testWidgets('its buttons are large enough and have names', (tester) async {
     final handle = tester.ensureSemantics();
     await openListen(tester);
-    for (final name in ['Play Psalm 23', 'Speed 1×']) {
+    for (final name in [
+      'Play Psalm 23',
+      'Speed 1×',
+      'Verse before',
+      'Next verse',
+      'Sleep timer',
+      'Voices',
+      'One verse',
+    ]) {
       final size = tester.getSize(find.bySemanticsLabel(name));
       expect(size.shortestSide, greaterThanOrEqualTo(48), reason: name);
     }
-    // The bar runs to its end: the speed sits at the edge of it.
-    expect(tester.getRect(find.bySemanticsLabel('Speed 1×')).right, 390 - 28);
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
     handle.dispose();
+  });
+
+  group('one verse at a time', () {
+    const second =
+        'He maketh me to lie down in green pastures: he leadeth me beside the '
+        'still waters.';
+
+    /// The words that are lit.
+    String spoken(WidgetTester tester) {
+      final verse = tester.widget<Text>(
+        find.descendant(
+          of: find.byType(VerseStage),
+          matching: find.byWidgetPredicate(
+            (w) => w is Text && w.textSpan != null,
+          ),
+        ),
+      );
+      return ((verse.textSpan! as TextSpan).children!.first as TextSpan).text!;
+    }
+
+    testWidgets('lights the words as they are said', (tester) async {
+      await openListen(tester, wholeChapter: false);
+      expect(find.text('Verse 1 of 6'), findsOneWidget);
+      await tapPlay(tester);
+      await nextVerse(tester);
+      expect(find.text('Verse 2 of 6'), findsOneWidget);
+      expect(find.bySemanticsLabel(second), findsOneWidget);
+      expect(spoken(tester), '');
+      device.sayPart!(0.5);
+      await tester.pump();
+      expect(spoken(tester), 'He maketh me to lie down in green pastures:');
+      device.sayPart!(1);
+      await tester.pump();
+      expect(spoken(tester), second);
+      final late = device.sayPart!;
+      await nextVerse(tester);
+      expect(spoken(tester), '');
+      await tapPlay(tester);
+      late(0.5);
+      await tester.pump();
+      expect(spoken(tester), '');
+    });
+
+    testWidgets('goes back and on, playing or not', (tester) async {
+      final app = await openListen(tester, wholeChapter: false);
+      await tester.tap(find.bySemanticsLabel('Next verse'));
+      await tester.pumpAndSettle();
+      expect(find.text('Verse 2 of 6'), findsOneWidget);
+      expect(device.spoken, isEmpty);
+      await tapPlay(tester);
+      expect(device.spoken.single, second);
+      await tester.tap(find.bySemanticsLabel('Verse before'));
+      await tester.pumpAndSettle();
+      expect(device.spoken.last, startsWith('The Lord is my shepherd'));
+      // The neighbours, and the pieces of the bar, lead there too.
+      await tester.tap(find.textContaining('He maketh me'));
+      await tester.pumpAndSettle();
+      expect(app.read(listenProvider).verse, 2);
+      final bar = tester.getRect(find.bySemanticsLabel('Place in the chapter'));
+      await tester.tapAt(bar.centerRight - const Offset(5, 0));
+      await tester.pumpAndSettle();
+      expect(app.read(listenProvider).verse, 6);
+      expect(app.read(listenProvider).playing, isTrue);
+    });
+
+    testWidgets('keeps the words of a long verse in view', (tester) async {
+      final app = await openListen(tester, wholeChapter: false, textScale: 2);
+      app
+          .read(listenProvider.notifier)
+          .play(from: const Reference(Book.esther, 8, 9))
+          .ignore();
+      await tester.pumpAndSettle();
+      final stage = find.descendant(
+        of: find.byType(VerseStage),
+        matching: find.byType(Scrollable),
+      );
+      double at() => tester.state<ScrollableState>(stage).position.pixels;
+      final before = at();
+      device.sayPart!(0.8);
+      await tester.pumpAndSettle();
+      expect(at(), greaterThan(before + 200));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a sleep timer reads on, and stops after a verse', (
+      tester,
+    ) async {
+      final app = await openListen(tester, wholeChapter: false);
+      await tester.tap(find.bySemanticsLabel('Sleep timer'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('After 15 minutes'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Sleep timer, on'), findsOneWidget);
+      await tapPlay(tester);
+      for (var i = 0; i < 6; i++) {
+        await nextVerse(tester);
+      }
+      expect(app.read(listenProvider).place, const Reference(Book.psalms, 24));
+      expect(app.read(listenProvider).playing, isTrue);
+      device.time = device.time.add(const Duration(minutes: 16));
+      expect(device.screenKeptOn, isTrue);
+      await nextVerse(tester);
+      expect(app.read(listenProvider).playing, isFalse);
+      expect(app.read(listenProvider).verse, 2);
+      expect(device.screenKeptOn, isFalse);
+      expect(find.bySemanticsLabel('Sleep timer'), findsOneWidget);
+    });
+
+    test('words are lit whole, and letters where there are no spaces', () {
+      expect(VerseStage.litUntil('In the beginning', 0), 0);
+      expect(VerseStage.litUntil('In the beginning', 0.2), 6);
+      expect(VerseStage.litUntil('In the beginning', 0.7), 16);
+      expect(VerseStage.litUntil('起初神創造天地' * 10, 0.5), 35);
+    });
+
+    test('time left is rough', () {
+      expect(ListenControls.timeLeft(100, 1), 'Under a minute left');
+      expect(ListenControls.timeLeft(840, 1), 'About 1 min left');
+      expect(ListenControls.timeLeft(8400, 1), 'About 10 min left');
+      expect(ListenControls.timeLeft(8400, 1.25), 'About 8 min left');
+    });
   });
 
   test('the voice gets words, not signs or capitals', () {

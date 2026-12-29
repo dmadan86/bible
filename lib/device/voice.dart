@@ -10,8 +10,9 @@ abstract interface class Voice {
   /// on. False when there is no English voice.
   Future<bool> start(double speed);
 
-  /// Returns when [text] has been spoken, or cut short by [stop].
-  Future<void> speak(String text);
+  /// Returns when [text] has been spoken, or cut short by [stop]. Tells
+  /// [onPart] how much of it was, from 0 to 1, where the voice knows.
+  Future<void> speak(String text, {ValueChanged<double>? onPart});
 
   /// Says that [text] comes next, so that a voice that needs time can begin.
   void prepare(String text);
@@ -29,6 +30,10 @@ class DeviceVoice implements Voice {
 
   late final _speech = FlutterTts()
     ..setCompletionHandler(_finish)
+    ..setProgressHandler((text, start, end, word) {
+      if (_speaking == null || text.isEmpty) return;
+      _onPart?.call(end / text.length);
+    })
     ..setErrorHandler((message) {
       final speaking = _speaking;
       _speaking = null;
@@ -36,6 +41,7 @@ class DeviceVoice implements Voice {
     });
 
   Completer<void>? _speaking;
+  ValueChanged<double>? _onPart;
 
   void _finish() {
     final speaking = _speaking;
@@ -81,7 +87,8 @@ class DeviceVoice implements Voice {
       };
 
   @override
-  Future<void> speak(String text) async {
+  Future<void> speak(String text, {ValueChanged<double>? onPart}) async {
+    _onPart = onPart;
     final speaking = _speaking = Completer<void>();
     // Other audio turns down while this speaks.
     final accepted = await _speech.speak(text, focus: true);

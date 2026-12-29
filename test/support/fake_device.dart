@@ -39,6 +39,9 @@ class FakeDevice
   bool screenKeptOn = false;
   Completer<void>? _speaking;
 
+  /// Tells how much of the verse was said.
+  ValueChanged<double>? sayPart;
+
   /// Lets the voice come to the end of what it is saying.
   void finishSpeaking() {
     final speaking = _speaking;
@@ -54,7 +57,8 @@ class FakeDevice
   }
 
   @override
-  Future<void> speak(String text) {
+  Future<void> speak(String text, {ValueChanged<double>? onPart}) {
+    sayPart = onPart;
     if (failing) throw Exception('no');
     spoken.add(text);
     return (_speaking = Completer<void>()).future;

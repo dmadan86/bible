@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart' as p;
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -78,19 +79,56 @@ class PackVoice implements Voice {
   }
 
   @override
-  Future<void> speak(String text) async {
+  Future<void> speak(String text, {ValueChanged<double>? onPart}) async {
     final run = _run;
     final pieces = _pieces(text).toList();
     for (final piece in pieces) {
       _make(piece).ignore();
     }
+    final all = pieces.fold(0, (sum, piece) => sum + piece.length);
+    var before = 0;
     for (final piece in pieces) {
       final path = await _make(piece);
+      final length = onPart == null ? null : await _lengthOf(path);
       if (run != _run) return;
-      await player.playFile(path);
+      final watch = Stopwatch()..start();
+      final said = before;
+      // The model does not tell when it says which word, so the words are
+      // spread evenly over the sound.
+      final ticks = length == null || length == Duration.zero
+          ? null
+          : Timer.periodic(const Duration(milliseconds: 80), (_) {
+              final part = watch.elapsedMicroseconds / length.inMicroseconds;
+              onPart!((said + piece.length * part.clamp(0, 1)) / all);
+            });
+      try {
+        await player.playFile(path);
+      } finally {
+        ticks?.cancel();
+      }
+      before += piece.length;
       if (run != _run) return;
       unawaited(_made.remove(piece));
       File(path).delete().ignore();
+    }
+  }
+
+  /// How long a sound of the engine takes, from the start of its file: bytes a
+  /// second at 28, and bytes of sound at 40. Null for anything else.
+  static Future<Duration?> _lengthOf(String path) async {
+    final file = await File(path).open();
+    try {
+      final head = await file.read(44);
+      if (head.length < 44 || String.fromCharCodes(head, 0, 4) != 'RIFF') {
+        return null;
+      }
+      final data = ByteData.sublistView(head);
+      final rate = data.getUint32(28, Endian.little);
+      if (rate == 0) return null;
+      final bytes = data.getUint32(40, Endian.little);
+      return Duration(microseconds: bytes * 1000000 ~/ rate);
+    } finally {
+      await file.close();
     }
   }
 

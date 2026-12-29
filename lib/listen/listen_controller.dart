@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../ads/ad_rules.dart';
 import '../bible/bible_providers.dart';
 import '../bible/chapter.dart';
 import '../bible/reference.dart';
@@ -38,6 +39,40 @@ class ListenState {
   /// Why reading stopped, if it was not the listener's doing.
   final ListenProblem? problem;
 }
+
+/// How much of the verse has been spoken, from 0 to 1.
+class SpokenPart extends Notifier<double> {
+  @override
+  double build() => 0;
+
+  void set(double part) => state = part;
+}
+
+final spokenPartProvider = NotifierProvider<SpokenPart, double>(SpokenPart.new);
+
+/// When reading aloud ends. Until then it goes on with the next chapter. Null
+/// ends it with the chapter.
+class SleepTimer extends Notifier<DateTime?> {
+  static const choices = [
+    null,
+    Duration(minutes: 15),
+    Duration(minutes: 30),
+    Duration(hours: 1),
+  ];
+
+  @override
+  DateTime? build() => null;
+
+  void set(Duration? time) =>
+      state = time == null ? null : ref.read(clockProvider)().add(time);
+
+  bool get isOver =>
+      state != null && !ref.read(clockProvider)().isBefore(state!);
+}
+
+final sleepTimerProvider = NotifierProvider<SleepTimer, DateTime?>(
+  SleepTimer.new,
+);
 
 /// Reads a chapter aloud, verse by verse.
 class ListenController extends Notifier<ListenState> {
@@ -91,24 +126,58 @@ class ListenController extends Notifier<ListenState> {
         );
         return;
       }
-      final verses = bible.chapter(place.book, place.chapter).verses;
-      final left = verses.where((v) => v.last >= (verse ?? 1)).toList();
-      for (final (i, next) in left.indexed) {
-        verse = next.number;
-        state = ListenState(place, verse: verse, playing: true);
-        final spoken = voice.speak(spokenText(next));
-        if (i + 1 < left.length) voice.prepare(spokenText(left[i + 1]));
-        await spoken;
-        if (run != _run) return;
-        ref.read(chaptersReadProvider.notifier).add(place, {
-          next.number,
-        }, count: verses.length);
+      final part = ref.read(spokenPartProvider.notifier);
+      final sleep = ref.read(sleepTimerProvider.notifier);
+      var chapter = place;
+      while (true) {
+        final verses = bible.chapter(chapter.book, chapter.chapter).verses;
+        final left = verses.where((v) => v.last >= (verse ?? 1)).toList();
+        for (final (i, next) in left.indexed) {
+          verse = next.number;
+          part.set(0);
+          state = ListenState(chapter, verse: verse, playing: true);
+          final spoken = voice.speak(
+            spokenText(next),
+            onPart: (now) {
+              if (run == _run) part.set(now);
+            },
+          );
+          if (i + 1 < left.length) voice.prepare(spokenText(left[i + 1]));
+          await spoken;
+          if (run != _run) return;
+          ref.read(chaptersReadProvider.notifier).add(chapter, {
+            next.number,
+          }, count: verses.length);
+          if (sleep.isOver) {
+            sleep.set(null);
+            final after = i + 1 < left.length ? left[i + 1].number : null;
+            state = ListenState(chapter, verse: after);
+            await voice.stop();
+            return;
+          }
+        }
+        if (ref.read(sleepTimerProvider) == null ||
+            chapter.chapter == chapter.book.chapterCount) {
+          break;
+        }
+        final following = Reference(chapter.book, chapter.chapter + 1);
+        // Some translations leave chapters out.
+        if (bible.chapter(following.book, following.chapter).verses.isEmpty) {
+          break;
+        }
+        chapter = following;
+        verse = null;
       }
-      state = ListenState(place);
+      sleep.set(null);
+      state = ListenState(chapter);
       await voice.stop();
     } on Exception {
       if (run != _run) return;
-      state = ListenState(place, verse: verse, problem: ListenProblem.failed);
+      state = ListenState(
+        state.place,
+        verse: verse,
+        problem: ListenProblem.failed,
+      );
       await voice.stop();
     }
   }
@@ -118,6 +187,16 @@ class ListenController extends Notifier<ListenState> {
     _run++;
     state = ListenState(state.place, verse: state.verse);
     await _voice?.stop();
+  }
+
+  /// Goes to the start of [verse], and reads on if it was reading.
+  void goTo(int verse) {
+    if (state.playing) {
+      play(from: Reference(state.place.book, state.place.chapter, verse));
+    } else {
+      ref.read(spokenPartProvider.notifier).set(0);
+      state = ListenState(state.place, verse: verse);
+    }
   }
 
   /// Goes on to the next of [speeds], and starts the verse again with it.

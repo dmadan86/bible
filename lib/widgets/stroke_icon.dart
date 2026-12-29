@@ -42,6 +42,13 @@ class StrokeIcon extends StatelessWidget {
   static const share = '<path d="M12 15V4M8 8l4-4 4 4M5 12v7h14v-7"/>';
   static const listen =
       '<path d="M4 15v-2a8 8 0 0116 0v2M4 14h3v6H6a2 2 0 01-2-2zM20 14h-3v6h1a2 2 0 002-2z"/>';
+  static const previous = '<path d="M18 5v14l-10-7zM6 5v14"/>';
+  static const next = '<path d="M6 5v14l10-7zM18 5v14"/>';
+  static const moon =
+      '<path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.5z"/>';
+  static const book =
+      '<path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/>';
+  static const verse = '<path d="M4 6h10M4 12h16M4 18h10"/>';
   static const voice = '<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>';
   static const check = '<path d="M5 13l4 4L19 7"/>';
 
