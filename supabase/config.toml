@@ -1,0 +1,47 @@
+# Accounts of Waves Bible, for a copy on this computer: npx supabase start
+project_id = "waves-bible"
+
+[api]
+port = 55321
+
+[db]
+port = 55322
+shadow_port = 55320
+major_version = 17
+
+[studio]
+enabled = false
+
+[realtime]
+enabled = false
+
+[storage]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
+
+[local_smtp]
+enabled = true
+port = 55324
+
+[auth]
+site_url = "https://bible.openwaves.ai"
+
+[auth.email]
+enable_confirmations = true
+max_frequency = "1m"
+otp_length = 6
+otp_expiry = 900
+
+# A new address gets the first message, a known one the second.
+[auth.email.template.confirmation]
+subject = "Your code for Waves Bible"
+content_path = "./supabase/templates/code.html"
+
+[auth.email.template.magic_link]
+subject = "Your code for Waves Bible"
+content_path = "./supabase/templates/code.html"

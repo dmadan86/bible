@@ -3,7 +3,7 @@ import 'package:meta/meta.dart';
 
 import '../backend/supabase_accounts.dart';
 
-/// Someone who is signed in. The account is the one of all Waves apps.
+/// Someone who is signed in to Waves Bible.
 @immutable
 class Account {
   const Account({required this.id, required this.email, this.name});
@@ -33,11 +33,7 @@ enum AccountProblem implements Exception {
   badEmail('That does not look like an email address.'),
   wrongCode('That code is wrong or too old. Check it, or ask for a new one.'),
   tooOften('Too many tries. Wait a minute, then try again.'),
-  offline("Waves can't be reached. Check the connection and try again."),
-  ownsCompany(
-    'You are the only owner of a company in Waves that still has people in it. '
-    'Give it another owner in Waves first.',
-  ),
+  offline("Waves Bible can't be reached. Check the connection and try again."),
   other("That didn't work. Try again later.");
 
   const AccountProblem(this.words);
@@ -67,7 +63,7 @@ abstract interface class AccountGateway {
   /// Works without a connection too.
   Future<void> signOut();
 
-  /// Deletes the account and all that Waves keeps with it.
+  /// Deletes the account for good.
   Future<void> delete();
 }
 

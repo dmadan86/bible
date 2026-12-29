@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Sign in with the account of all Waves apps, by a code sent by email, with Google or with Apple. Mine opens the profile, where the account can also be deleted. The app stays complete without one, and shows none of this until it is built with the address of the service.
+- Sign in to Waves Bible by a code sent by email, with Google or with Apple. Mine opens the profile, where the account can also be deleted. The app stays complete without one, and shows none of this until it is built with the address of the service.
 - The app is called Waves Bible, `app.waves.bible`. It installs next to test copies with the old name; a backup file carries your data over.
 - App shell with a tab bar on phones and a side rail on larger screens.
 - King James Version, World English Bible and Berean Standard Bible, bundled for offline reading.

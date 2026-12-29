@@ -137,9 +137,8 @@ class _SignInState extends ConsumerState<_SignIn> {
         SheetTitle(sentTo == null ? 'Sign in' : 'Enter the code'),
         Text(
           sentTo == null
-              ? 'One account for all Waves apps. Everything in this app also '
-                    'works without one.'
-              : 'Waves sent six digits to $sentTo.',
+              ? 'Everything in this app also works without an account.'
+              : 'We sent six digits to $sentTo.',
           style: _small(colors),
         ),
         if (sentTo == null)
@@ -456,7 +455,7 @@ class _DeleteState extends ConsumerState<_Delete> {
     try {
       await ref.read(accountGatewayProvider)!.delete();
       if (mounted) Navigator.pop(context);
-      tell('Your Waves account is deleted.');
+      tell('Your account is deleted.');
     } on AccountProblem catch (problem) {
       if (!mounted) return;
       setState(() {
@@ -476,11 +475,10 @@ class _DeleteState extends ConsumerState<_Delete> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
-          const SheetTitle('Delete your Waves account?'),
+          const SheetTitle('Delete your account?'),
           Text(
-            'This is the account of all Waves apps. Deleting it also removes '
-            'what you have in Waves, Waves Business and Remind. It cannot be '
-            'undone.\n\nWhat you marked in this app stays on this device.',
+            'Your email address and name are removed. This cannot be undone.'
+            '\n\nWhat you marked in this app stays on this device.',
             style: _small(colors),
           ),
           if (_problem case final problem?)
@@ -497,7 +495,7 @@ class _DeleteState extends ConsumerState<_Delete> {
             onTap: () => Navigator.pop(context),
           ),
           SheetButton(
-            label: _busy ? 'One moment…' : 'Delete it in all Waves apps',
+            label: _busy ? 'One moment…' : 'Delete for good',
             onTap: _delete,
           ),
         ],

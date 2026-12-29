@@ -12,7 +12,7 @@ import 'package:supabase/supabase.dart';
 import '../account/account.dart';
 import 'session_store.dart';
 
-/// Accounts of Waves, which live in its Supabase project. Only files in this
+/// Accounts of Waves Bible, which live in a Supabase project of its own. Only files in this
 /// folder know of Supabase, so that the project can move.
 class SupabaseAccounts implements AccountGateway {
   SupabaseAccounts({
@@ -186,7 +186,7 @@ class SupabaseAccounts implements AccountGateway {
 
   @override
   Future<void> delete() async {
-    await _try(() => _client.functions.invoke('account-delete'));
+    await _try(() => _client.rpc<void>('delete_my_account'));
     await signOut();
   }
 
@@ -201,16 +201,13 @@ class SupabaseAccounts implements AccountGateway {
   static AccountProblem _problemOf(Exception error) => switch (error) {
     final AccountProblem problem => problem,
     AuthRetryableFetchException() ||
-    FunctionsFetchException() ||
     ClientException() ||
     SocketException() ||
     TimeoutException() => AccountProblem.offline,
-    AuthException(statusCode: '429') ||
-    FunctionException(status: 429) => AccountProblem.tooOften,
+    AuthException(statusCode: '429') => AccountProblem.tooOften,
     AuthException(code: 'otp_expired') => AccountProblem.wrongCode,
     AuthException(code: 'email_address_invalid' || 'validation_failed') =>
       AccountProblem.badEmail,
-    FunctionException(status: 409) => AccountProblem.ownsCompany,
     _ => AccountProblem.other,
   };
 

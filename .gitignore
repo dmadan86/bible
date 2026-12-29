@@ -58,3 +58,7 @@ key.properties
 .env*
 
 /e2e-report/
+
+# Supabase on this computer
+/supabase/.temp/
+/supabase/.branches/

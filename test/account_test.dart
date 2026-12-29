@@ -163,16 +163,16 @@ void main() {
     final accounts = FakeAccounts(current: _reader);
     await _open(tester, accounts);
     await _press(tester, 'Delete account');
-    expect(find.textContaining('Waves Business and Remind'), findsOneWidget);
+    expect(find.textContaining('cannot be undone'), findsOneWidget);
     await _press(tester, 'Keep my account');
     expect(accounts.deleted, isFalse);
 
-    accounts.problem = AccountProblem.ownsCompany;
+    accounts.problem = AccountProblem.offline;
     await _press(tester, 'Delete account');
-    await _press(tester, 'Delete it in all Waves apps');
-    expect(find.text(AccountProblem.ownsCompany.words), findsOneWidget);
+    await _press(tester, 'Delete for good');
+    expect(find.text(AccountProblem.offline.words), findsOneWidget);
     accounts.problem = null;
-    await _press(tester, 'Delete it in all Waves apps');
+    await _press(tester, 'Delete for good');
     expect(accounts.deleted, isTrue);
     expect(find.text('Send me a code'), findsOneWidget);
   });
