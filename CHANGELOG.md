@@ -9,7 +9,7 @@
 - Bibles in 288 languages to download, one at a time, and read without a connection. The list can be searched, right-to-left scripts run the right way, and Listen uses the voice of the device for each language.
 - Listen reads a chapter aloud with the voice of the device, and follows along verse by verse. It stops when the app is left.
 - Screen readers reach the bar and the verse buttons before the text, hear headings and buttons as such, and no longer hear printed signs. Verses can be chosen with the keyboard.
-- Home shows how much of the Old and New Testament has been read, and lists every book by name. Each testament has its own list with a scrollbar, and a book opens its chapters. What stays on the screen for a few seconds, or is heard in Listen, counts.
+- Home shows how much of the Old and New Testament has been read, and lists every book by name. Each testament is a shelf that runs sideways, and a book opens its chapters. What stays on the screen for a few seconds, or is heard in Listen, counts.
 - Ads on phones and tablets: a card at the end of Home, at most twice a day, and one to watch by choice for the Supertonic voices.
 - Voices to download for Listen. Each has a sample to hear first, and works without a connection afterwards.
 - Text glides on without a pause when the finger lifts.

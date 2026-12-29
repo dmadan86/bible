@@ -1,17 +1,14 @@
-import 'dart:math';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../app/routes.dart';
 import '../bible/book.dart';
-import '../bible/reference.dart';
+import '../home/cover_card.dart';
+import '../home/shelf.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
-import '../theme/glide.dart';
 import '../theme/section_colors.dart';
-import 'chapter_read.dart';
 import 'progress.dart';
 import 'progress_ring.dart';
 
@@ -24,12 +21,12 @@ class HomeProgress extends ConsumerWidget {
     final colors = AppColors.of(context);
     final read = ref.watch(chaptersReadProvider);
     final all = Progress.of(Book.values, read);
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          MergeSemantics(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: MergeSemantics(
             child: Semantics(
               header: true,
               child: Column(
@@ -52,58 +49,30 @@ class HomeProgress extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 16),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final lists = [
-                for (final old in [true, false])
-                  _Testament(
-                    title: old ? 'Old Testament' : 'New Testament',
-                    books: [
-                      for (final book in Book.values)
-                        if (book.isOldTestament == old) book,
-                    ],
-                    read: read,
-                  ),
-              ];
-              final least = 280 * MediaQuery.textScalerOf(context).scale(1);
-              return constraints.maxWidth < least * 2 + 20
-                  ? Column(spacing: 20, children: lists)
-                  : Row(
-                      spacing: 20,
-                      children: [
-                        for (final list in lists) Expanded(child: list),
-                      ],
-                    );
-            },
+        ),
+        for (final old in [true, false]) ...[
+          SizedBox(height: old ? 16 : 24),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: _TestamentTitle(
+              title: old ? 'Old Testament' : 'New Testament',
+              progress: Progress.of(_booksOf(old: old), read),
+            ),
+          ),
+          const SizedBox(height: 12),
+          SidewaysRow(
+            children: [
+              for (final book in _booksOf(old: old))
+                _BookCard(book: book, progress: Progress.of([book], read)),
+            ],
           ),
         ],
-      ),
+      ],
     );
   }
-}
 
-/// The name of a testament over all its books.
-class _Testament extends StatelessWidget {
-  const _Testament({
-    required this.title,
-    required this.books,
-    required this.read,
-  });
-
-  final String title;
-  final List<Book> books;
-  final Map<Reference, ChapterRead> read;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 10,
-    children: [
-      _TestamentTitle(title: title, progress: Progress.of(books, read)),
-      _BookList(books: books, read: read),
-    ],
-  );
+  static Iterable<Book> _booksOf({required bool old}) =>
+      Book.values.where((book) => book.isOldTestament == old);
 }
 
 class _TestamentTitle extends StatelessWidget {
@@ -147,96 +116,9 @@ class _TestamentTitle extends StatelessWidget {
   }
 }
 
-/// Scrolls inside Home, with a bar that always shows how far down it is.
-class _BookList extends StatefulWidget {
-  const _BookList({required this.books, required this.read});
-
-  final List<Book> books;
-  final Map<Reference, ChapterRead> read;
-
-  @override
-  State<_BookList> createState() => _BookListState();
-}
-
-class _BookListState extends State<_BookList> {
-  static const _rowHeight = 56.0;
-
-  /// The half row tells that there are more.
-  static const _rowsShown = 5.5;
-
-  final _scroll = ScrollController();
-
-  @override
-  void dispose() {
-    _scroll.dispose();
-    super.dispose();
-  }
-
-  /// At the first or last book, the finger moves Home instead.
-  bool _passOn(OverscrollNotification notification) {
-    final home = Scrollable.of(context).position;
-    home.jumpTo(
-      (home.pixels + notification.overscroll).clamp(
-        home.minScrollExtent,
-        home.maxScrollExtent,
-      ),
-    );
-    return true;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final extent =
-        _rowHeight * max(1, MediaQuery.textScalerOf(context).scale(1));
-    return SizedBox(
-      height: min(
-        extent * _rowsShown,
-        max(extent, MediaQuery.sizeOf(context).height * 0.55),
-      ),
-      child: Material(
-        color: AppColors.of(context).surface,
-        clipBehavior: Clip.antiAlias,
-        borderRadius: BorderRadius.circular(16),
-        child: NotificationListener<OverscrollNotification>(
-          onNotification: _passOn,
-          child: ScrollbarTheme(
-            // Clear of the round corners.
-            data: ScrollbarTheme.of(context).copyWith(
-              mainAxisMargin: 12,
-              crossAxisMargin: 4,
-              radius: const Radius.circular(4),
-            ),
-            child: Scrollbar(
-              controller: _scroll,
-              thumbVisibility: true,
-              child: ScrollConfiguration(
-                behavior: ScrollConfiguration.of(context)
-                    .copyWith(scrollbars: false, overscroll: false),
-                child: ListView.builder(
-                  controller: _scroll,
-                  physics: GlideScrollPhysics.on(
-                    context,
-                    parent: const ClampingScrollPhysics(),
-                  ),
-                  padding: EdgeInsets.zero,
-                  itemExtent: extent,
-                  itemCount: widget.books.length,
-                  itemBuilder: (context, i) => _BookRow(
-                    book: widget.books[i],
-                    progress: Progress.of([widget.books[i]], widget.read),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _BookRow extends StatelessWidget {
-  const _BookRow({required this.book, required this.progress});
+/// The cover of a book, as on the other shelves, over how far it is read.
+class _BookCard extends StatelessWidget {
+  const _BookCard({required this.book, required this.progress});
 
   final Book book;
   final Progress progress;
@@ -245,6 +127,7 @@ class _BookRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     void open() => context.go(AppRoutes.progress(book));
+    final chapters = book.chapterCount;
     return Semantics(
       button: true,
       label:
@@ -254,32 +137,33 @@ class _BookRow extends StatelessWidget {
       onTap: open,
       child: InkWell(
         onTap: open,
-        child: Padding(
-          // Leaves the right edge to the scrollbar.
-          padding: const EdgeInsets.fromLTRB(16, 0, 20, 0),
-          child: Row(
-            spacing: 12,
+        borderRadius: BorderRadius.circular(6),
+        child: SizedBox(
+          width: CoverCard.width * CoverCard.scaleOf(context),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
             children: [
-              Expanded(
-                child: Text(
-                  book.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppType.sans(
-                    size: 16,
-                    weight: FontWeight.w500,
-                    color: sectionTextColor(book.section),
+              CoverFace(
+                section: book.section,
+                lettering: book.title,
+                caption: chapters == 1 ? '1 chapter' : '$chapters chapters',
+              ),
+              Row(
+                spacing: 8,
+                children: [
+                  ProgressRing(
+                    part: progress.part,
+                    color: sectionColor(book.section),
+                    size: 24,
                   ),
-                ),
-              ),
-              Text(
-                progress.inChapters,
-                style: AppType.sans(size: 13, color: colors.textDim),
-              ),
-              ProgressRing(
-                part: progress.part,
-                color: sectionColor(book.section),
-                size: 28,
+                  Expanded(
+                    child: Text(
+                      progress.inChapters,
+                      style: AppType.sans(size: 12.5, color: colors.textDim),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

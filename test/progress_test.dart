@@ -2,7 +2,9 @@ import 'dart:convert';
 
 import 'package:bible_app/bible/book.dart';
 import 'package:bible_app/bible/reference.dart';
+import 'package:bible_app/home/shelf.dart';
 import 'package:bible_app/progress/chapter_read.dart';
+import 'package:bible_app/progress/home_progress.dart';
 import 'package:bible_app/progress/progress.dart';
 import 'package:bible_app/reader/reader_controller.dart';
 import 'package:bible_app/shell/navigation_item.dart';
@@ -136,8 +138,12 @@ void main() {
   });
 
   group('Home', () {
-    final oldBooks = find.byType(Scrollbar).first;
-    final newBooks = find.byType(Scrollbar).last;
+    final shelves = find.descendant(
+      of: find.byType(HomeProgress),
+      matching: find.byType(SidewaysRow),
+    );
+    final oldBooks = shelves.first;
+    final newBooks = shelves.last;
     Finder inside(Finder list) =>
         find.descendant(of: list, matching: find.byType(Scrollable));
     double place(WidgetTester tester, Finder within) =>
@@ -165,7 +171,7 @@ void main() {
         for (final book in books) {
           await tester.scrollUntilVisible(
             find.bySemanticsLabel(RegExp('^${book.title}, ')),
-            56,
+            100,
             scrollable: scrollable,
           );
         }
@@ -173,7 +179,7 @@ void main() {
       final psalms = find.bySemanticsLabel(RegExp('^Psalms, '));
       await tester.scrollUntilVisible(
         psalms,
-        -56,
+        -100,
         scrollable: inside(oldBooks),
       );
       await tester.ensureVisible(psalms);
@@ -187,28 +193,24 @@ void main() {
       expect(app.read(readerProvider).place, const Reference(Book.psalms, 24));
     });
 
-    for (final platform in [TargetPlatform.android, TargetPlatform.iOS]) {
-      testWidgets('a list shows its bar, and passes its end on to Home '
-          'on ${platform.name}', (tester) async {
-        await pumpApp(tester);
-        final books = oldBooks;
-        final home = find.byType(SingleChildScrollView).first;
-        await tester.ensureVisible(books);
-        await tester.pumpAndSettle();
-        expect(tester.widget<Scrollbar>(books).thumbVisibility, isTrue);
+    testWidgets('the books run sideways, and a finger over them still moves '
+        'Home', (tester) async {
+      await pumpApp(tester);
+      final home = find.byType(SingleChildScrollView).first;
+      await tester.ensureVisible(oldBooks);
+      await tester.pumpAndSettle();
 
-        final start = place(tester, home);
-        await tester.drag(books, const Offset(0, -120));
-        await tester.pumpAndSettle();
-        expect(place(tester, books), greaterThan(60));
-        expect(place(tester, home), start);
+      final start = place(tester, home);
+      await tester.drag(oldBooks, const Offset(-300, 0));
+      await tester.pumpAndSettle();
+      expect(place(tester, oldBooks), greaterThan(200));
+      expect(place(tester, newBooks), 0);
+      expect(place(tester, home), start);
 
-        await tester.drag(books, const Offset(0, 300));
-        await tester.pumpAndSettle();
-        expect(place(tester, books), 0);
-        expect(place(tester, home), lessThan(start));
-      }, variant: TargetPlatformVariant.only(platform));
-    }
+      await tester.drag(oldBooks, const Offset(0, 120));
+      await tester.pumpAndSettle();
+      expect(place(tester, home), lessThan(start));
+    });
 
     testWidgets('fits large text on a small phone, and a desktop', (
       tester,
