@@ -117,8 +117,8 @@ void main() {
 
   group('the ad for a voice', () {
     Finder watch() =>
-        find.bySemanticsLabel('Watch an ad to download Supertonic 1, 145 MB');
-    Finder download() => find.bySemanticsLabel('Download Supertonic 1, 145 MB');
+        find.bySemanticsLabel('Watch an ad to download Supertonic, 145 MB');
+    Finder download() => find.bySemanticsLabel('Download Supertonic, 145 MB');
 
     Future<FakeDevice> open(
       WidgetTester tester, {
@@ -144,7 +144,7 @@ void main() {
       await tester.pump();
       expect(device.ads.rewardedShown, 1);
       expect(device.packs.arriving, contains(supertonic));
-      await tester.tap(find.bySemanticsLabel('Cancel Supertonic 1'));
+      await tester.tap(find.bySemanticsLabel('Cancel Supertonic'));
       await tester.pumpAndSettle();
       expect(download(), findsOneWidget);
     });

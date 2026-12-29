@@ -26,6 +26,8 @@ class PackVoiceInfo {
   final int number;
   final String name;
   final bool female;
+
+  String get kind => female ? 'Female' : 'Male';
 }
 
 /// Voices that can be downloaded and then work without a connection.
@@ -43,8 +45,6 @@ class VoicePack {
   });
 
   final String id;
-
-  /// All voices of the pack together, as they come and go as one.
   final String name;
   final VoiceModel model;
   final List<PackFile> files;
@@ -100,7 +100,7 @@ class VoicePack {
     ),
     VoicePack(
       id: 'kitten',
-      name: 'Jasper, Bella, Bruno and Luna',
+      name: 'Kitten',
       model: VoiceModel.kitten,
       files: [
         PackFile(
@@ -190,16 +190,16 @@ class VoicePack {
         ),
       ],
       voices: [
-        PackVoiceInfo(0, 'Supertonic 1', female: true),
-        PackVoiceInfo(1, 'Supertonic 2', female: true),
-        PackVoiceInfo(2, 'Supertonic 3', female: true),
-        PackVoiceInfo(3, 'Supertonic 4', female: true),
-        PackVoiceInfo(4, 'Supertonic 5', female: true),
-        PackVoiceInfo(5, 'Supertonic 6', female: false),
-        PackVoiceInfo(6, 'Supertonic 7', female: false),
-        PackVoiceInfo(7, 'Supertonic 8', female: false),
-        PackVoiceInfo(8, 'Supertonic 9', female: false),
-        PackVoiceInfo(9, 'Supertonic 10', female: false),
+        PackVoiceInfo(0, 'Voice 1', female: true),
+        PackVoiceInfo(1, 'Voice 2', female: true),
+        PackVoiceInfo(2, 'Voice 3', female: true),
+        PackVoiceInfo(3, 'Voice 4', female: true),
+        PackVoiceInfo(4, 'Voice 5', female: true),
+        PackVoiceInfo(5, 'Voice 6', female: false),
+        PackVoiceInfo(6, 'Voice 7', female: false),
+        PackVoiceInfo(7, 'Voice 8', female: false),
+        PackVoiceInfo(8, 'Voice 9', female: false),
+        PackVoiceInfo(9, 'Voice 10', female: false),
       ],
       licence:
           'OpenRAIL-M, Supertone Inc. You may not use it to harm, deceive or '

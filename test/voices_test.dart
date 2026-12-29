@@ -365,7 +365,7 @@ void main() {
     });
 
     testWidgets('downloads a voice and uses it', (tester) async {
-      final app = await open(tester, size: const Size(390, 3000));
+      final app = await open(tester);
       await tester.tap(find.bySemanticsLabel('Download Kristin, 21 MB'));
       await tester.pump();
       device.packs.arriving[kristin]!.add(0.42);
@@ -374,12 +374,15 @@ void main() {
       expect(find.text('Downloading, 42%'), findsOneWidget);
       unawaited(device.packs.arriving[kristin]!.close());
       await tester.pumpAndSettle();
-      expect(find.bySemanticsLabel('Delete Kristin'), findsOneWidget);
+      expect(find.text('DOWNLOADED'), findsOneWidget);
       expect(chosen(app), 'kristin/0');
 
-      await tester.tap(find.bySemanticsLabel('Delete Kristin'));
+      await tester.tap(find.byTooltip('More about Kristin'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete Kristin'));
       await tester.pumpAndSettle();
       expect(chosen(app), isNull);
+      expect(find.text('DOWNLOADED'), findsNothing);
       expect(find.bySemanticsLabel('Download Kristin, 21 MB'), findsOneWidget);
     });
 
@@ -400,46 +403,49 @@ void main() {
       expect(chosen(app), isNull);
     });
 
-    testWidgets('the voice that was asked for is used, and brings the others', (
+    testWidgets('every voice of a pack can be heard before it is here', (
+      tester,
+    ) async {
+      await open(tester);
+      expect(find.text('Bella'), findsNothing);
+      await tester.tap(find.text('Kitten'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.bySemanticsLabel('Hear Kitten, Bella'));
+      await tester.pump();
+      expect(device.clips.played, ['voices/samples/kitten-1.mp3']);
+      expect(find.bySemanticsLabel('Stop Kitten, Bella'), findsOneWidget);
+      device.clips.finish();
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a pack opens when it arrives, and one voice can be chosen', (
       tester,
     ) async {
       final app = await open(tester);
-      expect(find.text('Male · 28 MB'), findsNWidgets(2));
-      await tester.tap(find.bySemanticsLabel('Download Bella, 28 MB'));
+      await tester.tap(find.bySemanticsLabel('Download Kitten, 28 MB'));
       await tester.pump();
-      expect(find.bySemanticsLabel('Cancel Bella'), findsOneWidget);
-      expect(find.bySemanticsLabel('Download Jasper, 28 MB'), findsNothing);
       unawaited(device.packs.arriving[kitten]!.close());
       await tester.pumpAndSettle();
-      expect(chosen(app), 'kitten/1');
-      await tester.tap(find.text('Jasper'));
-      await tester.pumpAndSettle();
-      expect(chosen(app), 'kitten/0');
-    });
-
-    testWidgets('a voice of a pack can be chosen once it is there', (
-      tester,
-    ) async {
-      final app = await open(tester, present: {kitten});
-      final low = find.text('Bruno').first;
-      await tester.scrollUntilVisible(
-        low,
-        200,
-        scrollable: find
-            .descendant(
-              of: find.byType(ListView),
-              matching: find.byType(Scrollable),
-            )
-            .last,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(low);
+      expect(chosen(app), isNull);
+      await tester.tap(find.text('Bruno'));
       await tester.pumpAndSettle();
       expect(chosen(app), 'kitten/2');
+      expect(find.text('Bruno · 28 MB'), findsOneWidget);
+      await tester.tap(find.text('Device voice'));
+      await tester.pumpAndSettle();
+      expect(chosen(app), isNull);
     });
 
     testWidgets('fits large text on a small phone', (tester) async {
-      await open(tester, textScale: 2, size: const Size(320, 640));
+      await open(
+        tester,
+        present: {kitten},
+        textScale: 2,
+        size: const Size(320, 640),
+      );
+      await tester.ensureVisible(find.text('Kitten'));
+      await tester.tap(find.text('Kitten'));
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     });
   });

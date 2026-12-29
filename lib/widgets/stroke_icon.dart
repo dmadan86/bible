@@ -11,6 +11,12 @@ class StrokeIcon extends StatelessWidget {
   });
 
   static const back = '<path d="M15 5l-7 7 7 7"/>';
+  static const close = '<path d="M6 6l12 12M18 6L6 18"/>';
+  static const down = '<path d="M5 9l7 7 7-7"/>';
+  static const up = '<path d="M5 15l7-7 7 7"/>';
+  static const more = '<path d="M12 5v.01M12 12v.01M12 19v.01"/>';
+  static const device =
+      '<rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 17h12"/>';
   static const search =
       '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';
   static const bell =
