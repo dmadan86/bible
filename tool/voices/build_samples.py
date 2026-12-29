@@ -56,7 +56,6 @@ def model(pack, folder):
 
 PACKS = {
     'kristin': ('vits-piper-en_US-kristin-medium-int8', 1),
-    'norman': ('vits-piper-en_US-norman-medium-int8', 1),
     'kitten': ('kitten-nano-en-v0_8-int8', 4),
     'supertonic': ('sherpa-onnx-supertonic-3-tts-int8-2026-05-11', 10),
     'kokoro': ('kokoro-int8-en-v0_19', 1),

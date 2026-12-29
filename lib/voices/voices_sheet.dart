@@ -67,13 +67,18 @@ class _VoicesSheetState extends ConsumerState<VoicesSheet> {
       ref.read(adSourceProvider).available &&
       ref.read(adRulesProvider).asksForAd(pack);
 
-  Future<void> _watch(VoicePack pack) async {
+  /// The voice that was asked for, of each pack that is on its way.
+  final _wanted = <VoicePack, PackVoiceInfo>{};
+  bool _licences = false;
+
+  Future<void> _watch(VoicePack pack, PackVoiceInfo voice) async {
     if (_advertised != null) return;
     final tell = appMessenger(context);
     final source = ref.read(adSourceProvider);
     final rules = ref.read(adRulesProvider);
     setState(() {
       _advertised = pack;
+      _wanted[pack] = voice;
       _sample = null;
     });
     RewardResult result;
@@ -88,29 +93,80 @@ class _VoicesSheetState extends ConsumerState<VoicesSheet> {
     setState(() => _advertised = null);
     switch (result) {
       case RewardResult.earned:
-        await _download(pack);
+        await _download(pack, voice);
       case RewardResult.closed:
-        tell('Watch the ad to the end to download ${pack.name}.');
+        tell('Watch the ad to the end to download ${voice.name}.');
       case RewardResult.unavailable:
         // Not the reader's fault, so it does not cost them the voice.
-        tell('There is no ad right now, so ${pack.name} is free this time.');
-        await _download(pack);
+        tell('There is no ad right now, so ${voice.name} is free this time.');
+        await _download(pack, voice);
     }
   }
 
-  Future<void> _download(VoicePack pack) async {
+  Future<void> _download(VoicePack pack, PackVoiceInfo voice) async {
     final tell = appMessenger(context);
     final settings = ref.read(settingsProvider.notifier);
     final chosen = ref.read(settingsProvider).voice;
+    setState(() => _wanted[pack] = voice);
     if (!await ref.read(voicesProvider.notifier).download(pack)) {
-      return tell('${pack.name} could not be downloaded. Try again later.');
+      return tell('${voice.name} could not be downloaded. Try again later.');
     }
-    // One voice needs no choosing, unless another was chosen meanwhile.
-    if (pack.voices.length == 1 && mounted) {
-      if (ref.read(settingsProvider).voice == chosen) {
-        settings.setVoice('${VoiceChoice(pack, pack.voices.single)}');
+    // Who asks for a voice wants to hear it, unless another was chosen
+    // meanwhile.
+    if (mounted && ref.read(settingsProvider).voice == chosen) {
+      settings.setVoice('${VoiceChoice(pack, voice)}');
+    }
+  }
+
+  /// What stands at the end of the row of a voice that is not here yet.
+  Widget? _action(VoicePack pack, PackVoiceInfo voice, VoicesState voices) {
+    if (voices.ready.contains(pack)) return null;
+    if (voices.progress.containsKey(pack) || _advertised == pack) {
+      // The other voices of the pack arrive with this one.
+      if ((_wanted[pack] ?? pack.voices.first) != voice) return null;
+      if (_advertised == pack) return null;
+      return _TextAction(
+        label: 'Cancel',
+        spoken: 'Cancel ${voice.name}',
+        onTap: () => ref.read(voicesProvider.notifier).cancel(pack),
+      );
+    }
+    final ad = _asksForAd(pack);
+    final colors = AppColors.of(context);
+    void start() => ad ? _watch(pack, voice) : _download(pack, voice);
+    return Semantics(
+      button: true,
+      label:
+          '${ad ? 'Watch an ad to download' : 'Download'} ${voice.name}, '
+          '${pack.size}',
+      excludeSemantics: true,
+      onTap: start,
+      child: InkResponse(
+        onTap: start,
+        radius: 24,
+        child: SizedBox.square(
+          dimension: 48,
+          child: Center(
+            child: StrokeIcon(StrokeIcon.backup, color: colors.accent),
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _detail(VoicePack pack, PackVoiceInfo voice, VoicesState? voices) {
+    final kind = voice.female ? 'Female' : 'Male';
+    if (voices == null || voices.ready.contains(pack)) return kind;
+    if ((_wanted[pack] ?? pack.voices.first) == voice) {
+      if (_advertised == pack) return 'Getting the ad';
+      // All bytes are in; what is left is checking and unpacking them.
+      if (voices.progress[pack] case final part?) {
+        return part >= 1
+            ? 'Almost ready'
+            : 'Downloading, ${(part * 100).floor()}%';
       }
     }
+    return '$kind · ${pack.size}${_asksForAd(pack) ? ' · after an ad' : ''}';
   }
 
   @override
@@ -135,7 +191,7 @@ class _VoicesSheetState extends ConsumerState<VoicesSheet> {
         const SizedBox(height: 6),
         Text(
           'Hear a sample first. A voice you download works without a '
-          'connection, and what you listen to stays on this device.',
+          'connection.',
           style: _small(colors),
         ),
         const SizedBox(height: 16),
@@ -146,104 +202,88 @@ class _VoicesSheetState extends ConsumerState<VoicesSheet> {
               selected: current == null,
               onChoose: () => settings.setVoice(null),
             ),
-          ],
-        ),
-        for (final pack in VoicePack.all)
-          _Card(
-            key: ValueKey(pack.id),
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      container: true,
-                      header: true,
-                      child: Text(
-                        pack.name,
-                        style: AppType.sans(
-                          size: 16,
-                          weight: FontWeight.w600,
-                          color: colors.text,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text('English · ${pack.size}', style: _small(colors)),
-                    Text(pack.about, style: _small(colors)),
-                  ],
-                ),
-              ),
+            for (final pack in VoicePack.all)
               for (final voice in pack.voices)
                 _VoiceRow(
+                  key: ValueKey(pack.sampleOf(voice)),
                   name: voice.name,
+                  detail: _detail(pack, voice, voices),
                   selected: current == VoiceChoice(pack, voice),
                   onChoose: ready.contains(pack)
                       ? () => settings.setVoice('${VoiceChoice(pack, voice)}')
                       : null,
                   sampling: _sample == pack.sampleOf(voice),
                   onSample: () => _toggle(pack.sampleOf(voice)),
-                  sampleName: pack.voices.length == 1
-                      ? pack.name
-                      : '${pack.name}, ${voice.name}',
+                  action: voices == null ? null : _action(pack, voice, voices),
                 ),
-              if (voices != null)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 6, 14, 4),
-                  child: switch (voices.progress[pack]) {
-                    final part? => _Progress(
-                      pack: pack,
-                      part: part,
-                      onCancel: () =>
-                          ref.read(voicesProvider.notifier).cancel(pack),
-                    ),
-                    null when ready.contains(pack) => SheetButton(
-                      label: 'Delete ${pack.name}',
-                      onTap: () =>
-                          ref.read(voicesProvider.notifier).delete(pack),
-                    ),
-                    null when _advertised == pack => Text(
-                      'Getting the ad',
-                      style: _small(colors),
-                    ),
-                    null when _asksForAd(pack) => SheetButton(
-                      label: 'Watch an ad to download, ${pack.size}',
-                      primary: true,
-                      onTap: () => _watch(pack),
-                    ),
-                    null => SheetButton(
-                      label: 'Download ${pack.name}, ${pack.size}',
-                      primary: true,
-                      onTap: () => _download(pack),
-                    ),
-                  },
+          ],
+        ),
+        if (ready.isNotEmpty) ...[
+          Semantics(
+            header: true,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(0, 8, 0, 8),
+              child: Text(
+                'On this device',
+                style: AppType.sans(
+                  size: 16,
+                  weight: FontWeight.w600,
+                  color: colors.text,
                 ),
-              Semantics(
-                link: true,
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(14),
-                  onTap: () => launchUrl(
-                    Uri.parse(pack.licenceUrl),
-                    mode: LaunchMode.externalApplication,
-                  ).ignore(),
-                  child: Container(
-                    constraints: const BoxConstraints(minHeight: 48),
-                    alignment: Alignment.centerLeft,
-                    padding: const EdgeInsets.fromLTRB(14, 6, 14, 10),
-                    child: Text(
-                      'Licence: ${pack.licence}.',
-                      style: AppType.sans(
-                        size: 12,
-                        height: 1.35,
-                        color: colors.textMuted,
-                      ).copyWith(decoration: TextDecoration.underline),
-                    ),
+              ),
+            ),
+          ),
+          _Card(
+            children: [
+              for (final pack in VoicePack.all)
+                if (ready.contains(pack))
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(14, 8, 0, 8),
+                          child: _Lines(name: pack.name, detail: pack.size),
+                        ),
+                      ),
+                      _TextAction(
+                        label: 'Delete',
+                        spoken: 'Delete ${pack.name}',
+                        onTap: () =>
+                            ref.read(voicesProvider.notifier).delete(pack),
+                      ),
+                    ],
+                  ),
+            ],
+          ),
+        ],
+        SheetButton(
+          label: _licences ? 'Hide licences' : 'Licences',
+          onTap: () => setState(() => _licences = !_licences),
+        ),
+        if (_licences)
+          for (final pack in VoicePack.all)
+            Semantics(
+              link: true,
+              child: InkWell(
+                onTap: () => launchUrl(
+                  Uri.parse(pack.licenceUrl),
+                  mode: LaunchMode.externalApplication,
+                ).ignore(),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 48),
+                  alignment: Alignment.centerLeft,
+                  padding: const EdgeInsets.symmetric(vertical: 6),
+                  child: Text(
+                    '${pack.name}: ${pack.licence}.',
+                    style: AppType.sans(
+                      size: 12,
+                      height: 1.35,
+                      color: colors.textMuted,
+                    ).copyWith(decoration: TextDecoration.underline),
                   ),
                 ),
               ),
-            ],
-          ),
+            ),
       ],
     );
   }
@@ -253,7 +293,7 @@ TextStyle _small(AppColors colors) =>
     AppType.sans(size: 13, height: 1.35, color: colors.textMuted);
 
 class _Card extends StatelessWidget {
-  const _Card({required this.children, super.key});
+  const _Card({required this.children});
 
   final List<Widget> children;
 
@@ -277,19 +317,22 @@ class _VoiceRow extends StatelessWidget {
     required this.name,
     required this.selected,
     required this.onChoose,
+    this.detail,
     this.sampling = false,
     this.onSample,
-    this.sampleName = '',
+    this.action,
+    super.key,
   });
 
   final String name;
+  final String? detail;
   final bool selected;
 
   /// Null while the voice has not been downloaded.
   final VoidCallback? onChoose;
   final bool sampling;
   final VoidCallback? onSample;
-  final String sampleName;
+  final Widget? action;
 
   @override
   Widget build(BuildContext context) {
@@ -299,7 +342,7 @@ class _VoiceRow extends StatelessWidget {
         if (onSample != null)
           Semantics(
             button: true,
-            label: '${sampling ? 'Stop' : 'Hear'} $sampleName',
+            label: '${sampling ? 'Stop' : 'Hear'} $name',
             excludeSemantics: true,
             onTap: onSample,
             child: InkResponse(
@@ -330,12 +373,10 @@ class _VoiceRow extends StatelessWidget {
                 child: Row(
                   children: [
                     Expanded(
-                      child: Text(
-                        name,
-                        style: AppType.sans(
-                          size: 14.5,
-                          color: selected ? colors.accent : colors.text,
-                        ),
+                      child: _Lines(
+                        name: name,
+                        detail: detail,
+                        color: selected ? colors.accent : colors.text,
                       ),
                     ),
                     if (selected)
@@ -346,45 +387,68 @@ class _VoiceRow extends StatelessWidget {
             ),
           ),
         ),
+        ?action,
       ],
     );
   }
 }
 
-class _Progress extends StatelessWidget {
-  const _Progress({
-    required this.pack,
-    required this.part,
-    required this.onCancel,
-  });
+class _Lines extends StatelessWidget {
+  const _Lines({required this.name, this.detail, this.color});
 
-  final VoicePack pack;
-  final double part;
-  final VoidCallback onCancel;
+  final String name;
+  final String? detail;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    // All bytes are in; what is left is checking and unpacking them.
-    final text = part >= 1
-        ? 'Getting ${pack.name} ready'
-        : 'Downloading, ${(part * 100).floor()}%';
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: 8,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(text, style: AppType.sans(size: 13, color: colors.text)),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(2),
-          child: LinearProgressIndicator(
-            value: part >= 1 ? null : part,
-            minHeight: 3,
-            color: colors.accent,
-            backgroundColor: colors.track,
-          ),
+        Text(
+          name,
+          style: AppType.sans(size: 14.5, color: color ?? colors.text),
         ),
-        SheetButton(label: 'Cancel ${pack.name}', onTap: onCancel),
+        if (detail case final detail?) Text(detail, style: _small(colors)),
       ],
     );
   }
+}
+
+class _TextAction extends StatelessWidget {
+  const _TextAction({
+    required this.label,
+    required this.spoken,
+    required this.onTap,
+  });
+
+  final String label;
+  final String spoken;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    label: spoken,
+    excludeSemantics: true,
+    onTap: onTap,
+    child: InkWell(
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        child: Text(
+          label,
+          style: AppType.sans(
+            size: 14,
+            weight: FontWeight.w600,
+            color: AppColors.of(context).accent,
+          ),
+        ),
+      ),
+    ),
+  );
 }

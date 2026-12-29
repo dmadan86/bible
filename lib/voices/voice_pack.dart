@@ -21,10 +21,11 @@ class PackFile {
 /// A voice of a pack, by its number in the model.
 @immutable
 class PackVoiceInfo {
-  const PackVoiceInfo(this.number, this.name);
+  const PackVoiceInfo(this.number, this.name, {required this.female});
 
   final int number;
   final String name;
+  final bool female;
 }
 
 /// Voices that can be downloaded and then work without a connection.
@@ -33,7 +34,6 @@ class VoicePack {
   const VoicePack({
     required this.id,
     required this.name,
-    required this.about,
     required this.model,
     required this.files,
     required this.voices,
@@ -43,8 +43,9 @@ class VoicePack {
   });
 
   final String id;
+
+  /// All voices of the pack together, as they come and go as one.
   final String name;
-  final String about;
   final VoiceModel model;
   final List<PackFile> files;
   final List<PackVoiceInfo> voices;
@@ -81,7 +82,6 @@ class VoicePack {
     VoicePack(
       id: 'kristin',
       name: 'Kristin',
-      about: 'One voice. The smallest and quickest.',
       model: VoiceModel.piper,
       files: [
         PackFile(
@@ -92,36 +92,15 @@ class VoicePack {
               '98f82499644a1bb6fddb991fe6fa950c',
         ),
       ],
-      voices: [PackVoiceInfo(0, 'Kristin')],
+      voices: [PackVoiceInfo(0, 'Kristin', female: true)],
       licence: 'Public domain recordings, Piper voice by Bryce Beattie',
       licenceUrl:
           'https://huggingface.co/rhasspy/piper-voices/blob/main/'
           'en/en_US/kristin/medium/MODEL_CARD',
     ),
     VoicePack(
-      id: 'norman',
-      name: 'Norman',
-      about: 'One voice. As small and quick as Kristin.',
-      model: VoiceModel.piper,
-      files: [
-        PackFile(
-          '$_archives/vits-piper-en_US-norman-medium-int8.tar.bz2',
-          bytes: 20987233,
-          sha256:
-              'cb481a514bc213ccf3899391c0f27fdc'
-              'c4e4b814ec30496f28089a027b5aa01b',
-        ),
-      ],
-      voices: [PackVoiceInfo(0, 'Norman')],
-      licence: 'Public domain recordings, Piper voice by Bryce Beattie',
-      licenceUrl:
-          'https://huggingface.co/rhasspy/piper-voices/blob/main/'
-          'en/en_US/norman/medium/MODEL_CARD',
-    ),
-    VoicePack(
       id: 'kitten',
-      name: 'Kitten',
-      about: 'Four voices in a small download.',
+      name: 'Jasper, Bella, Bruno and Luna',
       model: VoiceModel.kitten,
       files: [
         PackFile(
@@ -147,10 +126,10 @@ class VoicePack {
         ),
       ],
       voices: [
-        PackVoiceInfo(0, 'Voice 1, middle'),
-        PackVoiceInfo(1, 'Voice 2, high'),
-        PackVoiceInfo(2, 'Voice 3, low'),
-        PackVoiceInfo(3, 'Voice 4, high'),
+        PackVoiceInfo(0, 'Jasper', female: false),
+        PackVoiceInfo(1, 'Bella', female: true),
+        PackVoiceInfo(2, 'Bruno', female: false),
+        PackVoiceInfo(3, 'Luna', female: true),
       ],
       licence: 'Apache License 2.0, KittenML',
       licenceUrl: 'https://huggingface.co/KittenML/kitten-tts-nano-0.8-int8',
@@ -158,7 +137,6 @@ class VoicePack {
     VoicePack(
       id: 'supertonic',
       name: 'Supertonic',
-      about: 'Ten voices with the clearest sound. A large download.',
       model: VoiceModel.supertonic,
       files: [
         PackFile(
@@ -212,16 +190,16 @@ class VoicePack {
         ),
       ],
       voices: [
-        PackVoiceInfo(0, 'Voice 1, high'),
-        PackVoiceInfo(1, 'Voice 2, high'),
-        PackVoiceInfo(2, 'Voice 3, high'),
-        PackVoiceInfo(3, 'Voice 4, high'),
-        PackVoiceInfo(4, 'Voice 5, middle'),
-        PackVoiceInfo(5, 'Voice 6, middle'),
-        PackVoiceInfo(6, 'Voice 7, low'),
-        PackVoiceInfo(7, 'Voice 8, low'),
-        PackVoiceInfo(8, 'Voice 9, low'),
-        PackVoiceInfo(9, 'Voice 10, low'),
+        PackVoiceInfo(0, 'Supertonic 1', female: true),
+        PackVoiceInfo(1, 'Supertonic 2', female: true),
+        PackVoiceInfo(2, 'Supertonic 3', female: true),
+        PackVoiceInfo(3, 'Supertonic 4', female: true),
+        PackVoiceInfo(4, 'Supertonic 5', female: true),
+        PackVoiceInfo(5, 'Supertonic 6', female: false),
+        PackVoiceInfo(6, 'Supertonic 7', female: false),
+        PackVoiceInfo(7, 'Supertonic 8', female: false),
+        PackVoiceInfo(8, 'Supertonic 9', female: false),
+        PackVoiceInfo(9, 'Supertonic 10', female: false),
       ],
       licence:
           'OpenRAIL-M, Supertone Inc. You may not use it to harm, deceive or '
@@ -233,7 +211,6 @@ class VoicePack {
     VoicePack(
       id: 'kokoro',
       name: 'Kokoro',
-      about: 'One voice. Slow, so expect pauses except on fast devices.',
       model: VoiceModel.kokoro,
       files: [
         PackFile(
@@ -244,7 +221,7 @@ class VoicePack {
               'e684e732aec91c0e860cd30e982c08bd',
         ),
       ],
-      voices: [PackVoiceInfo(0, 'Kokoro')],
+      voices: [PackVoiceInfo(0, 'Kokoro', female: true)],
       licence: 'Apache License 2.0, hexgrad',
       licenceUrl: 'https://huggingface.co/hexgrad/Kokoro-82M',
     ),
