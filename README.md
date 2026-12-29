@@ -130,6 +130,8 @@ The workflow runs in the GitHub environment `play-store`, which only `main` can 
 
 | Folder | Contents |
 | --- | --- |
+| `lib/account` | Signing in and the profile |
+| `lib/backend` | The only code that knows the account service |
 | `lib/bible` | Books, references and read-only access to the databases |
 | `lib/device` | Notifications, calendar and share sheet of the system |
 | `lib/home` | The home screen |

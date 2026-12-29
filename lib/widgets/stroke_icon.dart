@@ -10,6 +10,8 @@ class StrokeIcon extends StatelessWidget {
     super.key,
   });
 
+  static const person =
+      '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>';
   static const back = '<path d="M15 5l-7 7 7 7"/>';
   static const search =
       '<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>';

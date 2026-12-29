@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../account/account_screen.dart';
 import '../bible/book.dart';
 import '../home/home_screen.dart';
 import '../listen/listen_screen.dart';
@@ -39,6 +40,14 @@ final routerProvider = Provider<GoRouter>((ref) {
                     },
                   ),
                   routes: [
+                    if (destination == Destination.mine)
+                      GoRoute(
+                        path: 'account',
+                        pageBuilder: (context, state) => FadePage(
+                          key: state.pageKey,
+                          child: const AccountScreen(),
+                        ),
+                      ),
                     if (destination == Destination.home) ...[
                       GoRoute(
                         path: 'search',
