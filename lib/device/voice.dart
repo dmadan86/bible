@@ -64,7 +64,9 @@ class DeviceVoice implements Voice {
       IosTextToSpeechAudioMode.spokenAudio,
     );
     // The iPhone would fall asleep between two verses.
-    await _speech.autoStopSharedSession(false);
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await _speech.autoStopSharedSession(false);
+    }
     await WakelockPlus.enable();
     return true;
   }
