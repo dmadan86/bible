@@ -3,7 +3,7 @@ import 'package:flutter/painting.dart';
 import '../bible/book.dart';
 
 /// A part of a book that tells one story, with a picture in
-/// `assets/engravings` that lights up as it is read.
+/// `assets/scenes` that lights up as it is read.
 class Scene {
   const Scene(
     this.title, {
@@ -20,7 +20,7 @@ class Scene {
   final int last;
   final String picture;
 
-  /// Colour of the picture once it is lit.
+  /// Colour of its chapters.
   final Color color;
 
   int get chapterCount => last - first + 1;
@@ -73,7 +73,7 @@ class BookScenes {
           'God comes to stay',
           first: 25,
           last: 40,
-          picture: 'exodus-tablets',
+          picture: 'exodus-tabernacle',
           color: Color(0xFFF2B544),
         ),
       ],

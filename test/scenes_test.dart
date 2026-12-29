@@ -8,7 +8,7 @@ import 'package:bible_app/bible/reference.dart';
 import 'package:bible_app/listen/listen_controller.dart';
 import 'package:bible_app/progress/book_scenes.dart';
 import 'package:bible_app/progress/chapter_read.dart';
-import 'package:bible_app/progress/engraving.dart';
+import 'package:bible_app/progress/scene_picture.dart';
 import 'package:bible_app/progress/scenes_view.dart';
 import 'package:bible_app/reader/reader_controller.dart';
 import 'package:bible_app/theme/app_colors.dart';
@@ -62,12 +62,12 @@ void main() {
         List.generate(book.chapterCount, (i) => i + 1),
         reason: book.title,
       );
-      final sources = File('assets/engravings/SOURCES.md').readAsStringSync();
+      final sources = File('assets/scenes/SOURCES.md').readAsStringSync();
       for (final name in [
         found.picture,
         for (final scene in found.scenes) scene.picture,
       ]) {
-        expect(File('assets/engravings/$name.jpg').existsSync(), isTrue);
+        expect(File('assets/scenes/$name.jpg').existsSync(), isTrue);
         expect(sources, contains('`$name.jpg`'));
       }
     }
@@ -102,8 +102,8 @@ void main() {
     expect(find.bySemanticsLabel('Chapter 15, not read'), findsOneWidget);
     expect(find.bySemanticsLabel('Chapter 1, read'), findsNothing);
     final lit = {
-      for (final picture in tester.widgetList<Engraving>(
-        find.byType(Engraving),
+      for (final picture in tester.widgetList<ScenePicture>(
+        find.byType(ScenePicture),
       ))
         picture.name: picture.lit,
     };
@@ -193,11 +193,7 @@ void main() {
                     textDirection: TextDirection.ltr,
                     child: Theme(
                       data: ThemeData(extensions: [colors]),
-                      child: Engraving(
-                        scene.picture,
-                        color: scene.color,
-                        lit: 1,
-                      ),
+                      child: ScenePicture(scene.picture, lit: 1),
                     ),
                   ),
                 ),
@@ -207,7 +203,7 @@ void main() {
         );
         final pixels = await tester.runAsync(() async {
           await precacheImage(
-            AssetImage('assets/engravings/${scene.picture}.jpg'),
+            AssetImage('assets/scenes/${scene.picture}.jpg'),
             key.currentContext!,
           );
           await tester.pump();
@@ -228,7 +224,8 @@ void main() {
           }
         }
         final behind = light / (lines * 240);
-        final text = colors.textDim.computeLuminance();
+        final text = (colors.isDay ? AppColors.amber : colors).textDim
+            .computeLuminance();
         expect(
           (math.max(text, behind) + 0.05) / (math.min(text, behind) + 0.05),
           greaterThan(4.5),

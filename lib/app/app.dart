@@ -1,4 +1,3 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,22 +8,9 @@ import '../shell/destination.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../theme/glide.dart';
+import '../theme/system_bars.dart';
 import 'app_info.dart';
 import 'router.dart';
-
-/// System bars that belong to the app, whatever theme the system has.
-SystemUiOverlayStyle systemBars(AppColors colors) => SystemUiOverlayStyle(
-  statusBarColor: const Color(0x00000000),
-  statusBarIconBrightness: colors.isDay ? Brightness.dark : Brightness.light,
-  statusBarBrightness: colors.brightness,
-  systemNavigationBarColor: colors.isDay
-      ? colors.background
-      : const Color(0xFF000000),
-  systemNavigationBarIconBrightness: colors.isDay
-      ? Brightness.dark
-      : Brightness.light,
-  systemNavigationBarContrastEnforced: false,
-);
 
 /// Opens the verse of a reminder that was tapped.
 final _reminderOpener = Provider<void>((ref) {

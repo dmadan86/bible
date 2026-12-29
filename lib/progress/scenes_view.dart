@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,13 +9,14 @@ import '../bible/reference.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
 import '../theme/motion.dart';
+import '../theme/system_bars.dart';
 import '../widgets/round_button.dart';
 import '../widgets/stroke_icon.dart';
 import 'book_scenes.dart';
 import 'chapter_read.dart';
 import 'chapter_square.dart';
-import 'engraving.dart';
 import 'progress.dart';
+import 'scene_picture.dart';
 
 /// A book as a row of pictures that light up as its chapters are read.
 class ScenesView extends ConsumerStatefulWidget {
@@ -45,7 +47,7 @@ class _ScenesViewState extends ConsumerState<ScenesView> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
+    final onPicture = ScenePicture.colorsOf(context);
     final read = ref.watch(chaptersReadProvider);
     final book = widget.book;
     final progress = Progress.of([book], read);
@@ -63,7 +65,6 @@ class _ScenesViewState extends ConsumerState<ScenesView> {
       children: [
         _Picture(
           name: widget.scenes.picture,
-          color: const Color(0xFFF2D9A0),
           lit: 1,
           height: 350,
           top: Padding(
@@ -102,7 +103,7 @@ class _ScenesViewState extends ConsumerState<ScenesView> {
                     weight: FontWeight.w500,
                     height: 1.1,
                     letterSpacing: -0.6,
-                    color: colors.text,
+                    color: onPicture.text,
                   ),
                 ),
               ),
@@ -113,14 +114,14 @@ class _ScenesViewState extends ConsumerState<ScenesView> {
                 style: AppType.sans(
                   size: 14,
                   height: 1.4,
-                  color: colors.textDim,
+                  color: onPicture.textDim,
                 ),
               ),
             ],
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
           child: _MainButton(
             label: progress.whole == progress.chapters
                 ? 'Read again'
@@ -184,6 +185,7 @@ class _SceneTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
+    final onPicture = ScenePicture.colorsOf(context);
     final chapters = [
       for (var i = scene.first; i <= scene.last; i++) read[Reference(book, i)],
     ];
@@ -211,7 +213,6 @@ class _SceneTile extends StatelessWidget {
             onTap: onToggle,
             child: _Picture(
               name: scene.picture,
-              color: scene.color,
               lit: lit,
               height: open ? 215 : 170,
               child: Column(
@@ -223,7 +224,7 @@ class _SceneTile extends StatelessWidget {
                       size: 23,
                       weight: FontWeight.w500,
                       height: 1.25,
-                      color: colors.text,
+                      color: onPicture.text,
                     ),
                   ),
                   Text(
@@ -231,7 +232,7 @@ class _SceneTile extends StatelessWidget {
                     style: AppType.sans(
                       size: 14,
                       height: 1.4,
-                      color: colors.textDim,
+                      color: onPicture.textDim,
                     ),
                   ),
                 ],
@@ -274,7 +275,6 @@ class _SceneTile extends StatelessWidget {
 class _Picture extends StatelessWidget {
   const _Picture({
     required this.name,
-    required this.color,
     required this.lit,
     required this.height,
     required this.child,
@@ -282,7 +282,6 @@ class _Picture extends StatelessWidget {
   });
 
   final String name;
-  final Color color;
   final double lit;
 
   /// On a page 390 wide.
@@ -291,36 +290,43 @@ class _Picture extends StatelessWidget {
   final Widget? top;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, box) => AnimatedSize(
-      duration: Motion.of(context, Motion.page),
-      curve: Motion.curve,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: Engraving(name, color: color, lit: lit),
-          ),
-          ConstrainedBox(
-            constraints: BoxConstraints(
-              minWidth: box.maxWidth,
-              minHeight: height * math.max(1, box.maxWidth / 390 * 0.8),
-            ),
-            child: IntrinsicHeight(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  top ?? const SizedBox(height: 60),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
-                    child: child,
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
+  Widget build(BuildContext context) {
+    final colors = ScenePicture.colorsOf(context);
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: systemBars(colors),
+      child: Theme(
+        data: Theme.of(context).copyWith(extensions: [colors]),
+        child: LayoutBuilder(builder: _build),
       ),
+    );
+  }
+
+  Widget _build(BuildContext context, BoxConstraints box) => AnimatedSize(
+    duration: Motion.of(context, Motion.page),
+    curve: Motion.curve,
+    child: Stack(
+      children: [
+        Positioned.fill(child: ScenePicture(name, lit: lit)),
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: box.maxWidth,
+            minHeight: height * math.max(1, box.maxWidth / 390 * 0.8),
+          ),
+          child: IntrinsicHeight(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                top ?? const SizedBox(height: 60),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 12, 20, 14),
+                  child: child,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     ),
   );
 }
