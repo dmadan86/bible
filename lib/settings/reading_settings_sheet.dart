@@ -15,121 +15,144 @@ import 'settings.dart';
 Future<void> showReadingSettings(BuildContext context) =>
     showAppSheet(context, builder: (_) => const _ReadingSettings());
 
-class _ReadingSettings extends ConsumerWidget {
+class _ReadingSettings extends StatelessWidget {
   const _ReadingSettings();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.fromLTRB(20, 0, 20, 24),
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [ReadingChoices(), PrivacyChoices()],
+    ),
+  );
+}
+
+/// How the text looks and moves.
+class ReadingChoices extends ConsumerWidget {
+  const ReadingChoices({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = AppColors.of(context);
     final settings = ref.watch(settingsProvider);
     final controller = ref.read(settingsProvider.notifier);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const _Label('Moving through the text'),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SettingsLabel('Moving through the text'),
+        ChoiceChips(
+          values: ReadingMode.values,
+          selected: settings.readingMode,
+          label: (mode) => mode.label,
+          onSelected: controller.setReadingMode,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          settings.readingMode.description,
+          style: AppType.sans(size: 13, height: 1.35, color: colors.textMuted),
+        ),
+        const SettingsLabel('Text size'),
+        Row(
+          spacing: 8,
+          children: [
+            _SizeButton(
+              label: 'Smaller text',
+              size: 15,
+              onPressed: settings.textSize > Settings.minTextSize
+                  ? () => controller.setTextSize(settings.textSize - 1)
+                  : null,
+            ),
+            Semantics(
+              liveRegion: true,
+              label: 'Text size ${settings.textSize}',
+              excludeSemantics: true,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minWidth: 32),
+                child: Text(
+                  '${settings.textSize}',
+                  textAlign: TextAlign.center,
+                  style: AppType.sans(size: 15, color: colors.text),
+                ),
+              ),
+            ),
+            _SizeButton(
+              label: 'Larger text',
+              size: 22,
+              onPressed: settings.textSize < Settings.maxTextSize
+                  ? () => controller.setTextSize(settings.textSize + 1)
+                  : null,
+            ),
+          ],
+        ),
+        const SettingsLabel('Look'),
+        ChoiceChips(
+          values: Look.values,
+          selected: settings.look,
+          label: (look) => look.label,
+          onSelected: controller.setLook,
+        ),
+        const SettingsLabel('Accent'),
+        ChoiceChips(
+          values: AccentTheme.values,
+          selected: settings.accent,
+          label: (accent) => accent.label,
+          onSelected: controller.setAccent,
+        ),
+      ],
+    );
+  }
+}
+
+/// What the app may send, where there is a choice.
+class PrivacyChoices extends ConsumerWidget {
+  const PrivacyChoices({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = AppColors.of(context);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (ref.watch(crashReporterProvider).available) ...[
+          const SettingsLabel('Crash reports'),
           ChoiceChips(
-            values: ReadingMode.values,
-            selected: settings.readingMode,
-            label: (mode) => mode.label,
-            onSelected: controller.setReadingMode,
+            values: const [false, true],
+            selected: ref.watch(crashReportsProvider),
+            label: (on) => on ? 'Send' : "Don't send",
+            onSelected: (on) =>
+                ref.read(crashReportsProvider.notifier).agree(to: on).ignore(),
           ),
           const SizedBox(height: 8),
           Text(
-            settings.readingMode.description,
+            'When the app crashes, sends where in the app it happened and '
+            'the kind of device. Never your notes or what you read.',
             style: AppType.sans(
               size: 13,
               height: 1.35,
               color: colors.textMuted,
             ),
           ),
-          const _Label('Text size'),
-          Row(
-            spacing: 8,
-            children: [
-              _SizeButton(
-                label: 'Smaller text',
-                size: 15,
-                onPressed: settings.textSize > Settings.minTextSize
-                    ? () => controller.setTextSize(settings.textSize - 1)
-                    : null,
-              ),
-              Semantics(
-                liveRegion: true,
-                label: 'Text size ${settings.textSize}',
-                excludeSemantics: true,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minWidth: 32),
-                  child: Text(
-                    '${settings.textSize}',
-                    textAlign: TextAlign.center,
-                    style: AppType.sans(size: 15, color: colors.text),
-                  ),
-                ),
-              ),
-              _SizeButton(
-                label: 'Larger text',
-                size: 22,
-                onPressed: settings.textSize < Settings.maxTextSize
-                    ? () => controller.setTextSize(settings.textSize + 1)
-                    : null,
-              ),
-            ],
-          ),
-          const _Label('Look'),
-          ChoiceChips(
-            values: Look.values,
-            selected: settings.look,
-            label: (look) => look.label,
-            onSelected: controller.setLook,
-          ),
-          const _Label('Accent'),
-          ChoiceChips(
-            values: AccentTheme.values,
-            selected: settings.accent,
-            label: (accent) => accent.label,
-            onSelected: controller.setAccent,
-          ),
-          if (ref.watch(crashReporterProvider).available) ...[
-            const _Label('Crash reports'),
-            ChoiceChips(
-              values: const [false, true],
-              selected: ref.watch(crashReportsProvider),
-              label: (on) => on ? 'Send' : "Don't send",
-              onSelected: (on) => ref
-                  .read(crashReportsProvider.notifier)
-                  .agree(to: on)
-                  .ignore(),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              'When the app crashes, sends where in the app it happened and '
-              'the kind of device. Never your notes or what you read.',
-              style: AppType.sans(
-                size: 13,
-                height: 1.35,
-                color: colors.textMuted,
-              ),
-            ),
-          ],
-          if (ref.watch(adPrivacyChoicesProvider).value ?? false) ...[
-            const _Label('Ads'),
-            SheetButton(
-              label: 'Change your privacy choices',
-              onTap: () =>
-                  ref.read(adSourceProvider).showPrivacyChoices().ignore(),
-            ),
-          ],
         ],
-      ),
+        if (ref.watch(adPrivacyChoicesProvider).value ?? false) ...[
+          const SettingsLabel('Ads'),
+          SheetButton(
+            label: 'Change your privacy choices',
+            onTap: () =>
+                ref.read(adSourceProvider).showPrivacyChoices().ignore(),
+          ),
+        ],
+      ],
     );
   }
 }
 
-class _Label extends StatelessWidget {
-  const _Label(this.text);
+/// Stands over a group of settings.
+class SettingsLabel extends StatelessWidget {
+  const SettingsLabel(this.text, {super.key});
 
   final String text;
 

@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:bible_app/account/account.dart';
 import 'package:bible_app/account/account_screen.dart';
-import 'package:bible_app/shell/navigation_item.dart';
 import 'package:bible_app/user/user_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,9 +82,11 @@ Future<void> _open(
     user: user,
     overrides: [accountGatewayProvider.overrideWithValue(accounts)],
   );
-  await tester.tap(find.widgetWithText(NavigationItem, 'Mine'));
+  await tester.tap(find.bySemanticsLabel('Profile and settings').first);
   await tester.pumpAndSettle();
-  await tester.tap(find.bySemanticsLabel('Account'));
+  await tester.tap(
+    find.text(accounts.current == null ? 'Sign in' : 'See your profile'),
+  );
   await tester.pumpAndSettle();
 }
 
@@ -100,9 +101,10 @@ void main() {
     tester,
   ) async {
     await pumpApp(tester);
-    await tester.tap(find.widgetWithText(NavigationItem, 'Mine'));
+    await tester.tap(find.bySemanticsLabel('Profile and settings').first);
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel('Account'), findsNothing);
+    expect(find.text('Accent'), findsOneWidget);
+    expect(find.text('Sign in'), findsNothing);
   });
 
   testWidgets('a code by email signs in, and signing out ends it', (
@@ -144,6 +146,7 @@ void main() {
 
     await _open(tester, FakeAccounts()..ways = {});
     expect(find.textContaining('Continue with'), findsNothing);
+    expect(find.byType(TextField), findsNothing);
   });
 
   testWidgets('no connection is told, and can be tried again', (tester) async {

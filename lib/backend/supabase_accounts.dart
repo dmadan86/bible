@@ -37,17 +37,21 @@ class SupabaseAccounts implements AccountGateway {
   static const _googleApple = String.fromEnvironment('GOOGLE_LOGIN_IOS');
   static const _apple = bool.fromEnvironment('APPLE_LOGIN');
 
-  static SupabaseAccounts? fromBuild() => _address == ''
-      ? null
-      : SupabaseAccounts(
-          address: _address,
-          key: _publicKey,
-          ways: {
-            if (_googleServer != '' && (Platform.isAndroid || Platform.isIOS))
-              SignInWay.google,
-            if (_apple && Platform.isIOS) SignInWay.apple,
-          },
-        );
+  /// Needs a mail service that reaches everyone, so it is turned on by itself.
+  static const _email = bool.fromEnvironment('EMAIL_LOGIN');
+
+  static SupabaseAccounts? fromBuild() {
+    final ways = {
+      if (_googleServer != '' &&
+          (Platform.isAndroid || Platform.isIOS && _googleApple != ''))
+        SignInWay.google,
+      if (_apple && Platform.isIOS) SignInWay.apple,
+      if (_email) SignInWay.email,
+    };
+    return _address == '' || ways.isEmpty
+        ? null
+        : SupabaseAccounts(address: _address, key: _publicKey, ways: ways);
+  }
 
   final SupabaseClient _client;
   final SessionStore store;
@@ -113,6 +117,7 @@ class SupabaseAccounts implements AccountGateway {
     () => switch (way) {
       SignInWay.google => _google(),
       SignInWay.apple => _withApple(),
+      SignInWay.email => throw AccountProblem.other,
     },
   );
 

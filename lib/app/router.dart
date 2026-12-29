@@ -10,6 +10,8 @@ import '../progress/progress_screen.dart';
 import '../reader/reader_screen.dart';
 import '../screens/placeholder_screen.dart';
 import '../search/search_screen.dart';
+import '../settings/about_screens.dart';
+import '../settings/settings_screen.dart';
 import '../shell/app_shell.dart';
 import '../shell/destination.dart';
 import '../threads/thread_screen.dart';
@@ -40,13 +42,25 @@ final routerProvider = Provider<GoRouter>((ref) {
                     },
                   ),
                   routes: [
-                    if (destination == Destination.mine)
+                    if (destination case Destination.home || Destination.mine)
                       GoRoute(
-                        path: 'account',
+                        path: 'settings',
                         pageBuilder: (context, state) => FadePage(
                           key: state.pageKey,
-                          child: const AccountScreen(),
+                          child: SettingsScreen(from: destination),
                         ),
+                        routes: [
+                          for (final (path, page) in [
+                            ('account', AccountScreen(from: destination)),
+                            ('sources', SourcesScreen(from: destination)),
+                            ('privacy', PrivacyScreen(from: destination)),
+                          ])
+                            GoRoute(
+                              path: path,
+                              pageBuilder: (context, state) =>
+                                  FadePage(key: state.pageKey, child: page),
+                            ),
+                        ],
                       ),
                     if (destination == Destination.home) ...[
                       GoRoute(

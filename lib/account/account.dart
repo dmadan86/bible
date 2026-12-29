@@ -14,6 +14,9 @@ class Account {
   final String email;
   final String? name;
 
+  /// What to call them. Empty where nothing is known.
+  String get title => name ?? email;
+
   @override
   bool operator ==(Object other) =>
       other is Account &&
@@ -25,8 +28,7 @@ class Account {
   int get hashCode => Object.hash(id, email, name);
 }
 
-/// Ways to sign in besides a code by email.
-enum SignInWay { google, apple }
+enum SignInWay { google, apple, email }
 
 /// Why something about the account did not work, in words for the reader.
 enum AccountProblem implements Exception {
@@ -57,7 +59,8 @@ abstract interface class AccountGateway {
 
   Future<void> confirmCode(String email, String code);
 
-  /// Does nothing when the reader closes the window of Google or Apple.
+  /// For [SignInWay.google] and [SignInWay.apple]. Does nothing when the reader
+  /// closes their window.
   Future<void> signInWith(SignInWay way);
 
   /// Works without a connection too.

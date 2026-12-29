@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../account/settings_button.dart';
 import '../ads/home_ad.dart';
 import '../app/routes.dart';
 import '../bible/reference.dart';
@@ -140,6 +141,7 @@ class _Header extends StatelessWidget {
             shapes: StrokeIcon.bell,
             onTap: () => showReminders(context),
           ),
+          const SettingsButton(from: Destination.home),
         ],
       ),
     );

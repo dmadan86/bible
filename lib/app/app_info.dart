@@ -1,2 +1,5 @@
 /// The name of the app, as in the stores.
 const appName = 'Waves Bible';
+
+/// The same as in pubspec.yaml, which a test checks.
+const appVersion = '1.0.0';

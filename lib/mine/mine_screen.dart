@@ -2,8 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../account/account.dart';
-import '../app/routes.dart';
+import '../account/settings_button.dart';
 import '../bible/bible_database.dart';
 import '../bible/bible_providers.dart';
 import '../bible/reference.dart';
@@ -99,12 +98,6 @@ class _MineScreenState extends ConsumerState<MineScreen> {
                 child: ScreenTitle(
                   'Mine',
                   actions: [
-                    if (ref.watch(accountGatewayProvider) != null)
-                      RoundButton(
-                        label: 'Account',
-                        shapes: StrokeIcon.person,
-                        onTap: () => context.go(AppRoutes.account),
-                      ),
                     RoundButton(
                       label: 'Sort. ${order.label}',
                       shapes: StrokeIcon.sort,
@@ -115,6 +108,7 @@ class _MineScreenState extends ConsumerState<MineScreen> {
                       shapes: StrokeIcon.backup,
                       onTap: () => showBackup(context),
                     ),
+                    const SettingsButton(from: Destination.mine),
                   ],
                 ),
               ),

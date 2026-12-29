@@ -1,9 +1,12 @@
 import 'dart:math';
 
+import 'package:bible_app/app/router.dart';
+import 'package:bible_app/app/routes.dart';
 import 'package:bible_app/bible/book.dart';
 import 'package:bible_app/bible/reference.dart';
 import 'package:bible_app/reader/reader_controller.dart';
 import 'package:bible_app/reader/verse_block.dart';
+import 'package:bible_app/shell/destination.dart';
 import 'package:bible_app/shell/navigation_item.dart';
 import 'package:bible_app/theme/app_colors.dart';
 import 'package:bible_app/theme/section_colors.dart';
@@ -41,6 +44,17 @@ final _places = <String, _Open>{
     await _press(tester, 'Search');
     await tester.enterText(find.byType(EditableText), 'shepherd');
     await tester.pumpAndSettle(const Duration(seconds: 1));
+  },
+  'Settings': (tester, app) => _press(tester, 'Profile and settings'),
+  'Sources': (tester, app) async {
+    await _press(tester, 'Profile and settings');
+    app.read(routerProvider).go(AppRoutes.sources(Destination.home));
+    await tester.pumpAndSettle();
+  },
+  'Privacy policy': (tester, app) async {
+    await _press(tester, 'Profile and settings');
+    app.read(routerProvider).go(AppRoutes.privacy(Destination.home));
+    await tester.pumpAndSettle();
   },
   'Reminders': (tester, app) => _press(tester, 'Reminders'),
   'Thread': (tester, app) => _press(tester, RegExp('^One word')),

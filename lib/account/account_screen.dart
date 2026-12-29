@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart'
     show SignInWithAppleButton, SignInWithAppleButtonStyle;
 
+import '../app/routes.dart';
 import '../bible/book.dart';
 import '../progress/progress.dart';
 import '../shell/destination.dart';
@@ -14,52 +15,30 @@ import '../theme/app_type.dart';
 import '../user/verse_marks.dart';
 import '../widgets/app_message.dart';
 import '../widgets/app_sheet.dart';
-import '../widgets/round_button.dart';
 import '../widgets/sheet_parts.dart';
-import '../widgets/stroke_icon.dart';
+import '../widgets/side_page.dart';
 import 'account.dart';
+import 'account_avatar.dart';
 
 /// The profile of whoever is signed in, or the way to sign in.
 class AccountScreen extends ConsumerWidget {
-  const AccountScreen({super.key});
+  const AccountScreen({required this.from, super.key});
+
+  /// The tab it was opened from.
+  final Destination from;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final account = ref.watch(accountProvider);
-    return SafeArea(
-      bottom: false,
-      child: Align(
-        alignment: Alignment.topLeft,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 520),
-          child: ListView(
-            padding: EdgeInsets.only(
-              bottom: 30 + MediaQuery.paddingOf(context).bottom,
-            ),
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(12, 10, 20, 8),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: RoundButton(
-                    label: 'Back',
-                    shapes: StrokeIcon.back,
-                    onTap: () => context.go(Destination.mine.path),
-                  ),
-                ),
-              ),
-              if (!account.isLoading)
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: switch (account.value) {
-                    null => const _SignIn(),
-                    final account => _Profile(account),
-                  },
-                ),
-            ],
-          ),
-        ),
-      ),
+    return SidePage(
+      onBack: () => context.go(AppRoutes.settings(from)),
+      children: [
+        if (!account.isLoading)
+          switch (account.value) {
+            null => const _SignIn(),
+            final account => _Profile(account),
+          },
+      ],
     );
   }
 }
@@ -141,46 +120,6 @@ class _SignInState extends ConsumerState<_SignIn> {
               : 'We sent six digits to $sentTo.',
           style: _small(colors),
         ),
-        if (sentTo == null)
-          _Field(
-            // Each step has a field of its own, so the first is not reused.
-            key: const ValueKey('email'),
-            controller: _email,
-            label: 'Email',
-            keyboard: TextInputType.emailAddress,
-            hints: const [AutofillHints.email],
-            onDone: _send,
-          )
-        else
-          _Field(
-            key: const ValueKey('code'),
-            controller: _code,
-            label: 'Code',
-            keyboard: TextInputType.number,
-            hints: const [AutofillHints.oneTimeCode],
-            formatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(6),
-            ],
-            onDone: _confirm,
-          ),
-        if (_problem case final problem?)
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              problem.words,
-              style: AppType.sans(size: 14, height: 1.5, color: colors.text),
-            ),
-          ),
-        SheetButton(
-          label: _busy
-              ? 'One moment…'
-              : sentTo == null
-              ? 'Send me a code'
-              : 'Sign in',
-          primary: true,
-          onTap: sentTo == null ? _send : _confirm,
-        ),
         if (sentTo == null) ...[
           if (ways.contains(SignInWay.google))
             _GoogleButton(
@@ -196,12 +135,40 @@ class _SignInState extends ConsumerState<_SignIn> {
               borderRadius: const BorderRadius.all(Radius.circular(24)),
               onPressed: () => _try((a) => a.signInWith(SignInWay.apple)),
             ),
-          Text(
-            'Your highlights, bookmarks and notes stay on this device. '
-            'Mine has a backup for them.',
-            style: _small(colors),
-          ),
+          if (ways.contains(SignInWay.email)) ...[
+            _Field(
+              // Each step has a field of its own, so the first is not reused.
+              key: const ValueKey('email'),
+              controller: _email,
+              label: 'Email',
+              keyboard: TextInputType.emailAddress,
+              hints: const [AutofillHints.email],
+              onDone: _send,
+            ),
+            SheetButton(
+              label: _busy ? 'One moment…' : 'Send me a code',
+              primary: true,
+              onTap: _send,
+            ),
+          ],
         ] else ...[
+          _Field(
+            key: const ValueKey('code'),
+            controller: _code,
+            label: 'Code',
+            keyboard: TextInputType.number,
+            hints: const [AutofillHints.oneTimeCode],
+            formatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(6),
+            ],
+            onDone: _confirm,
+          ),
+          SheetButton(
+            label: _busy ? 'One moment…' : 'Sign in',
+            primary: true,
+            onTap: _confirm,
+          ),
           SheetButton(label: 'Send a new code', onTap: _send),
           SheetButton(
             label: 'Use another email',
@@ -211,6 +178,20 @@ class _SignInState extends ConsumerState<_SignIn> {
             }),
           ),
         ],
+        if (_problem case final problem?)
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              problem.words,
+              style: AppType.sans(size: 14, height: 1.5, color: colors.text),
+            ),
+          ),
+        if (sentTo == null)
+          Text(
+            'Your highlights, bookmarks and notes stay on this device. '
+            'The settings have a backup for them.',
+            style: _small(colors),
+          ),
       ],
     );
   }
@@ -330,7 +311,7 @@ class _Profile extends ConsumerWidget {
     final colors = AppColors.of(context);
     final marks = ref.watch(marksProvider).values;
     final read = Progress.of(Book.values, ref.watch(chaptersReadProvider));
-    final title = account.name ?? account.email;
+    final title = account.title;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 14,
@@ -338,19 +319,7 @@ class _Profile extends ConsumerWidget {
         Row(
           spacing: 16,
           children: [
-            if (title.isNotEmpty)
-              ExcludeSemantics(
-                child: CircleAvatar(
-                  radius: 32,
-                  backgroundColor: colors.accent,
-                  child: FittedBox(
-                    child: Text(
-                      title.characters.first.toUpperCase(),
-                      style: AppType.serif(size: 28, color: colors.onAccent),
-                    ),
-                  ),
-                ),
-              ),
+            if (title.isNotEmpty) AccountAvatar(account),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -388,8 +357,8 @@ class _Profile extends ConsumerWidget {
           ),
         ),
         Text(
-          'These stay on this device, also after you sign out. Mine has a '
-          'backup for them.',
+          'These stay on this device, also after you sign out. The settings '
+          'have a backup for them.',
           style: _small(colors),
         ),
         SheetButton(
