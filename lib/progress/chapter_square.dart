@@ -70,7 +70,11 @@ class ChapterSquare extends StatelessWidget {
                   style: AppType.sans(
                     size: 15,
                     weight: FontWeight.w500,
-                    color: whole ? const Color(0xFF111214) : colors.text,
+                    color: !whole
+                        ? colors.text
+                        : colors.isDay
+                        ? const Color(0xFFFFFFFF)
+                        : const Color(0xFF111214),
                   ),
                 ),
               ),

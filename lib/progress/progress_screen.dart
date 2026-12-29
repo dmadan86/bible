@@ -27,7 +27,7 @@ class ProgressScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final colors = AppColors.of(context);
-    final color = sectionColor(book.section);
+    final color = colors.ink(sectionColor(book.section));
     final read = ref.watch(chaptersReadProvider);
     final progress = Progress.of([book], read);
 

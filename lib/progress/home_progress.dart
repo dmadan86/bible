@@ -154,7 +154,7 @@ class _BookCard extends StatelessWidget {
                 children: [
                   ProgressRing(
                     part: progress.part,
-                    color: sectionColor(book.section),
+                    color: colors.ink(sectionColor(book.section)),
                     size: 24,
                   ),
                   Expanded(

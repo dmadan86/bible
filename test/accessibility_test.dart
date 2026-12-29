@@ -109,7 +109,12 @@ double _contrast(Color a, Color b) {
 
 void main() {
   test('text stands out from what is behind it', () {
-    for (final colors in [AppColors.amber, AppColors.green]) {
+    for (final colors in [
+      AppColors.amber,
+      AppColors.green,
+      AppColors.amberDay,
+      AppColors.greenDay,
+    ]) {
       for (final behind in [
         colors.background,
         colors.surface,
@@ -135,8 +140,20 @@ void main() {
           );
         }
       }
+      for (final color in MarkColor.values) {
+        // Signs, and a tick on top of them.
+        final ink = color.on(colors);
+        expect(_contrast(ink, colors.background), greaterThan(3));
+        expect(_contrast(colors.onAccent, ink), greaterThan(4.5));
+      }
       for (final section in Section.values) {
         final color = sectionColor(section);
+        if (colors.isDay) {
+          final ink = colors.ink(color);
+          expect(_contrast(ink, colors.background), greaterThan(4.5));
+          expect(_contrast(const Color(0xFFFFFFFF), ink), greaterThan(4.5));
+          continue;
+        }
         // Brighter than the list of books, for tinted surfaces.
         final tile = Color.alphaBlend(
           color.withValues(alpha: 0.26),

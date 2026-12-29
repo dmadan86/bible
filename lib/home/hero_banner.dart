@@ -132,61 +132,65 @@ class _BannerStyle {
     this.glow,
   });
 
-  factory _BannerStyle.of(AccentTheme accent, AppColors colors) =>
-      switch (accent) {
-        AccentTheme.amber => _BannerStyle(
-          background: colors.accent,
-          label: colors.onAccent,
-          body: colors.onAccent,
-          button: colors.onAccent,
-          onButton: colors.accent,
-          line: colors.onAccent,
-          node: colors.onAccent,
-          headline: (text) => Text(
-            text,
-            style: AppType.serif(
-              size: 30,
-              weight: FontWeight.w600,
-              height: 1.08,
-              color: colors.onAccent,
-            ),
+  factory _BannerStyle.of(
+    AccentTheme accent,
+    AppColors colors,
+  ) => switch (accent) {
+    AccentTheme.amber => _BannerStyle(
+      background: colors.cloth,
+      label: colors.onCloth,
+      body: colors.onCloth,
+      button: colors.onCloth,
+      onButton: colors.cloth,
+      line: colors.onCloth,
+      node: colors.onCloth,
+      headline: (text) => Text(
+        text,
+        style: AppType.serif(
+          size: 30,
+          weight: FontWeight.w600,
+          height: 1.08,
+          color: colors.onCloth,
+        ),
+      ),
+    ),
+    AccentTheme.green => _BannerStyle(
+      background: colors.isDay
+          ? const Color(0xFFEAF3E2)
+          : const Color(0xFF111411),
+      border: colors.isDay ? const Color(0xFFC4D8B6) : const Color(0xFF263322),
+      glow: colors.isDay ? const Color(0xFFCDE6BC) : const Color(0xFF213F15),
+      label: colors.accent,
+      body: colors.textDim,
+      button: colors.accent,
+      onButton: colors.onAccent,
+      line: colors.threadLine,
+      node: colors.accent,
+      headline: (text) {
+        // What follows the first comma stands on its own line, in green.
+        final comma = text.indexOf(', ') + 1;
+        return Text.rich(
+          TextSpan(
+            text: comma == 0 ? text : '${text.substring(0, comma)}\n',
+            children: [
+              if (comma > 0)
+                TextSpan(
+                  text: text.substring(comma + 1),
+                  style: TextStyle(color: colors.accent),
+                ),
+            ],
           ),
-        ),
-        AccentTheme.green => _BannerStyle(
-          background: const Color(0xFF111411),
-          border: const Color(0xFF263322),
-          glow: const Color(0xFF213F15),
-          label: colors.accent,
-          body: colors.textDim,
-          button: colors.accent,
-          onButton: colors.onAccent,
-          line: const Color(0xFF35523A),
-          node: colors.accent,
-          headline: (text) {
-            // What follows the first comma stands on its own line, in green.
-            final comma = text.indexOf(', ') + 1;
-            return Text.rich(
-              TextSpan(
-                text: comma == 0 ? text : '${text.substring(0, comma)}\n',
-                children: [
-                  if (comma > 0)
-                    TextSpan(
-                      text: text.substring(comma + 1),
-                      style: TextStyle(color: colors.accent),
-                    ),
-                ],
-              ),
-              style: AppType.sans(
-                size: 28,
-                weight: FontWeight.w600,
-                height: 1.12,
-                letterSpacing: -0.28,
-                color: colors.text,
-              ),
-            );
-          },
-        ),
-      };
+          style: AppType.sans(
+            size: 28,
+            weight: FontWeight.w600,
+            height: 1.12,
+            letterSpacing: -0.28,
+            color: colors.text,
+          ),
+        );
+      },
+    ),
+  };
 
   final Color background;
   final Color? border;

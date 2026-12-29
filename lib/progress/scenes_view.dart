@@ -255,7 +255,7 @@ class _SceneTile extends StatelessWidget {
                         ChapterSquare(
                           chapter: scene.first + i,
                           read: chapter,
-                          color: scene.color,
+                          color: colors.ink(scene.color),
                           round: true,
                           next: scene.first + i == next,
                           onTap: () => onChapter(scene.first + i),

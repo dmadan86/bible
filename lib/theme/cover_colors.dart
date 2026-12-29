@@ -11,7 +11,7 @@ class CoverColors {
     Section section,
     AppColors colors,
   ) => switch (section) {
-    Section.poetry => CoverColors(colors.accent, colors.onAccent),
+    Section.poetry => CoverColors(colors.cloth, colors.onCloth),
     Section.gospel => const CoverColors(Color(0xFF8E2B2B), Color(0xFFFBEDE2)),
     Section.prophet => const CoverColors(Color(0xFF1F5E5A), Color(0xFFE6F3EF)),
     Section.letter => const CoverColors(Color(0xFF2F3E8C), Color(0xFFE8ECFB)),

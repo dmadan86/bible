@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 
 /// Colours to choose from for a bookmark or a highlight. All of them stand out on the dark
-/// backgrounds, and carry a dark icon.
+/// backgrounds. By day they are darker.
 enum MarkColor {
   /// Follows the accent chosen for the app.
   accent('Theme colour', null),
@@ -32,9 +32,10 @@ enum MarkColor {
   /// Null for the accent, which is what a mark has without a colour.
   String? get stored => this == accent ? null : name;
 
-  Color on(AppColors colors) => _color ?? colors.accent;
+  Color on(AppColors colors) =>
+      _color == null ? colors.accent : colors.ink(_color);
 
-  /// Dark enough to read text on.
+  /// Close enough to the background to read text on.
   Color behindText(AppColors colors) => switch (_color) {
     null => colors.accentTint,
     final color => Color.alphaBlend(

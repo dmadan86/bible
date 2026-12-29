@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:bible_app/app/router.dart';
 import 'package:bible_app/app/routes.dart';
@@ -10,6 +11,7 @@ import 'package:bible_app/progress/chapter_read.dart';
 import 'package:bible_app/progress/engraving.dart';
 import 'package:bible_app/progress/scenes_view.dart';
 import 'package:bible_app/reader/reader_controller.dart';
+import 'package:bible_app/theme/app_colors.dart';
 import 'package:bible_app/user/user_database.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -162,62 +164,77 @@ void main() {
     });
   }
 
-  testWidgets('lit pictures leave the titles readable', (tester) async {
-    rootBundle.clear();
-    // Titles sit in the lower part. Behind them, light text needs a dark
-    // ground: 4.5 to 1 against the dimmer of its two greys.
-    const width = 390;
-    const height = 170;
-    const lines = 66;
-    for (final scene in BookScenes.of(Book.exodus)!.scenes) {
-      final key = GlobalKey();
-      await tester.pumpWidget(
-        Center(
-          child: RepaintBoundary(
-            key: key,
-            child: SizedBox(
-              width: width.toDouble(),
-              height: height.toDouble(),
-              child: MediaQuery(
-                data: const MediaQueryData(),
-                child: Directionality(
-                  textDirection: TextDirection.ltr,
-                  child: Engraving(scene.picture, color: scene.color, lit: 1),
+  for (final colors in [
+    AppColors.amber,
+    AppColors.green,
+    AppColors.amberDay,
+    AppColors.greenDay,
+  ]) {
+    testWidgets('lit pictures leave the titles readable, on '
+        '${colors.background}', (tester) async {
+      rootBundle.clear();
+      // Titles sit in the lower part. Behind them, text needs a calm
+      // ground: 4.5 to 1 for the fainter of its two colours.
+      const width = 390;
+      const height = 170;
+      const lines = 66;
+      for (final scene in BookScenes.of(Book.exodus)!.scenes) {
+        final key = GlobalKey();
+        await tester.pumpWidget(
+          Center(
+            child: RepaintBoundary(
+              key: key,
+              child: SizedBox(
+                width: width.toDouble(),
+                height: height.toDouble(),
+                child: MediaQuery(
+                  data: const MediaQueryData(),
+                  child: Directionality(
+                    textDirection: TextDirection.ltr,
+                    child: Theme(
+                      data: ThemeData(extensions: [colors]),
+                      child: Engraving(
+                        scene.picture,
+                        color: scene.color,
+                        lit: 1,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
           ),
-        ),
-      );
-      final pixels = await tester.runAsync(() async {
-        await precacheImage(
-          AssetImage('assets/engravings/${scene.picture}.jpg'),
-          key.currentContext!,
         );
-        await tester.pump();
-        final boundary =
-            key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
-        return (await boundary.toImage()).toByteData();
-      });
-      var light = 0.0;
-      for (var y = height - lines; y < height; y++) {
-        for (var x = 20; x < 260; x++) {
-          final at = (y * width + x) * 4;
-          light += Color.fromARGB(
-            255,
-            pixels!.getUint8(at),
-            pixels.getUint8(at + 1),
-            pixels.getUint8(at + 2),
-          ).computeLuminance();
+        final pixels = await tester.runAsync(() async {
+          await precacheImage(
+            AssetImage('assets/engravings/${scene.picture}.jpg'),
+            key.currentContext!,
+          );
+          await tester.pump();
+          final boundary =
+              key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+          return (await boundary.toImage()).toByteData();
+        });
+        var light = 0.0;
+        for (var y = height - lines; y < height; y++) {
+          for (var x = 20; x < 260; x++) {
+            final at = (y * width + x) * 4;
+            light += Color.fromARGB(
+              255,
+              pixels!.getUint8(at),
+              pixels.getUint8(at + 1),
+              pixels.getUint8(at + 2),
+            ).computeLuminance();
+          }
         }
+        final behind = light / (lines * 240);
+        final text = colors.textDim.computeLuminance();
+        expect(
+          (math.max(text, behind) + 0.05) / (math.min(text, behind) + 0.05),
+          greaterThan(4.5),
+          reason: scene.title,
+        );
       }
-      final behind = light / (lines * 240);
-      final text = const Color(0xFFC4C1B8).computeLuminance();
-      expect(
-        (text + 0.05) / (behind + 0.05),
-        greaterThan(4.5),
-        reason: scene.title,
-      );
-    }
-  });
+    });
+  }
 }

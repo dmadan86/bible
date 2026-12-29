@@ -190,7 +190,9 @@ class _SignInState extends ConsumerState<_SignIn> {
             SignInWithAppleButton(
               text: 'Continue with Apple',
               height: 48,
-              style: SignInWithAppleButtonStyle.white,
+              style: colors.isDay
+                  ? SignInWithAppleButtonStyle.black
+                  : SignInWithAppleButtonStyle.white,
               borderRadius: const BorderRadius.all(Radius.circular(24)),
               onPressed: () => _try((a) => a.signInWith(SignInWay.apple)),
             ),

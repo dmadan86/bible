@@ -78,6 +78,13 @@ class _ReadingSettings extends ConsumerWidget {
               ),
             ],
           ),
+          const _Label('Look'),
+          ChoiceChips(
+            values: Look.values,
+            selected: settings.look,
+            label: (look) => look.label,
+            onSelected: controller.setLook,
+          ),
           const _Label('Accent'),
           ChoiceChips(
             values: AccentTheme.values,

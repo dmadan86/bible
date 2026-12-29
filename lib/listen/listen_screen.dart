@@ -133,7 +133,9 @@ class _NightSky extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final background = AppColors.of(context).background;
+    final AppColors(:background, :isDay) = AppColors.of(context);
+    // By day the screen has the light of the theme.
+    if (isDay) return child;
     return Stack(
       fit: StackFit.expand,
       children: [

@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart' show ThemeMode;
 
 import '../theme/accent_theme.dart';
 import 'preference_store.dart';
@@ -16,6 +17,18 @@ enum ReadingMode {
 }
 
 /// How the list of marked verses is sorted.
+/// The night look is the design. Day is ink on paper.
+enum Look {
+  night('Night', ThemeMode.dark),
+  day('Day', ThemeMode.light),
+  device('Same as device', ThemeMode.system);
+
+  const Look(this.label, this.mode);
+
+  final String label;
+  final ThemeMode mode;
+}
+
 enum MineOrder {
   newest('Newest first'),
   oldest('Oldest first'),
@@ -30,6 +43,7 @@ enum MineOrder {
 class Settings {
   const Settings({
     this.accent = AccentTheme.amber,
+    this.look = Look.night,
     this.readingMode = ReadingMode.scroll,
     this.textSize = 16,
     this.translationId = 'kjv',
@@ -42,6 +56,7 @@ class Settings {
   static const maxTextSize = 28;
 
   final AccentTheme accent;
+  final Look look;
   final ReadingMode readingMode;
 
   /// Size of scripture, before the system text scale is applied.
@@ -57,6 +72,7 @@ class Settings {
 
   Settings copyWith({
     AccentTheme? accent,
+    Look? look,
     ReadingMode? readingMode,
     int? textSize,
     String? translationId,
@@ -66,6 +82,7 @@ class Settings {
   }) {
     return Settings(
       accent: accent ?? this.accent,
+      look: look ?? this.look,
       readingMode: readingMode ?? this.readingMode,
       textSize: textSize ?? this.textSize,
       translationId: translationId ?? this.translationId,
@@ -92,6 +109,7 @@ class SettingsController extends Notifier<Settings> {
       accent:
           AccentTheme.values.asNameMap()[store.read('accent')] ??
           defaults.accent,
+      look: Look.values.asNameMap()[store.read('look')] ?? defaults.look,
       readingMode:
           ReadingMode.values.asNameMap()[store.read('reading_mode')] ??
           defaults.readingMode,
@@ -113,6 +131,11 @@ class SettingsController extends Notifier<Settings> {
   void setAccent(AccentTheme accent) {
     state = state.copyWith(accent: accent);
     _store.write('accent', accent.name);
+  }
+
+  void setLook(Look look) {
+    state = state.copyWith(look: look);
+    _store.write('look', look.name);
   }
 
   void setReadingMode(ReadingMode mode) {
