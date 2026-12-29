@@ -68,7 +68,7 @@ class _VerseRow extends ConsumerWidget {
     final number = chapter.verses[position].number;
     final reference = Reference(place.book, place.chapter, number);
     final selected = ref.watch(
-      readerProvider.select((state) => state.selected == reference),
+      readerProvider.select((state) => state.verses.contains(reference)),
     );
     return SeenVerse(
       verse: reference,
@@ -98,7 +98,7 @@ class _VerseRow extends ConsumerWidget {
     final free =
         text.size.height -
         BarsScope.of(context).roomBelow(context) -
-        VerseActions.height;
+        VerseActions.heightOf(context);
     final hidden = bottom + VerseBlock.growth - free;
     if (hidden <= 0) return;
     final target = math.min(position.pixels + hidden, position.maxScrollExtent);

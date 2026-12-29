@@ -10,23 +10,28 @@ import '../widgets/app_sheet.dart';
 import '../widgets/bookmark_sign.dart';
 import '../widgets/sheet_parts.dart';
 
-/// Bookmarks [verse], if it isn't yet, and offers other looks for it.
+/// Bookmarks those of [verses] that aren't yet, and offers other looks for all
+/// of them. The sheet is called after [title].
 Future<void> showBookmark(
   BuildContext context,
   WidgetRef ref,
-  Reference verse,
-) {
-  if (!(ref.read(marksProvider)[verse]?.bookmarked ?? false)) {
-    ref.read(marksProvider.notifier).addBookmark(verse);
+  List<Reference> verses, {
+  required String title,
+}) {
+  for (final verse in verses) {
+    if (!(ref.read(marksProvider)[verse]?.bookmarked ?? false)) {
+      ref.read(marksProvider.notifier).addBookmark(verse);
+    }
   }
-  return showAppSheet(context, builder: (_) => _Bookmark(verse));
+  return showAppSheet(context, builder: (_) => _Bookmark(verses, title));
 }
 
 /// Saves with every change, so closing the sheet in any way loses nothing.
 class _Bookmark extends ConsumerStatefulWidget {
-  const _Bookmark(this.verse);
+  const _Bookmark(this.verses, this.title);
 
-  final Reference verse;
+  final List<Reference> verses;
+  final String title;
 
   @override
   ConsumerState<_Bookmark> createState() => _BookmarkState();
@@ -56,7 +61,13 @@ class _BookmarkState extends ConsumerState<_Bookmark> {
 
   void _choose(BookmarkLook look) {
     _own.clear();
-    ref.read(marksProvider.notifier).setBookmark(widget.verse, look);
+    _set(look);
+  }
+
+  void _set(BookmarkLook look) {
+    for (final verse in widget.verses) {
+      ref.read(marksProvider.notifier).setBookmark(verse, look);
+    }
   }
 
   void _type(String text) {
@@ -70,14 +81,17 @@ class _BookmarkState extends ConsumerState<_Bookmark> {
         selection: TextSelection.collapsed(offset: emoji.length),
       );
     }
-    ref.read(marksProvider.notifier).setBookmark(widget.verse, look);
+    _set(look);
   }
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
     final look = ref.watch(
-      marksProvider.select((marks) => marks[widget.verse]?.bookmark),
+      marksProvider.select((marks) {
+        final looks = {for (final v in widget.verses) marks[v]?.bookmark};
+        return looks.length == 1 ? looks.single : null;
+      }),
     );
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -86,11 +100,10 @@ class _BookmarkState extends ConsumerState<_Bookmark> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
-          SheetTitle('Bookmark on ${widget.verse.title}'),
+          SheetTitle('Bookmark on ${widget.title}'),
           BookmarkLooks(
             looks: [
-              for (final color in BookmarkColor.values)
-                BookmarkLook.color(color),
+              for (final color in MarkColor.values) BookmarkLook.color(color),
             ],
             selected: look,
             onSelected: _choose,
@@ -118,9 +131,13 @@ class _BookmarkState extends ConsumerState<_Bookmark> {
             onTap: () => Navigator.pop(context),
           ),
           SheetButton(
-            label: 'Remove bookmark',
+            label: widget.verses.length == 1
+                ? 'Remove bookmark'
+                : 'Remove bookmarks',
             onTap: () {
-              ref.read(marksProvider.notifier).removeBookmark(widget.verse);
+              for (final verse in widget.verses) {
+                ref.read(marksProvider.notifier).removeBookmark(verse);
+              }
               Navigator.pop(context);
             },
           ),

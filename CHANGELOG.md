@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Several verses can be selected at once, to highlight, bookmark, copy or share them together.
+- Six highlight colours. The buttons for a verse now have their names under them.
 - Compare shows the selected verse in every Bible on the device, one under the other, and steps from verse to verse.
 - Sign in to Waves Bible by a code sent by email, with Google or with Apple. Mine opens the profile, where the account can also be deleted. The app stays complete without one, and shows none of this until it is built with the address of the service.
 - The app is called Waves Bible, `app.waves.bible`. It installs next to test copies with the old name; a backup file carries your data over.

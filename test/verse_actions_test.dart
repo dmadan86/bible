@@ -6,6 +6,7 @@ import 'package:bible_app/bible/book.dart';
 import 'package:bible_app/bible/chapter.dart';
 import 'package:bible_app/bible/reference.dart';
 import 'package:bible_app/device/calendar.dart';
+import 'package:bible_app/reader/passage.dart';
 import 'package:bible_app/reader/reader_controller.dart';
 import 'package:bible_app/reader/verse_actions.dart';
 import 'package:bible_app/reader/verse_block.dart';
@@ -46,11 +47,16 @@ Future<ProviderContainer> selectVerse(
   return container;
 }
 
-Finder action(String label) => find.byWidgetPredicate(
-  (widget) => widget is Tooltip && widget.message == label,
+Finder action(String label) => find.descendant(
+  of: find.byType(VerseActions),
+  matching: find.byWidgetPredicate(
+    (widget) => widget is Semantics && widget.properties.label == label,
+  ),
 );
 
 Future<void> tapAction(WidgetTester tester, String label) async {
+  await tester.ensureVisible(action(label));
+  await tester.pumpAndSettle();
   await tester.tap(action(label));
   await tester.pumpAndSettle();
 }
@@ -62,23 +68,27 @@ VerseBlock block(WidgetTester tester, int number) => tester.widget(
 );
 
 void main() {
-  testWidgets('the bar has the eight actions of the design', (tester) async {
+  testWidgets('the panel has every action of the design, and Copy', (
+    tester,
+  ) async {
     final semantics = tester.ensureSemantics();
     final container = await selectVerse(tester);
     for (final label in [
-      'Highlight',
+      'Highlight, theme colour',
+      'Highlight, red',
+      'Copy',
+      'Share',
       'Note',
       'Compare',
-      'Study',
       'Bookmark',
       'Remind',
       'Add to calendar',
-      'Share',
+      'Study',
     ]) {
       expect(find.bySemanticsLabel(label), findsOneWidget, reason: label);
       final size = tester.getSize(action(label));
       expect(size.width, greaterThanOrEqualTo(44), reason: label);
-      expect(size.height, 48, reason: label);
+      expect(size.height, greaterThanOrEqualTo(48), reason: label);
     }
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
     container.read(readerProvider.notifier).toggleVerse(verse4);
@@ -163,7 +173,7 @@ void main() {
     final user = UserDatabase.memory();
     addTearDown(user.close);
     final container = await selectVerse(tester, user: user);
-    await tapAction(tester, 'Highlight');
+    await tapAction(tester, 'Highlight, theme colour');
     await tapAction(tester, 'Bookmark');
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
@@ -176,11 +186,105 @@ void main() {
 
     container.read(readerProvider.notifier).toggleVerse(verse4);
     await tester.pumpAndSettle();
-    await tapAction(tester, 'Highlight');
+    await tapAction(tester, 'Highlight, theme colour');
     await tapAction(tester, 'Bookmark');
     await tester.tap(find.text('Remove bookmark'));
     await tester.pumpAndSettle();
     expect(user.marks(), isEmpty);
+  });
+
+  testWidgets('several verses are highlighted, bookmarked and copied at once', (
+    tester,
+  ) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    final user = UserDatabase.memory();
+    addTearDown(user.close);
+    final app = await selectVerse(tester, user: user);
+    final reader = app.read(readerProvider.notifier);
+    const verse2 = Reference(Book.psalms, 23, 2);
+    const verse3 = Reference(Book.psalms, 23, 3);
+    reader
+      ..toggleVerse(verse2)
+      ..toggleVerse(verse3);
+    await tester.pumpAndSettle();
+    expect(find.text('Psalm 23:2–4'), findsOneWidget);
+    reader.toggleVerse(verse3);
+    await tester.pumpAndSettle();
+    expect(find.text('Psalm 23:2, 4'), findsOneWidget);
+
+    await tapAction(tester, 'Highlight, teal');
+    expect(user.marks().keys, {verse2, verse4});
+    expect(block(tester, 4).marks.highlight, MarkColor.teal);
+    await tapAction(tester, 'Highlight, blue');
+    expect(user.marks()[verse2]!.highlight, MarkColor.blue);
+    await tapAction(tester, 'Highlight, blue');
+    expect(user.marks(), isEmpty);
+
+    await tapAction(tester, 'Bookmark');
+    expect(find.text('Bookmark on Psalm 23:2, 4'), findsOneWidget);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(user.marks().keys, {verse2, verse4});
+
+    await tapAction(tester, 'Copy');
+    expect(copied, startsWith('He maketh me to lie down'));
+    expect(copied, contains('still waters.\nYea, though I walk'));
+    expect(copied, endsWith('they comfort me.\nPsalm 23:2, 4 (KJV)'));
+
+    await tapAction(tester, 'Clear selection');
+    expect(find.byType(VerseActions), findsNothing);
+  });
+
+  testWidgets('a verse in another chapter starts a new selection', (
+    tester,
+  ) async {
+    final app = await selectVerse(tester);
+    const other = Reference(Book.psalms, 24, 1);
+    app.read(readerProvider.notifier).toggleVerse(other);
+    expect(app.read(readerProvider).verses, [other]);
+  });
+
+  testWidgets('a passage too long to read as a picture is shared as text', (
+    tester,
+  ) async {
+    final device = FakeDevice();
+    final app = await selectVerse(tester, device: device);
+    app
+        .read(readerProvider.notifier)
+        .goTo(const Reference(Book.psalms, 119, 1));
+    for (var verse = 2; verse <= 20; verse++) {
+      app
+          .read(readerProvider.notifier)
+          .toggleVerse(Reference(Book.psalms, 119, verse));
+    }
+    await tester.pumpAndSettle();
+    await tapAction(tester, 'Share');
+    expect(find.text('Share picture'), findsNothing);
+    await tester.tap(find.text('Share text'));
+    await tester.pumpAndSettle();
+    expect(device.sharedTexts.single, endsWith('Psalm 119:1–20 (KJV)'));
+  });
+
+  testWidgets('the panel leaves room to read on a phone held sideways', (
+    tester,
+  ) async {
+    await selectVerse(tester, size: const Size(844, 390));
+    expect(tester.takeException(), isNull);
+    expect(find.text('Psalm 23:4'), findsNothing);
+    expect(action('Clear selection'), findsOneWidget);
+    expect(
+      tester.getSize(find.byType(VerseActions)).height,
+      lessThan(390 * 0.4),
+    );
   });
 
   testWidgets('a note is kept as it is typed, and can be deleted', (
@@ -324,15 +428,14 @@ void main() {
         }
       }
     }
+    final passage = Passage.of(bible, const [Reference(Book.esther, 8, 9)]);
+    expect(passage.verses.single.text, longest!.text);
+    expect(VerseCard.holds(passage), isTrue);
     await tester.pumpWidget(
       MaterialApp(
         theme: buildAppTheme(AppColors.amber),
         home: Center(
-          child: VerseCard(
-            place: const Reference(Book.esther, 8, 9),
-            verse: longest!,
-            translation: 'KJV',
-          ),
+          child: VerseCard(passage: passage, translation: 'KJV'),
         ),
       ),
     );

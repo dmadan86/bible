@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:bible_app/bible/book.dart';
 import 'package:bible_app/bible/reference.dart';
+import 'package:bible_app/user/bookmark.dart';
 import 'package:bible_app/user/user_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -71,7 +72,7 @@ void main() {
     final user = UserDatabase.open(path);
     addTearDown(user.close);
     expect(user.recentProgress(), [psalm]);
-    user.setHighlighted(const Reference(Book.psalms, 23, 4), true);
+    user.setHighlight(const Reference(Book.psalms, 23, 4), MarkColor.accent);
     expect(user.marks(), hasLength(1));
   });
 

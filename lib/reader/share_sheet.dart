@@ -5,23 +5,20 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../bible/chapter.dart';
-import '../bible/reference.dart';
 import '../device/sharing.dart';
 import '../widgets/app_message.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/sheet_parts.dart';
+import 'passage.dart';
 import 'verse_card.dart';
 
 Future<void> showShare(
   BuildContext context, {
-  required Reference place,
-  required Verse verse,
+  required Passage passage,
   required String translation,
 }) => showAppSheet(
   context,
-  builder: (_) =>
-      _Share(VerseCard(place: place, verse: verse, translation: translation)),
+  builder: (_) => _Share(VerseCard(passage: passage, translation: translation)),
 );
 
 class _Share extends ConsumerStatefulWidget {
@@ -36,9 +33,9 @@ class _Share extends ConsumerStatefulWidget {
 class _ShareState extends ConsumerState<_Share> {
   final _picture = GlobalKey();
 
-  String get _text =>
-      '${widget.card.verse.text}\n'
-      '${widget.card.place.title} (${widget.card.translation})';
+  String get _title => widget.card.passage.title;
+
+  String get _text => widget.card.passage.signed(widget.card.translation);
 
   Future<void> _share(
     BuildContext button,
@@ -64,7 +61,7 @@ class _ShareState extends ConsumerState<_Share> {
     } finally {
       image.dispose();
     }
-    final name = widget.card.place.title.replaceAll(RegExp('[ :]'), '-');
+    final name = _title.replaceAll(RegExp('[ :,–]+'), '-');
     await sharing.image(
       data!.buffer.asUint8List(),
       name: '$name.png',
@@ -74,6 +71,8 @@ class _ShareState extends ConsumerState<_Share> {
 
   @override
   Widget build(BuildContext context) {
+    // A long passage would be too small to read as a picture.
+    final picture = VerseCard.holds(widget.card.passage);
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
       child: Column(
@@ -81,31 +80,33 @@ class _ShareState extends ConsumerState<_Share> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 10,
         children: [
-          SheetTitle('Share ${widget.card.place.title}'),
-          Center(
-            child: Semantics(
-              label: 'Picture of ${widget.card.place.title}',
-              image: true,
-              excludeSemantics: true,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 260),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: FittedBox(
-                    child: RepaintBoundary(key: _picture, child: widget.card),
+          SheetTitle('Share $_title'),
+          if (picture)
+            Center(
+              child: Semantics(
+                label: 'Picture of $_title',
+                image: true,
+                excludeSemantics: true,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 260),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: FittedBox(
+                      child: RepaintBoundary(key: _picture, child: widget.card),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
           const SizedBox(height: 4),
-          Builder(
-            builder: (button) => SheetButton(
-              label: 'Share picture',
-              primary: true,
-              onTap: () => _share(button, _sendPicture),
+          if (picture)
+            Builder(
+              builder: (button) => SheetButton(
+                label: 'Share picture',
+                primary: true,
+                onTap: () => _share(button, _sendPicture),
+              ),
             ),
-          ),
           Builder(
             builder: (button) => SheetButton(
               label: 'Share text',

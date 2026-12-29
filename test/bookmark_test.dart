@@ -17,7 +17,7 @@ const other = Reference(Book.psalms, 23, 1);
 void main() {
   test('a look is stored and read back', () {
     for (final look in [
-      for (final color in BookmarkColor.values) BookmarkLook.color(color),
+      for (final color in MarkColor.values) BookmarkLook.color(color),
       for (final text in ['🙏', '❤️', '👨‍👩‍👧‍👦', '✝️', 'M'])
         BookmarkLook.lastCharacterOf(text)!,
     ]) {
@@ -35,7 +35,7 @@ void main() {
     }
 
     for (final colors in [AppColors.amber, AppColors.green]) {
-      for (final color in BookmarkColor.values) {
+      for (final color in MarkColor.values) {
         for (final ground in [
           colors.background,
           colors.surface,
@@ -78,7 +78,7 @@ void main() {
   }
 
   final button = find.byWidgetPredicate(
-    (widget) => widget is Tooltip && widget.message == 'Bookmark',
+    (widget) => widget is Semantics && widget.properties.label == 'Bookmark',
   );
 
   testWidgets('a bookmark gets a colour, an emoji, or anything typed', (
@@ -93,7 +93,7 @@ void main() {
     expect(look(), BookmarkLook.plain);
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await tap(tester, find.bySemanticsLabel('Blue'));
-    expect(look(), const BookmarkLook.color(BookmarkColor.blue));
+    expect(look(), const BookmarkLook.color(MarkColor.blue));
     await tap(tester, find.bySemanticsLabel('🔥'));
     expect(look()!.emoji, '🔥');
     await tester.enterText(find.byType(TextField), '🔥🌿');

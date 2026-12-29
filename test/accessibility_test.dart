@@ -7,6 +7,7 @@ import 'package:bible_app/reader/verse_block.dart';
 import 'package:bible_app/shell/navigation_item.dart';
 import 'package:bible_app/theme/app_colors.dart';
 import 'package:bible_app/theme/section_colors.dart';
+import 'package:bible_app/user/bookmark.dart';
 import 'package:bible_app/user/user_database.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -83,7 +84,7 @@ final _places = <String, _Open>{
 UserDatabase _user() {
   final user = UserDatabase.memory()
     ..recordProgress(const Reference(Book.psalms, 23))
-    ..setHighlighted(_verse, true)
+    ..setHighlight(_verse, MarkColor.accent)
     ..setNote(const Reference(Book.john, 3, 16), 'Learn this');
   addTearDown(user.close);
   return user;
@@ -125,6 +126,15 @@ void main() {
         }
       }
       expect(_contrast(colors.onAccent, colors.accent), greaterThan(4.5));
+      for (final color in MarkColor.highlighters) {
+        for (final text in [colors.text, colors.textDim, colors.textMuted]) {
+          expect(
+            _contrast(text, color.behindText(colors)),
+            greaterThan(4.5),
+            reason: color.name,
+          );
+        }
+      }
       for (final section in Section.values) {
         final color = sectionColor(section);
         // Brighter than the list of books, for tinted surfaces.
@@ -153,7 +163,7 @@ void main() {
     final spoken = _spoken(tester);
     int at(String start) => spoken.indexWhere((line) => line.startsWith(start));
     expect(at('Reading settings'), isNonNegative);
-    expect(at('Highlight'), greaterThan(at('Reading settings')));
+    expect(at('Copy'), greaterThan(at('Reading settings')));
     expect(at('Verse '), greaterThan(at('Share')));
     handle.dispose();
   });
