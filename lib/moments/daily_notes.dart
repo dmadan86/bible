@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -104,8 +106,34 @@ class DailyNotesController extends Notifier<DailyTimes> {
   }
 
   Future<void> _plan() async {
+    final basis = _basis();
     final notes = state.any ? await _coming() : const <VerseNote>[];
     await ref.read(notificationsProvider).planVerses(notes);
+    ref.read(preferenceStoreProvider).write(_plannedKey, basis);
+  }
+
+  static const _plannedKey = 'daily_planned';
+
+  /// Everything the plan depends on.
+  String _basis() {
+    final now = ref.read(clockProvider)();
+    return [
+      now.year,
+      now.month,
+      now.day,
+      now.timeZoneOffset.inMinutes,
+      state.morning,
+      state.evening,
+      ref.read(settingsProvider).translationId,
+    ].join(' ');
+  }
+
+  /// Plans unless that was done today already. Handing dozens of verses to the
+  /// system takes a phone long enough to notice.
+  Future<void> refresh() async {
+    if (!state.any) return;
+    if (ref.read(preferenceStoreProvider).read(_plannedKey) == _basis()) return;
+    await plan();
   }
 
   Future<List<VerseNote>> _coming() async {
@@ -154,13 +182,19 @@ final dailyNotesProvider = NotifierProvider<DailyNotesController, DailyTimes>(
 
 /// Keeps the coming notifications up to date while the app is used.
 final dailyNotesPlanner = Provider<void>((ref) {
+  Timer? wait;
   void plan() {
     if (!ref.read(dailyNotesProvider).any) return;
-    // Next time the app is opened there is another chance.
-    ref.read(dailyNotesProvider.notifier).plan().ignore();
+    wait?.cancel();
+    // Not while the app is opening or a page is being turned.
+    wait = Timer(const Duration(seconds: 5), () {
+      // Next time the app is opened there is another chance.
+      ref.read(dailyNotesProvider.notifier).refresh().ignore();
+    });
   }
 
   ref
+    ..onDispose(() => wait?.cancel())
     ..listen(visitProvider, (_, _) => plan(), fireImmediately: true)
     ..listen(settingsProvider.select((s) => s.translationId), (_, _) => plan());
 });

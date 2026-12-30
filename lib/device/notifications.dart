@@ -151,8 +151,11 @@ class DeviceNotifications implements Notifications {
   Future<void> planVerses(List<VerseNote> notes) async {
     await _ready;
     // They have the first numbers. Those of reminders are random and large.
-    for (var id = 0; id < DailyNotesController.most; id++) {
-      await _plugin.cancel(id: id);
+    // A new one takes the place of an old one with the same number.
+    for (final old in await _plugin.pendingNotificationRequests()) {
+      if (old.id >= notes.length && old.id < DailyNotesController.most) {
+        await _plugin.cancel(id: old.id);
+      }
     }
     for (final (id, note) in notes.indexed) {
       await _plugin.zonedSchedule(

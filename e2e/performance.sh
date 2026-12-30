@@ -32,8 +32,15 @@ for _ in 1 2 3 4 5; do
   sleep 4
 done
 typical="$(printf '%s\n' "${starts[@]}" | sort -n | sed -n 3p)"
-memory_kb="$(adb shell dumpsys meminfo "$app_id" | tr -d '\r' |
-  sed -n 's/.*TOTAL PSS: *\([0-9]*\).*/\1/p' | head -1)"
+# On a new emulator Google Play services may start again and take the app along.
+for _ in 1 2 3; do
+  adb shell dumpsys meminfo "$app_id" | tr -d '\r' > "$report/last-memory.txt"
+  memory_kb="$(sed -n 's/.*TOTAL PSS: *\([0-9]*\).*/\1/p' "$report/last-memory.txt" | head -1)"
+  [ -n "$memory_kb" ] && break
+  head -3 "$report/last-memory.txt" >&2
+  start_ms >/dev/null
+  sleep 8
+done
 if [ -z "$first" ] || [ -z "$typical" ] || [ -z "$memory_kb" ]; then
   echo "The start time or the memory could not be read." >&2
   echo "first: $first, middle: $typical, memory: $memory_kb. The last start said:" >&2
