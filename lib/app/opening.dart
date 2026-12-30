@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math';
-import 'dart:ui' as ui;
 
 import 'package:flutter/widgets.dart';
 
@@ -172,8 +171,9 @@ class OpeningPicture extends StatelessWidget {
   }
 }
 
-/// Lights that drift over each other at the top. They are plain gradients, as
-/// blurring a whole screen on every frame is too much for older phones.
+/// Lights that drift over each other at the top. Each is a blurred circle, which
+/// a graphics chip works out directly. A gradient with many steps showed thin
+/// rings on some of them, and blurring the whole screen is slow.
 class _Dawn extends CustomPainter {
   _Dawn(this.time) : super(repaint: time);
 
@@ -192,22 +192,15 @@ class _Dawn extends CustomPainter {
     (196.0, Color(0xFF8A6422)),
   ];
 
-  /// Falls off like a soft bell, in steps small enough that no ring is seen.
-  static final _fall = [
-    for (var i = 0; i <= 16; i++) pow(cos(pi / 2 * i / 16), 2.6).toDouble(),
-  ];
-  static final _stops = [for (var i = 0; i <= 16; i++) i / 16];
-
   void _light(Canvas canvas, Offset at, double radius, Color color) {
     canvas.drawCircle(
       at,
-      radius,
+      radius * 0.42,
       Paint()
+        ..color = color
         // Other ways to mix light make a graphics chip copy the picture first.
         ..blendMode = BlendMode.plus
-        ..shader = ui.Gradient.radial(at, radius, [
-          for (final part in _fall) color.withValues(alpha: color.a * part),
-        ], _stops),
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, radius * 0.24),
     );
   }
 
