@@ -13,9 +13,10 @@ name: Home remembers what was read and leads on from it
 # A chapter counts as read after two seconds.
 - evalScript: ${var until = Date.now() + 4000; while (Date.now() < until) {}}
 - tapOn: 'Home'
-- extendedWaitUntil:
-    visible: 'Psalm 91, 91 of 150'
-    timeout: 20000
+# Home is where it was left, which is below what was read.
+- scrollUntilVisible:
+    element: 'Psalm 91, 91 of 150'
+    direction: UP
 - scrollUntilVisible:
     element: 'Because you read Psalm 91'
     direction: DOWN
@@ -23,5 +24,8 @@ name: Home remembers what was read and leads on from it
 - stopApp
 - launchApp
 - extendedWaitUntil:
-    visible: 'Psalm 91, 91 of 150'
+    visible: 'Verse (of the day|for tonight).*'
     timeout: 180000
+- scrollUntilVisible:
+    element: 'Psalm 91, 91 of 150'
+    direction: DOWN

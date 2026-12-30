@@ -32,6 +32,7 @@ class HomeScreen extends ConsumerWidget {
     final collections = ref.watch(collectionsProvider).value ?? const [];
     final recent = ref.watch(continueReadingProvider);
     final related = ref.watch(relatedProvider).value;
+    final hasMoments = ref.watch(momentsProvider).hasValue;
     final topTen = ref.watch(topTenProvider);
     final accent = ref.watch(settingsProvider.select((s) => s.accent));
 
@@ -55,10 +56,14 @@ class HomeScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 30,
                     children: [
-                      if (ref.watch(momentsProvider).hasValue) ...[
-                        const DailyCard(),
-                        const TopicShelf(),
-                      ],
+                      if (hasMoments) const DailyCard(),
+                      if (recent.isNotEmpty)
+                        Shelf(
+                          title: 'Pick up where you left off',
+                          covers: recent,
+                          onOpen: (cover) => open(cover.openAt),
+                        ),
+                      if (hasMoments) const TopicShelf(),
                       if (threads.isNotEmpty)
                         SidewaysRow(
                           children: [
@@ -70,12 +75,6 @@ class HomeScreen extends ConsumerWidget {
                                     context.go(AppRoutes.thread(thread.id)),
                               ),
                           ],
-                        ),
-                      if (recent.isNotEmpty)
-                        Shelf(
-                          title: 'Pick up where you left off',
-                          covers: recent,
-                          onOpen: (cover) => open(cover.openAt),
                         ),
                       for (final collection in collections)
                         Shelf(

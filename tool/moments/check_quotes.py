@@ -1,6 +1,6 @@
 """Checks that every quote in assets/content/moments.json is in its book.
 
-Usage: python -I tool/moments/check_quotes.py <folder>, where the folder has
+Usage: python -I tool/moments/check_quotes.py, when build/moments has
 
   fc.epub  https://archive.org/download/FaithsChequebook/FaithsChequebook-CharlesSpurgeon.epub
   me.json  m_e.json of https://github.com/russianryebread/morning-and-evening
@@ -34,7 +34,7 @@ def letters(text):
     return re.sub(r'[^a-z]', '', html.unescape(text).lower())
 
 
-folder = Path(sys.argv[1])
+folder = Path('build/moments')
 for name, checksum in CHECKSUMS.items():
     if hashlib.sha256((folder / name).read_bytes()).hexdigest() != checksum:
         sys.exit(f'{name} is not the file that was quoted from.')
