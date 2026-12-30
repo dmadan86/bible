@@ -7,7 +7,7 @@ name: A highlight and a note survive a restart
     visible: 'Verse 1\. The LORD is my shepherd.*'
     timeout: 180000
 - tapOn: 'Verse 4\. Yea.*'
-- tapOn: 'Highlight'
+- tapOn: 'Highlight, theme colour'
 - tapOn: 'Note'
 - inputText: 'He becomes thou'
 - tapOn: 'Done'

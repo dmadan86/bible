@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../account/settings_button.dart';
 import '../bible/bible_database.dart';
 import '../bible/bible_providers.dart';
 import '../bible/reference.dart';
@@ -107,6 +108,7 @@ class _MineScreenState extends ConsumerState<MineScreen> {
                       shapes: StrokeIcon.backup,
                       onTap: () => showBackup(context),
                     ),
+                    const SettingsButton(from: Destination.mine),
                   ],
                 ),
               ),
@@ -173,7 +175,8 @@ class _MineScreenState extends ConsumerState<MineScreen> {
                             'This verse is not in this translation.',
                         maxLines: 3,
                         signs: [
-                          if (marks.highlighted) _sign(StrokeIcon.pencil),
+                          if (marks.highlight case final color?)
+                            _sign(StrokeIcon.pencil, color),
                           if (marks.bookmark case final look?)
                             BookmarkSign(look, size: 13),
                           if (marks.hasNote) _sign(StrokeIcon.note),
@@ -181,7 +184,7 @@ class _MineScreenState extends ConsumerState<MineScreen> {
                         note: marks.note,
                         spoken: [
                           if (date != null) '$date.',
-                          if (marks.highlighted) 'Highlighted.',
+                          ?marks.spokenHighlight,
                           ?marks.spokenBookmark,
                           if (marks.hasNote) 'Note: ${marks.note}',
                         ].join(' '),
@@ -197,8 +200,8 @@ class _MineScreenState extends ConsumerState<MineScreen> {
     );
   }
 
-  Widget _sign(String shapes) =>
-      StrokeIcon(shapes, size: 13, color: AppColors.of(context).accent);
+  Widget _sign(String shapes, [MarkColor color = MarkColor.accent]) =>
+      StrokeIcon(shapes, size: 13, color: color.on(AppColors.of(context)));
 
   /// The looks in use: colours first, then emoji, each in a fixed order.
   static List<BookmarkLook> _looksIn(Iterable<VerseMarks> marks) =>

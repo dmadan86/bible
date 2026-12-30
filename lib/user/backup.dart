@@ -23,7 +23,7 @@ class SavedMark {
   final int added;
   final int changed;
 
-  /// The look of a bookmark or the text of a note.
+  /// The colour of a highlight, the look of a bookmark or the text of a note.
   final String? value;
 }
 
@@ -73,7 +73,7 @@ class Backup {
         'format': _format,
         'version': _version,
         'made': now.toUtc().toIso8601String(),
-        'highlights': rows(highlights),
+        'highlights': rows(highlights, 'color'),
         'bookmarks': rows(bookmarks, 'look'),
         'notes': rows(notes, 'text'),
         'reading_places': rows(progress),
@@ -134,7 +134,15 @@ class Backup {
     ];
 
     return Backup(
-      highlights: marks('highlights'),
+      highlights: [
+        for (final mark in marks('highlights', valueName: 'color'))
+          SavedMark(
+            mark.place,
+            added: mark.added,
+            changed: mark.changed,
+            value: MarkColor.parse(mark.value).stored,
+          ),
+      ],
       bookmarks: [
         for (final mark in marks('bookmarks', valueName: 'look'))
           SavedMark(

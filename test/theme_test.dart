@@ -12,9 +12,13 @@ double contrast(Color a, Color b) {
 }
 
 void main() {
-  for (final theme in AccentTheme.values) {
-    test('${theme.name}: text colours reach 4.5:1 where they are used', () {
-      final c = theme.colors;
+  for (final (name, c) in [
+    for (final theme in AccentTheme.values) ...[
+      ('${theme.name} night', theme.night),
+      ('${theme.name} day', theme.day),
+    ],
+  ]) {
+    test('$name: text colours reach 4.5:1 where they are used', () {
       final pairs = {
         'text on background': (c.text, c.background),
         'text on surface': (c.text, c.surface),
@@ -26,6 +30,7 @@ void main() {
         'accent on background': (c.accent, c.background),
         'accent on accent tint': (c.accent, c.accentTint),
         'on-accent on accent': (c.onAccent, c.accent),
+        'lettering on cloth': (c.onCloth, c.cloth),
         if (c.glow case final glow?) ...{
           'text on glow': (c.text, glow),
           'muted text on glow': (c.textMuted, glow),

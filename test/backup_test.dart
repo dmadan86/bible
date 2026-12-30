@@ -17,7 +17,7 @@ import 'support/pump_app.dart';
 const john = Reference(Book.john, 3, 16);
 const psalm = Reference(Book.psalms, 23, 4);
 const genesis = Reference(Book.genesis, 1, 1);
-const red = BookmarkLook.color(BookmarkColor.red);
+const red = BookmarkLook.color(MarkColor.red);
 final prayer = BookmarkLook.lastCharacterOf('🙏')!;
 
 UserDatabase memory() {
@@ -35,13 +35,14 @@ Uint8List file(Map<String, Object?> json) => utf8.encode(jsonEncode(json));
 void main() {
   test('everything comes back on another device, dates included', () {
     final old = memory()
-      ..setHighlighted(genesis, true)
+      ..setHighlight(genesis, MarkColor.accent)
+      ..setHighlight(psalm, MarkColor.teal)
       ..setBookmark(psalm, red)
       ..setBookmark(john, prayer)
       ..setNote(john, 'Naïve “quotes”\nand a second line 🙏')
       ..recordProgress(psalm);
     final fresh = memory();
-    expect(fresh.restore(copy(old)), 4);
+    expect(fresh.restore(copy(old)), 5);
     expect(fresh.marks(), old.marks());
     expect(fresh.recentProgress(), [psalm]);
     // A second time there is nothing left to add.

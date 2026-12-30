@@ -1,12 +1,14 @@
 import 'dart:async';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Plays short pieces of sound, one at a time.
 abstract interface class ClipPlayer {
-  /// Returns when the file has been played, or cut short by [stop].
-  Future<void> playFile(String path);
+  /// Returns when the file has been played, or cut short by [stop]. Calls
+  /// [onStart] when it is first heard.
+  Future<void> playFile(String path, {VoidCallback? onStart});
 
   /// The same for an asset, named without `assets/`.
   Future<void> playAsset(String name);
@@ -15,15 +17,19 @@ abstract interface class ClipPlayer {
 }
 
 class DeviceClipPlayer implements ClipPlayer {
-  late final _player = AudioPlayer()
-    ..setAudioContext(
-      AudioContextConfig(
-        // Heard with the iPhone's silent switch on, as other audio is.
-        respectSilence: false,
-        focus: AudioContextConfigFocus.gain,
-      ).build(),
-    ).ignore()
-    ..onPlayerComplete.listen((_) => _finish());
+  late final _player = AudioPlayer()..onPlayerComplete.listen((_) => _finish());
+
+  /// Heard with the iPhone's silent switch on, as other audio is. Android
+  /// silences other apps for the whole chapter, not for every piece of it.
+  static AudioContext _context({required bool alone}) => AudioContext(
+    android: AudioContextAndroid(
+      contentType: AndroidContentType.speech,
+      audioFocus: alone
+          ? AndroidAudioFocus.gainTransient
+          : AndroidAudioFocus.none,
+    ),
+    iOS: AudioContextIOS(),
+  );
 
   Completer<void>? _playing;
 
@@ -33,18 +39,24 @@ class DeviceClipPlayer implements ClipPlayer {
     playing?.complete();
   }
 
-  Future<void> _play(Source source) async {
+  Future<void> _play(
+    Source source, {
+    required bool alone,
+    VoidCallback? onStart,
+  }) async {
     await stop();
     final playing = _playing = Completer<void>();
-    await _player.play(source);
+    await _player.play(source, ctx: _context(alone: alone));
+    if (identical(_playing, playing)) onStart?.call();
     return playing.future;
   }
 
   @override
-  Future<void> playFile(String path) => _play(DeviceFileSource(path));
+  Future<void> playFile(String path, {VoidCallback? onStart}) =>
+      _play(DeviceFileSource(path), alone: false, onStart: onStart);
 
   @override
-  Future<void> playAsset(String name) => _play(AssetSource(name));
+  Future<void> playAsset(String name) => _play(AssetSource(name), alone: true);
 
   @override
   Future<void> stop() async {

@@ -1,12 +1,16 @@
 import 'dart:math';
 
+import 'package:bible_app/app/router.dart';
+import 'package:bible_app/app/routes.dart';
 import 'package:bible_app/bible/book.dart';
 import 'package:bible_app/bible/reference.dart';
 import 'package:bible_app/reader/reader_controller.dart';
 import 'package:bible_app/reader/verse_block.dart';
+import 'package:bible_app/shell/destination.dart';
 import 'package:bible_app/shell/navigation_item.dart';
 import 'package:bible_app/theme/app_colors.dart';
 import 'package:bible_app/theme/section_colors.dart';
+import 'package:bible_app/user/bookmark.dart';
 import 'package:bible_app/user/user_database.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -41,6 +45,17 @@ final _places = <String, _Open>{
     await tester.enterText(find.byType(EditableText), 'shepherd');
     await tester.pumpAndSettle(const Duration(seconds: 1));
   },
+  'Settings': (tester, app) => _press(tester, 'Profile and settings'),
+  'Sources': (tester, app) async {
+    await _press(tester, 'Profile and settings');
+    app.read(routerProvider).go(AppRoutes.sources(Destination.home));
+    await tester.pumpAndSettle();
+  },
+  'Privacy policy': (tester, app) async {
+    await _press(tester, 'Profile and settings');
+    app.read(routerProvider).go(AppRoutes.privacy(Destination.home));
+    await tester.pumpAndSettle();
+  },
   'Reminders': (tester, app) => _press(tester, 'Reminders'),
   'Thread': (tester, app) => _press(tester, RegExp('^One word')),
   'Progress': (tester, app) => _press(tester, RegExp('^Genesis, ')),
@@ -57,6 +72,12 @@ final _places = <String, _Open>{
     await _tab(tester, 'Read');
     app.read(readerProvider.notifier).toggleVerse(_verse);
     await tester.pumpAndSettle();
+  },
+  'Compare': (tester, app) async {
+    await _tab(tester, 'Read');
+    app.read(readerProvider.notifier).toggleVerse(_verse);
+    await tester.pumpAndSettle();
+    await _press(tester, 'Compare');
   },
   'Listen': (tester, app) => _tab(tester, 'Listen'),
   'Voices': (tester, app) async {
@@ -77,7 +98,7 @@ final _places = <String, _Open>{
 UserDatabase _user() {
   final user = UserDatabase.memory()
     ..recordProgress(const Reference(Book.psalms, 23))
-    ..setHighlighted(_verse, true)
+    ..setHighlight(_verse, MarkColor.accent)
     ..setNote(const Reference(Book.john, 3, 16), 'Learn this');
   addTearDown(user.close);
   return user;
@@ -102,7 +123,12 @@ double _contrast(Color a, Color b) {
 
 void main() {
   test('text stands out from what is behind it', () {
-    for (final colors in [AppColors.amber, AppColors.green]) {
+    for (final colors in [
+      AppColors.amber,
+      AppColors.green,
+      AppColors.amberDay,
+      AppColors.greenDay,
+    ]) {
       for (final behind in [
         colors.background,
         colors.surface,
@@ -119,8 +145,29 @@ void main() {
         }
       }
       expect(_contrast(colors.onAccent, colors.accent), greaterThan(4.5));
+      for (final color in MarkColor.highlighters) {
+        for (final text in [colors.text, colors.textDim, colors.textMuted]) {
+          expect(
+            _contrast(text, color.behindText(colors)),
+            greaterThan(4.5),
+            reason: color.name,
+          );
+        }
+      }
+      for (final color in MarkColor.values) {
+        // Signs, and a tick on top of them.
+        final ink = color.on(colors);
+        expect(_contrast(ink, colors.background), greaterThan(3));
+        expect(_contrast(colors.onAccent, ink), greaterThan(4.5));
+      }
       for (final section in Section.values) {
         final color = sectionColor(section);
+        if (colors.isDay) {
+          final ink = colors.ink(color);
+          expect(_contrast(ink, colors.background), greaterThan(4.5));
+          expect(_contrast(const Color(0xFFFFFFFF), ink), greaterThan(4.5));
+          continue;
+        }
         // Brighter than the list of books, for tinted surfaces.
         final tile = Color.alphaBlend(
           color.withValues(alpha: 0.26),
@@ -147,7 +194,7 @@ void main() {
     final spoken = _spoken(tester);
     int at(String start) => spoken.indexWhere((line) => line.startsWith(start));
     expect(at('Reading settings'), isNonNegative);
-    expect(at('Highlight'), greaterThan(at('Reading settings')));
+    expect(at('Copy'), greaterThan(at('Reading settings')));
     expect(at('Verse '), greaterThan(at('Share')));
     handle.dispose();
   });

@@ -9,7 +9,9 @@ import 'package:bible_app/bible/bible_store.dart';
 import 'package:bible_app/device/backup_files.dart';
 import 'package:bible_app/device/calendar.dart';
 import 'package:bible_app/device/notifications.dart';
+import 'package:bible_app/device/now_playing.dart';
 import 'package:bible_app/device/sharing.dart';
+import 'package:bible_app/device/voice.dart';
 import 'package:bible_app/links/link_database.dart';
 import 'package:bible_app/settings/preference_store.dart';
 import 'package:bible_app/settings/settings.dart';
@@ -60,6 +62,7 @@ Future<ProviderContainer> pumpApp(
   BibleStore store = const ProjectBibleStore(),
   UserDatabase? user,
   FakeDevice? device,
+  Voice Function(Ref)? voice,
   List<Override> overrides = const [],
 }) async {
   device ??= FakeDevice();
@@ -85,7 +88,8 @@ Future<ProviderContainer> pumpApp(
         backupFilesProvider.overrideWithValue(device),
         adSourceProvider.overrideWithValue(device.ads),
         clockProvider.overrideWithValue(() => device!.time),
-        voiceProvider.overrideWithValue(device),
+        nowPlayingProvider.overrideWithValue(device.player),
+        voiceProvider.overrideWith(voice ?? (_) => device!),
         clipPlayerProvider.overrideWithValue(device.clips),
         voiceFilesProvider.overrideWithValue(device.packs),
         if (user != null) userDatabaseProvider.overrideWithValue(user),

@@ -1,7 +1,7 @@
 name: bible_app
 description: A calm, reading-first Bible with study depth one tap away.
 publish_to: none
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.14.0
@@ -10,6 +10,8 @@ environment:
 dependencies:
   add_2_calendar: ^3.1.1 # MIT
   archive: ^4.8.3 # MIT
+  audio_service: ^0.18.19 # MIT
+  audio_session: ^0.2.4 # MIT
   audioplayers: ^6.8.1 # MIT
   crypto: ^3.0.8 # BSD-3-Clause
   file_picker: ^13.6.3 # MIT
@@ -17,10 +19,13 @@ dependencies:
     sdk: flutter
   flutter_local_notifications: ^23.2.0 # BSD-3-Clause
   flutter_riverpod: ^3.5.0 # MIT
+  flutter_secure_storage: 11.2.0 # BSD-3-Clause
   flutter_svg: ^2.6.0 # MIT
   flutter_tts: ^4.2.5 # MIT
   go_router: ^18.2.1 # BSD-3-Clause
   google_mobile_ads: ^9.3.0 # Apache-2.0
+  google_sign_in: 7.2.0 # BSD-3-Clause
+  http: ^1.7.0
   material_ui: ^1.14.0 # BSD-3-Clause
   meta: ^1.19.0 # BSD-3-Clause
   path: ^1.9.1 # BSD-3-Clause
@@ -29,7 +34,9 @@ dependencies:
   share_plus: ^13.3.1 # BSD-3-Clause
   shared_preferences: ^2.5.6 # BSD-3-Clause
   sherpa_onnx: ^2.0.4 # Apache-2.0, offline voices
+  sign_in_with_apple: 8.2.0 # MIT
   sqlite3: ^3.9.4 # MIT, bundles SQLite with FTS5
+  supabase: 2.16.7 # MIT, accounts
   timezone: ^0.11.2 # BSD-2-Clause
   url_launcher: ^6.3.3 # BSD-3-Clause
   wakelock_plus: ^1.8.2 # BSD-3-Clause
@@ -48,6 +55,8 @@ flutter:
   assets:
     - assets/bible/
     - assets/content/
+    - assets/covers/
+    - assets/scenes/
     - assets/links/
     - assets/photos/
     - assets/voices/

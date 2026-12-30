@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:bible_app/bible/book.dart';
 import 'package:bible_app/bible/reference.dart';
 import 'package:bible_app/home/cover_card.dart';
@@ -204,15 +206,37 @@ void main() {
     }
   });
 
-  testWidgets('photos leave the lettering of the psalms readable', (
+  test('every book has a cover, and its source is written down', () {
+    final sources = File('assets/covers/SOURCES.md').readAsStringSync();
+    for (final book in Book.values) {
+      expect(File('assets/${Cover.photoOf(book)}.jpg').existsSync(), isTrue);
+      expect(sources, contains('`${book.name}.jpg`'));
+    }
+  });
+
+  testWidgets('only covers near the screen load their picture', (tester) async {
+    await pumpApp(tester, size: const Size(390, 2400));
+    final loaded = tester
+        .widgetList<CoverFace>(find.byType(CoverFace))
+        .where((face) => face.photo?.startsWith('covers/') ?? false);
+    expect(loaded, isNotEmpty);
+    expect(loaded.length, lessThan(16));
+  });
+
+  testWidgets('pictures leave the lettering on covers readable', (
     tester,
   ) async {
     await pumpApp(tester);
     final covers = coversOn(tester, 'Psalms for the night');
-    final photos = [for (final cover in covers) cover.photo!];
-    expect(photos.toSet().length, 4);
+    final photos = {for (final cover in covers) cover.photo!};
+    expect(photos.length, 4);
+    for (final book in Book.values) {
+      photos.add(Cover.photoOf(book));
+    }
     final key = GlobalKey();
-    for (final photo in photos) {
+    for (final (photo, label) in [
+      for (final photo in photos) ...[(photo, ' '), (photo, '')],
+    ]) {
       await tester.pumpWidget(
         MaterialApp(
           theme: ThemeData(extensions: const [AppColors.amber]),
@@ -222,6 +246,7 @@ void main() {
               // The lettering is left out, to measure what is behind it.
               child: CoverFace(
                 section: Section.poetry,
+                label: label,
                 lettering: '',
                 caption: '',
                 photo: photo,
@@ -232,7 +257,7 @@ void main() {
       );
       final face = tester.element(find.byType(CoverFace));
       final pixels = await tester.runAsync(() async {
-        await precacheImage(AssetImage('assets/photos/$photo.jpg'), face);
+        await precacheImage(AssetImage('assets/$photo.jpg'), face);
         await tester.pump();
         final boundary =
             key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
@@ -258,7 +283,9 @@ void main() {
       }
 
       // The label, the big number and the caption.
-      expect(contrast(12, 12, 60, 24), greaterThan(4.5), reason: photo);
+      if (label.isNotEmpty) {
+        expect(contrast(12, 12, 60, 24), greaterThan(4.5), reason: photo);
+      }
       expect(contrast(12, 75, 112, 120), greaterThan(3), reason: photo);
       expect(contrast(12, 142, 112, 166), greaterThan(4.5), reason: photo);
     }

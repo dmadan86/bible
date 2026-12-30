@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'ads/ad_rules.dart';
 import 'app/app.dart';
 import 'app/asset_licences.dart';
+import 'app/opening.dart';
 import 'device/crash_reports.dart';
 import 'settings/preference_store.dart';
 import 'settings/settings.dart';
@@ -27,6 +28,9 @@ Future<void> main() async {
   // Not waited for: the app must open even when this can't.
   container.read(crashReportsProvider.notifier).resume().ignore();
   runApp(
-    UncontrolledProviderScope(container: container, child: const BibleApp()),
+    UncontrolledProviderScope(
+      container: container,
+      child: const Opening(child: BibleApp()),
+    ),
   );
 }

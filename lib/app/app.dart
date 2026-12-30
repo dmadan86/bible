@@ -1,25 +1,18 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../device/notifications.dart';
+import '../listen/mini_view.dart';
+import '../listen/player_link.dart';
 import '../reader/reader_controller.dart';
 import '../settings/settings.dart';
 import '../shell/destination.dart';
+import '../theme/app_colors.dart';
 import '../theme/app_theme.dart';
 import '../theme/glide.dart';
+import '../theme/system_bars.dart';
 import 'app_info.dart';
 import 'router.dart';
-
-/// Light icons on black system bars, in light and dark system themes alike.
-const systemBars = SystemUiOverlayStyle(
-  statusBarColor: Color(0x00000000),
-  statusBarIconBrightness: Brightness.light,
-  statusBarBrightness: Brightness.dark,
-  systemNavigationBarColor: Color(0xFF000000),
-  systemNavigationBarIconBrightness: Brightness.light,
-  systemNavigationBarContrastEnforced: false,
-);
 
 /// Opens the verse of a reminder that was tapped.
 final _reminderOpener = Provider<void>((ref) {
@@ -35,18 +28,23 @@ class BibleApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    ref.watch(_reminderOpener);
+    ref
+      ..watch(_reminderOpener)
+      ..watch(playerLinkProvider);
+    final accent = ref.watch(settingsProvider.select((s) => s.accent));
     return MaterialApp.router(
       title: appName,
       debugShowCheckedModeBanner: false,
-      theme: buildAppTheme(
-        ref.watch(settingsProvider.select((s) => s.accent)).colors,
-      ),
+      theme: buildAppTheme(accent.day),
+      darkTheme: buildAppTheme(accent.night),
+      themeMode: ref.watch(settingsProvider.select((s) => s.look)).mode,
       scrollBehavior: const GlideScrollBehavior(),
       routerConfig: ref.watch(routerProvider),
-      // Without this, Android draws a light button bar under the black app.
-      builder: (context, child) =>
-          AnnotatedRegion(value: systemBars, child: child!),
+      // Without this, Android draws a light button bar under a black app.
+      builder: (context, child) => AnnotatedRegion(
+        value: systemBars(AppColors.of(context)),
+        child: MiniSwitch(child: child!),
+      ),
     );
   }
 }

@@ -124,7 +124,7 @@ void main() {
     expect(bars(tester).shown.value, 1);
     expect(
       tester.getSize(find.byType(VerseActions)).height,
-      VerseActions.height,
+      VerseActions.heightOf(tester.element(find.byType(VerseActions))),
     );
   });
 

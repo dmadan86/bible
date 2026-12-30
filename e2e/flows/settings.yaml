@@ -1,0 +1,21 @@
+appId: ${APP_ID}
+name: Settings lead to the way to sign in, the policy and the sources
+---
+- runFlow: ../steps/fresh-start.yaml
+- tapOn: 'Profile and settings'
+- tapOn: 'Sign in.*'
+- assertVisible: 'Continue with Google'
+- assertNotVisible: 'Send me a code'
+- tapOn: 'Back'
+- scrollUntilVisible:
+    element: 'Privacy policy'
+- tapOn: 'Privacy policy'
+- assertVisible: 'What stays on your device'
+- tapOn: 'Back'
+- scrollUntilVisible:
+    element: 'Sources and licences'
+- tapOn: 'Sources and licences'
+- assertVisible: 'King James Version.*'
+- tapOn: 'Back'
+- tapOn: 'Back'
+- assertVisible: 'Reminders'

@@ -57,7 +57,7 @@ class VerseBlock extends StatelessWidget {
       selected: selected,
       label: [
         'Verse ${verse.label}. ${Verse.spoken(verse.text)}',
-        if (marks.highlighted) 'Highlighted.',
+        ?marks.spokenHighlight,
         ?marks.spokenBookmark,
         if (marks.hasNote) 'Has a note.',
       ].join(' '),
@@ -73,9 +73,21 @@ class VerseBlock extends StatelessWidget {
             vertical: tinted ? growth / 2 : 0,
           ),
           decoration: BoxDecoration(
-            color: tinted
-                ? colors.accentTint
-                : colors.accentTint.withValues(alpha: 0),
+            color: switch (marks.highlight) {
+              final color? => color.behindText(colors),
+              null when selected => colors.accentTint,
+              null => colors.accentTint.withValues(alpha: 0),
+            },
+            borderRadius: BorderRadius.circular(10),
+          ),
+          // Tells a highlighted verse that is selected from one that isn't.
+          foregroundDecoration: BoxDecoration(
+            border: Border.all(
+              color: colors.accent.withValues(
+                alpha: selected && marks.highlighted ? 1 : 0,
+              ),
+              width: 1.5,
+            ),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Row(

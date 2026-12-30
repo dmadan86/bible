@@ -1,4 +1,4 @@
-<h1 align="center">Waves Bible</h1>
+<h1 align="center">Bible Waves</h1>
 
 <p align="center">
   <a href="https://github.com/dmadan86/bible/actions/workflows/ci.yml"><img alt="Tests" src="https://img.shields.io/github/actions/workflow/status/dmadan86/bible/ci.yml?branch=main&label=tests&style=flat-square&labelColor=1f2328" /></a>
@@ -117,6 +117,7 @@ flutter test
 | Build | Release builds for Windows, macOS, iOS and Android, unsigned |
 | E2E | Maestro flows on emulators and a simulator, and performance on an emulator, on every push and nightly |
 | Release | Started by hand from `main`: tests, builds and signs the Android app, and puts it on a testing track of Google Play |
+| Release for iPhone | Started by hand from `main`: tests, builds and signs the app for iPhone and iPad, and can send it to TestFlight |
 | Security | gitleaks, OSV, Trivy, zizmor and CodeQL |
 | Scorecard | OpenSSF supply-chain checks |
 
@@ -124,12 +125,20 @@ flutter test
 
 `gh workflow run release.yml -f track=internal` builds the app bundle and uploads it to internal testing as a draft. With `track=none`, the default, it only builds. It never publishes to production; a person does that in the Play Console.
 
-The workflow runs in the GitHub environment `play-store`, which only `main` can use. The environment holds the upload key as `UPLOAD_KEYSTORE` (base64) and `UPLOAD_KEYSTORE_PASSWORD`. Google recognises the workflow by its identity, so there is no key for the Play account: the variables `PLAY_IDENTITY_PROVIDER` and `PLAY_SERVICE_ACCOUNT` name both sides. `TRANSLATIONS_URL`, `AD_CARD_UNIT` and `AD_REWARDED_UNIT` are variables, and `SENTRY_DSN` is a secret. All other builds are signed with a debug key.
+The workflow runs in the GitHub environment `play-store`, which only `main` can use. The environment holds the upload key as `UPLOAD_KEYSTORE` (base64) and `UPLOAD_KEYSTORE_PASSWORD`. Google recognises the workflow by its identity, so there is no key for the Play account: the variables `PLAY_IDENTITY_PROVIDER` and `PLAY_SERVICE_ACCOUNT` name both sides. `TRANSLATIONS_URL`, `ADMOB_APP`, `AD_CARD_UNIT` and `AD_REWARDED_UNIT` are variables, and `SENTRY_DSN` is a secret. All other builds are signed with a debug key.
+
+A build has ads only when it is given both units. `--dart-define=TEST_ADS=true` shows Google's test ads instead. Signing in by email is offered with `EMAIL_LOGIN=true`, once the account service has a mail service of its own.
+
+`release-ios.yml` does the same for iPhone and iPad, in the environment `app-store`. It needs a key for App Store Connect with the role App Manager: the file as the secret `APP_STORE_KEY`, and the variables `APP_STORE_KEY_ID`, `APP_STORE_ISSUER` and `APPLE_TEAM`. Apple makes the certificate and signs in its cloud. Ads have their own variables there: `ADMOB_APP_IOS`, `AD_CARD_UNIT_IOS` and `AD_REWARDED_UNIT_IOS`.
+
+`python tool/icon/build_icon.py` draws the icon and start screens of every platform, and `python tool/site/build_site.py` makes the web pages that the stores ask for, from the privacy policy in the app.
 
 ## How it's built
 
 | Folder | Contents |
 | --- | --- |
+| `lib/account` | Signing in and the profile |
+| `lib/backend` | The only code that knows the account service |
 | `lib/bible` | Books, references and read-only access to the databases |
 | `lib/device` | Notifications, calendar and share sheet of the system |
 | `lib/home` | The home screen |

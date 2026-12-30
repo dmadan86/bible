@@ -11,11 +11,14 @@ name: A chapter can be listened to
 - extendedWaitUntil:
     visible: 'Speed 1×'
     timeout: 30000
+- assertVisible: 'The LORD is my shepherd.*'
+- tapOn: 'Full chapter'
 - assertVisible: 'Verse 1\. The LORD is my shepherd.*'
+- tapOn: 'One verse'
 - tapOn: 'Speed 1×'
 - assertVisible: 'Speed 1.25×'
 # Every voice can be heard before it is downloaded.
-- tapOn: 'Voices'
+- tapOn: '.*Voices.*'
 - assertVisible: 'Device voice'
 - tapOn: 'Hear Kristin'
 - assertVisible: 'Download Kristin, 21 MB'

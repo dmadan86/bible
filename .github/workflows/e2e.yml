@@ -53,10 +53,17 @@ jobs:
         env:
           AD_FREE_DAYS: ${{ inputs.ad_free_days || '3' }}
           TRANSLATIONS_URL: ${{ vars.TRANSLATIONS_URL }}
+          ACCOUNTS_URL: ${{ vars.ACCOUNTS_URL }}
+          ACCOUNTS_KEY: ${{ vars.ACCOUNTS_KEY }}
+          GOOGLE_LOGIN_SERVER: ${{ vars.GOOGLE_LOGIN_SERVER }}
         run: >-
           flutter build apk --release --target-platform android-x64,android-arm64
+          --dart-define=TEST_ADS=true
           --dart-define=AD_FREE_DAYS="$AD_FREE_DAYS"
           --dart-define=TRANSLATIONS_URL="$TRANSLATIONS_URL"
+          --dart-define=ACCOUNTS_URL="$ACCOUNTS_URL"
+          --dart-define=ACCOUNTS_KEY="$ACCOUNTS_KEY"
+          --dart-define=GOOGLE_LOGIN_SERVER="$GOOGLE_LOGIN_SERVER"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-app
@@ -179,9 +186,19 @@ jobs:
       # Flutter has no release mode for the simulator.
       - env:
           TRANSLATIONS_URL: ${{ vars.TRANSLATIONS_URL }}
+          ACCOUNTS_URL: ${{ vars.ACCOUNTS_URL }}
+          ACCOUNTS_KEY: ${{ vars.ACCOUNTS_KEY }}
+          GOOGLE_LOGIN_SERVER: ${{ vars.GOOGLE_LOGIN_SERVER }}
+          GOOGLE_LOGIN_IOS: ${{ vars.GOOGLE_LOGIN_IOS }}
         run: >-
           flutter build ios --simulator --debug
+          --dart-define=TEST_ADS=true
           --dart-define=TRANSLATIONS_URL="$TRANSLATIONS_URL"
+          --dart-define=ACCOUNTS_URL="$ACCOUNTS_URL"
+          --dart-define=ACCOUNTS_KEY="$ACCOUNTS_KEY"
+          --dart-define=GOOGLE_LOGIN_SERVER="$GOOGLE_LOGIN_SERVER"
+          --dart-define=GOOGLE_LOGIN_IOS="$GOOGLE_LOGIN_IOS"
+          --dart-define=APPLE_LOGIN=true
       - name: Start an iPhone simulator
         run: |
           udid="$(xcrun simctl list devices available -j | jq -r '

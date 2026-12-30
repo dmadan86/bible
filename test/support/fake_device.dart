@@ -7,6 +7,7 @@ import 'package:bible_app/bible/reference.dart';
 import 'package:bible_app/device/backup_files.dart';
 import 'package:bible_app/device/calendar.dart';
 import 'package:bible_app/device/notifications.dart';
+import 'package:bible_app/device/now_playing.dart';
 import 'package:bible_app/device/sharing.dart';
 import 'package:bible_app/device/voice.dart';
 import 'package:bible_app/theme/app_colors.dart';
@@ -39,6 +40,12 @@ class FakeDevice
   bool screenKeptOn = false;
   Completer<void>? _speaking;
 
+  /// Whether the voice needs time before it is heard.
+  bool slow = false;
+
+  /// Tells how much of the verse was said.
+  ValueChanged<double>? sayPart;
+
   /// Lets the voice come to the end of what it is saying.
   void finishSpeaking() {
     final speaking = _speaking;
@@ -54,9 +61,11 @@ class FakeDevice
   }
 
   @override
-  Future<void> speak(String text) {
+  Future<void> speak(String text, {ValueChanged<double>? onPart}) {
+    sayPart = onPart;
     if (failing) throw Exception('no');
     spoken.add(text);
+    if (!slow) onPart?.call(0);
     return (_speaking = Completer<void>()).future;
   }
 
@@ -70,8 +79,9 @@ class FakeDevice
   final prepared = <String>[];
 
   @override
-  void prepare(String text) => prepared.add(text);
+  void prepare(String text, {double? speed}) => prepared.add(text);
 
+  final player = FakePlayer();
   final clips = FakeClips();
   final ads = FakeAds();
   DateTime time = DateTime(2026, 12, 28, 9);
@@ -120,6 +130,18 @@ class FakeDevice
     required String name,
     required Rect from,
   }) async => sharedImages[name] = png;
+}
+
+/// The player of the system. Null while there is none.
+class FakePlayer implements NowPlaying {
+  final taps = StreamController<PlayerOrder>.broadcast();
+  Playing? shown;
+
+  @override
+  Stream<PlayerOrder> get orders => taps.stream;
+
+  @override
+  Future<void> show(Playing? playing) async => shown = playing;
 }
 
 class FakeAds implements AdSource {
@@ -184,9 +206,10 @@ class FakeClips implements ClipPlayer {
   Future<void> playAsset(String name) => playFile(name);
 
   @override
-  Future<void> playFile(String path) {
+  Future<void> playFile(String path, {VoidCallback? onStart}) {
     finish();
     played.add(path);
+    onStart?.call();
     return (_playing = Completer<void>()).future;
   }
 

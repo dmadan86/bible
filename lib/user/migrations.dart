@@ -15,6 +15,7 @@ const List<Migration> userMigrations = [
   _verseMarks,
   _datesAndBookmarkLooks,
   _chaptersRead,
+  _highlightColors,
 ];
 
 /// Brings [db] up to date. Each step is applied whole or not at all, so a
@@ -90,4 +91,8 @@ void _chaptersRead(Database db) => db.execute('''
     device_id TEXT NOT NULL,
     UNIQUE (book, chapter)
   );
+''');
+
+void _highlightColors(Database db) => db.execute('''
+  ALTER TABLE highlights ADD COLUMN color TEXT; -- name, or null for the accent
 ''');

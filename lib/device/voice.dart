@@ -10,11 +10,14 @@ abstract interface class Voice {
   /// on. False when there is no English voice.
   Future<bool> start(double speed);
 
-  /// Returns when [text] has been spoken, or cut short by [stop].
-  Future<void> speak(String text);
+  /// Returns when [text] has been spoken, or cut short by [stop]. Tells
+  /// [onPart] how much of it was, from 0 to 1: always when it begins, and
+  /// after that where the voice knows.
+  Future<void> speak(String text, {ValueChanged<double>? onPart});
 
   /// Says that [text] comes next, so that a voice that needs time can begin.
-  void prepare(String text);
+  /// Before [start], [speed] is the one it will be started with.
+  void prepare(String text, {double? speed});
 
   /// Falls silent, and lets the screen go off again.
   Future<void> stop();
@@ -29,6 +32,10 @@ class DeviceVoice implements Voice {
 
   late final _speech = FlutterTts()
     ..setCompletionHandler(_finish)
+    ..setProgressHandler((text, start, end, word) {
+      if (_speaking == null || text.isEmpty) return;
+      _onPart?.call(end / text.length);
+    })
     ..setErrorHandler((message) {
       final speaking = _speaking;
       _speaking = null;
@@ -36,6 +43,7 @@ class DeviceVoice implements Voice {
     });
 
   Completer<void>? _speaking;
+  ValueChanged<double>? _onPart;
 
   void _finish() {
     final speaking = _speaking;
@@ -55,6 +63,10 @@ class DeviceVoice implements Voice {
       const [],
       IosTextToSpeechAudioMode.spokenAudio,
     );
+    // The iPhone would fall asleep between two verses.
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      await _speech.autoStopSharedSession(false);
+    }
     await WakelockPlus.enable();
     return true;
   }
@@ -81,19 +93,20 @@ class DeviceVoice implements Voice {
       };
 
   @override
-  Future<void> speak(String text) async {
+  Future<void> speak(String text, {ValueChanged<double>? onPart}) async {
+    _onPart = onPart;
     final speaking = _speaking = Completer<void>();
-    // Other audio turns down while this speaks.
-    final accepted = await _speech.speak(text, focus: true);
+    final accepted = await _speech.speak(text);
     if (accepted == 0 && identical(_speaking, speaking)) {
       _speaking = null;
       throw Exception('The voice did not start');
     }
+    if (identical(_speaking, speaking)) onPart?.call(0);
     return speaking.future;
   }
 
   @override
-  void prepare(String text) {}
+  void prepare(String text, {double? speed}) {}
 
   @override
   Future<void> stop() async {

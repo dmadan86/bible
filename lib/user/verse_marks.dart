@@ -9,7 +9,7 @@ import 'user_database.dart';
 @immutable
 class VerseMarks {
   const VerseMarks({
-    this.highlighted = false,
+    this.highlight,
     this.bookmark,
     this.note = '',
     this.highlightedAt,
@@ -19,7 +19,8 @@ class VerseMarks {
 
   static const none = VerseMarks();
 
-  final bool highlighted;
+  /// Null while there is no highlight.
+  final MarkColor? highlight;
 
   /// Null while there is no bookmark.
   final BookmarkLook? bookmark;
@@ -29,6 +30,8 @@ class VerseMarks {
   final DateTime? highlightedAt;
   final DateTime? bookmarkedAt;
   final DateTime? notedAt;
+
+  bool get highlighted => highlight != null;
 
   bool get bookmarked => bookmark != null;
 
@@ -44,6 +47,12 @@ class VerseMarks {
   ].nonNulls.fold(null, (a, b) => a == null || b.isAfter(a) ? b : a);
 
   /// For screen readers.
+  String? get spokenHighlight => switch (highlight) {
+    null => null,
+    MarkColor.accent => 'Highlighted.',
+    final color => 'Highlighted in ${color.label.toLowerCase()}.',
+  };
+
   String? get spokenBookmark => switch (bookmark) {
     null => null,
     BookmarkLook.plain => 'Bookmarked.',
@@ -53,7 +62,7 @@ class VerseMarks {
   @override
   bool operator ==(Object other) =>
       other is VerseMarks &&
-      other.highlighted == highlighted &&
+      other.highlight == highlight &&
       other.bookmark == bookmark &&
       other.note == note &&
       other.highlightedAt == highlightedAt &&
@@ -62,7 +71,7 @@ class VerseMarks {
 
   @override
   int get hashCode => Object.hash(
-    highlighted,
+    highlight,
     bookmark,
     note,
     highlightedAt,
@@ -78,10 +87,11 @@ class MarksController extends Notifier<Map<Reference, VerseMarks>> {
 
   VerseMarks _of(Reference verse) => state[verse] ?? VerseMarks.none;
 
-  void toggleHighlight(Reference verse) => _change(
-    verse,
-    (database) => database.setHighlighted(verse, !_of(verse).highlighted),
-  );
+  /// Null takes the highlight away.
+  void setHighlight(Reference verse, MarkColor? color) {
+    if (color == _of(verse).highlight) return;
+    _change(verse, (database) => database.setHighlight(verse, color));
+  }
 
   /// Adds a bookmark that looks like the last one made.
   void addBookmark(Reference verse) {

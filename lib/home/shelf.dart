@@ -67,9 +67,27 @@ class Shelf extends StatelessWidget {
 
 /// Items side by side, scrolled by touch, trackpad or dragging with a mouse.
 class SidewaysRow extends StatelessWidget {
-  const SidewaysRow({required this.children, super.key});
+  const SidewaysRow({required List<Widget> this.children, super.key})
+    : tallest = null,
+      count = 0,
+      itemBuilder = null;
 
-  final List<Widget> children;
+  /// Builds only the items near the screen, for rows with many pictures. The
+  /// row is as high as [tallest], which is never shown.
+  const SidewaysRow.builder({
+    required Widget this.tallest,
+    required this.count,
+    required NullableIndexedWidgetBuilder this.itemBuilder,
+    super.key,
+  }) : children = null;
+
+  static const _padding = EdgeInsets.symmetric(horizontal: 20);
+  static const _gap = 12.0;
+
+  final List<Widget>? children;
+  final Widget? tallest;
+  final int count;
+  final NullableIndexedWidgetBuilder? itemBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -78,15 +96,40 @@ class SidewaysRow extends StatelessWidget {
         scrollbars: false,
         dragDevices: PointerDeviceKind.values.toSet(),
       ),
-      child: SingleChildScrollView(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: 12,
-          children: children,
+      child: switch (children) {
+        final children? => SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: _padding,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: _gap,
+            children: children,
+          ),
         ),
-      ),
+        null => Stack(
+          children: [
+            Visibility(
+              visible: false,
+              maintainState: true,
+              maintainAnimation: true,
+              maintainSize: true,
+              child: tallest!,
+            ),
+            Positioned.fill(
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: _padding,
+                itemCount: count,
+                separatorBuilder: (_, _) => const SizedBox(width: _gap),
+                itemBuilder: (context, index) => Align(
+                  alignment: Alignment.topLeft,
+                  child: itemBuilder!(context, index),
+                ),
+              ),
+            ),
+          ],
+        ),
+      },
     );
   }
 }

@@ -42,6 +42,18 @@ void main() {
     expect(row['look'], isNull);
   });
 
+  test('highlights from before colours keep the accent', () {
+    final db = open();
+    migrate(db, steps: userMigrations.sublist(0, 4));
+    db.execute(
+      'INSERT INTO highlights '
+      '(id, book, chapter, verse, created_at, updated_at, device_id) '
+      "VALUES ('a', 'JHN', 3, 16, 1234, 1234, 'd')",
+    );
+    migrate(db);
+    expect(db.select('SELECT color FROM highlights').single['color'], isNull);
+  });
+
   test('a step that fails leaves nothing behind and is tried again', () {
     final db = open();
     void broken(Database db) {

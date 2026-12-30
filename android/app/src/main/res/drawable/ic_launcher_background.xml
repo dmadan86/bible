@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same glow as in tool/icon/build_icon.py. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:type="radial"
+        android:gradientRadius="42%p"
+        android:centerX="0.5"
+        android:centerY="0.41"
+        android:startColor="#4A3610"
+        android:centerColor="#171105"
+        android:endColor="#000000"/>
+</shape>

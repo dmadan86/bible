@@ -84,8 +84,9 @@ class UserDatabase {
     [_newId(), chapter.book.code, chapter.chapter, '$read', _now(), _deviceId],
   );
 
-  void setHighlighted(Reference verse, bool on) =>
-      _setMark('highlights', verse, on: on);
+  /// Null takes the highlight away.
+  void setHighlight(Reference verse, MarkColor? color) =>
+      _setMark('highlights', verse, on: color != null, value: color?.stored);
 
   void setBookmark(Reference verse, BookmarkLook look) =>
       _setMark('bookmarks', verse, on: true, value: look.stored);
@@ -102,7 +103,7 @@ class UserDatabase {
 
   /// The tables of marks, and what each keeps besides the place.
   static const _valueColumns = {
-    'highlights': null,
+    'highlights': 'color',
     'bookmarks': 'look',
     'notes': 'body',
   };
@@ -118,18 +119,17 @@ class UserDatabase {
     int? updatedAt,
   }) {
     final now = _now();
-    final column = _valueColumns[table];
+    final column = _valueColumns[table]!;
     _db.execute(
       'INSERT INTO $table (id, book, chapter, verse, created_at, updated_at, '
-      'deleted_at, device_id${column == null ? '' : ', $column'}) '
-      'VALUES (?, ?, ?, ?, ?, ?, ?, ?${column == null ? '' : ', ?'}) '
+      'deleted_at, device_id, $column) '
+      'VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) '
       'ON CONFLICT (book, chapter, verse) DO UPDATE SET '
       'created_at = ${createdAt != null ? 'excluded.created_at' : 'CASE '
                 'WHEN deleted_at IS NULL THEN created_at '
                 'ELSE excluded.created_at END'}, '
       'updated_at = excluded.updated_at, deleted_at = excluded.deleted_at, '
-      'device_id = excluded.device_id'
-      '${column == null ? '' : ', $column = excluded.$column'}',
+      'device_id = excluded.device_id, $column = excluded.$column',
       [
         _newId(),
         ..._columns(verse),
@@ -137,7 +137,7 @@ class UserDatabase {
         updatedAt ?? now,
         on ? null : now,
         _deviceId,
-        if (column != null) value,
+        value,
       ],
     );
   }
@@ -177,7 +177,9 @@ class UserDatabase {
     final bookmark = rowIn('bookmarks');
     final note = rowIn('notes');
     return VerseMarks(
-      highlighted: highlight != null,
+      highlight: highlight == null
+          ? null
+          : MarkColor.parse(highlight['color'] as String?),
       highlightedAt: made(highlight),
       bookmark: bookmark == null
           ? null
@@ -198,10 +200,7 @@ class UserDatabase {
           _place(row),
           added: row['created_at'] as int,
           changed: row['updated_at'] as int,
-          value: switch (_valueColumns[table]) {
-            final column? => row[column] as String?,
-            null => null,
-          },
+          value: row[_valueColumns[table]!] as String?,
         ),
     ];
     return Backup(
@@ -277,7 +276,7 @@ class UserDatabase {
   }
 
   bool _restoreMark(String table, SavedMark mark) {
-    final column = _valueColumns[table];
+    final column = _valueColumns[table]!;
     final here = _db
         .select(
           'SELECT * FROM $table WHERE book = ? AND chapter = ? AND verse = ?',
@@ -289,7 +288,7 @@ class UserDatabase {
     final changed = min(mark.changed, now);
     final missing = here == null || here['deleted_at'] != null;
     if (!missing) {
-      if (column == null || here[column] == mark.value) return false;
+      if (here[column] == mark.value) return false;
       if (changed <= (here['updated_at'] as int)) return false;
     }
     _setMark(

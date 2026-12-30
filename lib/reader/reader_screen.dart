@@ -99,7 +99,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                         sides +
                         room +
                         // The buttons for a selected verse float over the text.
-                        const EdgeInsets.only(bottom: VerseActions.height),
+                        EdgeInsets.only(bottom: VerseActions.heightOf(context)),
                     margin: margin,
                     room: room,
                   ),
@@ -326,9 +326,7 @@ class _SelectedVerseActions extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final selected = ref.watch(
-      readerProvider.select((state) => state.selected),
-    );
+    final verses = ref.watch(readerProvider.select((state) => state.verses));
     final background = AppColors.of(context).background;
     final scope = BarsScope.of(context);
     return AnimatedBuilder(
@@ -356,9 +354,9 @@ class _SelectedVerseActions extends ConsumerWidget {
             child: child,
           ),
         ),
-        // The same key for every verse: going from one to the next is no
+        // The same key for every selection: one more verse is no
         // reason to bring the buttons in again.
-        child: selected == null
+        child: verses.isEmpty
             ? const SizedBox.shrink()
             : DecoratedBox(
                 key: const ValueKey('actions'),
@@ -371,7 +369,7 @@ class _SelectedVerseActions extends ConsumerWidget {
                     colors: [background.withValues(alpha: 0), background],
                   ),
                 ),
-                child: VerseActions(verse: selected),
+                child: VerseActions(verses: verses),
               ),
       ),
     );

@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "Waves Bible" "\0"
-            VALUE "FileDescription", "Waves Bible" "\0"
+            VALUE "CompanyName", "Bible Waves" "\0"
+            VALUE "FileDescription", "Bible Waves" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "bible_app" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 Waves Bible. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Bible Waves. All rights reserved." "\0"
             VALUE "OriginalFilename", "bible_app.exe" "\0"
-            VALUE "ProductName", "Waves Bible" "\0"
+            VALUE "ProductName", "Bible Waves" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

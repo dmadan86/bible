@@ -33,7 +33,7 @@ Future<ProviderContainer> openMine(
     user
       ..setBookmark(john, BookmarkLook.plain)
       ..setNote(psalm, 'He becomes thou')
-      ..setHighlighted(genesis, true);
+      ..setHighlight(genesis, MarkColor.accent);
   }
   final container = await pumpApp(
     tester,
@@ -124,7 +124,7 @@ void main() {
     // Nothing to choose from while they all look the same.
     expect(find.byType(BookmarkLooks), findsNothing);
     final marks = container.read(marksProvider.notifier)
-      ..setBookmark(psalm, const BookmarkLook.color(BookmarkColor.red))
+      ..setBookmark(psalm, const BookmarkLook.color(MarkColor.red))
       ..setBookmark(genesis, BookmarkLook.lastCharacterOf('🙏')!);
     await tester.pumpAndSettle();
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));

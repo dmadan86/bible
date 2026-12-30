@@ -1,5 +1,7 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
 import 'package:bible_app/bible/bible_database.dart';
@@ -8,6 +10,7 @@ import 'package:bible_app/listen/listen_controller.dart';
 import 'package:bible_app/settings/settings.dart';
 import 'package:bible_app/shell/navigation_item.dart';
 import 'package:bible_app/voices/pack_voice.dart';
+import 'package:bible_app/voices/silence.dart';
 import 'package:bible_app/voices/spoken_text.dart';
 import 'package:bible_app/voices/voice_engine.dart';
 import 'package:bible_app/voices/voice_files.dart';
@@ -23,8 +26,15 @@ import 'support/pump_app.dart';
 
 class FakeEngine implements VoiceEngine {
   final made = <(String, double)>[];
+  final asked = <String>[];
   bool closed = false;
   Object? problem;
+
+  /// Makes nothing before this is done.
+  Completer<void>? hold;
+
+  /// Written in place of the text.
+  List<int>? sound;
 
   @override
   Future<void> make(
@@ -33,9 +43,11 @@ class FakeEngine implements VoiceEngine {
     required double speed,
     required String path,
   }) async {
+    asked.add(text);
+    await hold?.future;
     if (problem case final problem?) throw problem;
     made.add((text, speed));
-    File(path).writeAsStringSync(text);
+    File(path).writeAsBytesSync(sound ?? utf8.encode(text));
   }
 
   @override
@@ -102,7 +114,8 @@ void main() {
 
   group('the packs', () {
     test('are complete, and every voice has a sample', () {
-      expect({for (final pack in VoicePack.all) pack.id}.length, 4);
+      expect({for (final pack in VoicePack.all) pack.id}.length, 6);
+      expect(VoicePack.byId('kokoro')!.voices.last.kind, 'Male, British');
       for (final pack in VoicePack.all) {
         for (final file in pack.files) {
           expect(file.sha256, matches(RegExp(r'^[0-9a-f]{64}$')));
@@ -288,6 +301,29 @@ void main() {
       expect(screenOn, isFalse);
     });
 
+    test('tells how far it is, by the length of its sound', () async {
+      // One second of sound, 16 bits at 8000 a second.
+      final head = ByteData(44)
+        ..setUint32(28, 16000, Endian.little)
+        ..setUint32(40, 16000, Endian.little);
+      engine.sound = [
+        ...'RIFF'.codeUnits,
+        ...head.buffer.asUint8List().skip(4),
+      ];
+      await voice.start(1);
+      final parts = <double>[];
+      final spoken = voice.speak('In the beginning.', onPart: parts.add);
+      await until(() => parts.length >= 3);
+      expect(parts, orderedEquals([...parts]..sort()));
+      expect(parts.first, 0);
+      expect(parts[1], inExclusiveRange(0, 0.6));
+      clips.finish();
+      await spoken;
+      final count = parts.length;
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+      expect(parts.length, count);
+    });
+
     test('says the same words again when a verse repeats them', () async {
       await voice.start(1);
       for (var i = 1; i <= 2; i++) {
@@ -313,10 +349,47 @@ void main() {
       expect(engine.made, [('one verse.', 1.5)]);
     });
 
+    test('makes what is wanted now before what no longer is', () async {
+      final ready = engine.hold = Completer<void>();
+      await voice.start(1);
+      final spoken = voice.speak('First.');
+      voice.prepare('Second.');
+      await until(() => engine.asked.isNotEmpty);
+      await voice.stop();
+      unawaited(voice.speak('Eleventh.'));
+      ready.complete();
+      await spoken;
+      await until(() => clips.played.isNotEmpty);
+      expect(heard(0), 'eleventh.');
+      expect(engine.asked, ['first.', 'eleventh.']);
+    });
+
+    test('has a verse ready before it is started', () async {
+      voice.prepare('In the beginning.', speed: 1.25);
+      await until(() => engine.made.isNotEmpty);
+      expect(screenOn, isFalse);
+      await voice.start(1.25);
+      unawaited(voice.speak('In the beginning.'));
+      await until(() => clips.played.isNotEmpty);
+      expect(engine.made, [('in the beginning.', 1.25)]);
+    });
+
+    test('silence around the words is cut off', () {
+      final sound = Float32List(3000)..fillRange(1000, 1500, 0.5);
+      final cut = withoutSilence(sound, 1000);
+      expect(cut.length, 50 + 499 + 250);
+      expect(cut[49], 0);
+      expect(cut[50], 0.5);
+      expect(withoutSilence(Float32List(5), 1000).length, 5);
+    });
+
     test('tells of a failure, and tries again later', () async {
       await voice.start(1);
       engine.problem = Exception('broken');
       await expectLater(voice.speak('One.'), throwsException);
+      engine.problem = null;
+      unawaited(voice.speak('One.'));
+      await until(() => clips.played.length == 1);
     });
 
     test('gives its memory back', () async {

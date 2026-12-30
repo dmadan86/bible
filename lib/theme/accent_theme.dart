@@ -1,11 +1,12 @@
 import 'app_colors.dart';
 
 enum AccentTheme {
-  amber('Amber', AppColors.amber),
-  green('Green', AppColors.green);
+  amber('Amber', AppColors.amber, AppColors.amberDay),
+  green('Green', AppColors.green, AppColors.greenDay);
 
-  const AccentTheme(this.label, this.colors);
+  const AccentTheme(this.label, this.night, this.day);
 
   final String label;
-  final AppColors colors;
+  final AppColors night;
+  final AppColors day;
 }
