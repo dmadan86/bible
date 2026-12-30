@@ -195,10 +195,17 @@ class _Follow extends ConsumerWidget {
     final part = ref.watch(spokenPartProvider);
     return ClipRect(
       child: LayoutBuilder(
-        builder: (context, box) => OverflowBox(
-          alignment: Alignment(0, part * 2 - 1),
-          minWidth: box.maxWidth,
-          maxHeight: double.infinity,
+        // Voices tell how far they are some 12 times a second, which would
+        // look like steps.
+        builder: (context, box) => TweenAnimationBuilder(
+          tween: Tween(end: part),
+          duration: const Duration(milliseconds: 100),
+          builder: (context, part, child) => OverflowBox(
+            alignment: Alignment(0, part * 2 - 1),
+            minWidth: box.maxWidth,
+            maxHeight: double.infinity,
+            child: child,
+          ),
           child: ConstrainedBox(
             constraints: BoxConstraints(minHeight: box.maxHeight),
             child: Align(

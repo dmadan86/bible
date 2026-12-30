@@ -39,6 +39,8 @@ void onlyCrashes(SentryFlutterOptions options) => options
   ..beforeSend = ((event, _) => withoutWords(event))
   ..beforeBreadcrumb = ((_, _) => null)
   ..maxBreadcrumbs = 0
+  // A crash outside of Dart goes out without passing [withoutWords].
+  ..enableNativeCrashHandling = false
   ..sendDefaultPii = false
   ..sendClientReports = false
   ..captureFailedRequests = false

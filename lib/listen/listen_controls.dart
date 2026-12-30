@@ -283,14 +283,17 @@ class _VerseBarState extends State<_VerseBar> {
           child: SizedBox(
             width: double.infinity,
             height: 48,
-            child: Consumer(
-              builder: (context, ref, _) => CustomPaint(
-                painter: _VerseBarPainter(
-                  letters: letters,
-                  now: shown,
-                  part: _dragged == null ? ref.watch(spokenPartProvider) : 1,
-                  color: colors.accent,
-                  track: colors.track,
+            // Moves with every word, and nothing around it does.
+            child: RepaintBoundary(
+              child: Consumer(
+                builder: (context, ref, _) => CustomPaint(
+                  painter: _VerseBarPainter(
+                    letters: letters,
+                    now: shown,
+                    part: _dragged == null ? ref.watch(spokenPartProvider) : 1,
+                    color: colors.accent,
+                    track: colors.track,
+                  ),
                 ),
               ),
             ),
@@ -364,21 +367,17 @@ class _VerseBarPainter extends CustomPainter {
         box,
         Radius.circular(gap == 0 ? 0 : 4),
       );
-      canvas
-        ..save()
-        ..clipRRect(shape)
-        ..drawRect(box, Paint()..color = track);
-      final done = i < now
-          ? 1.0
-          : i == now
-          ? part
-          : 0.0;
-      canvas
-        ..drawRect(
-          Rect.fromLTWH(from, top, width * done, height),
-          Paint()..color = color,
-        )
-        ..restore();
+      canvas.drawRRect(shape, Paint()..color = i < now ? color : track);
+      if (i == now) {
+        canvas
+          ..save()
+          ..clipRRect(shape)
+          ..drawRect(
+            Rect.fromLTWH(from, top, width * part, height),
+            Paint()..color = color,
+          )
+          ..restore();
+      }
       from += whole;
     }
     canvas.restore();

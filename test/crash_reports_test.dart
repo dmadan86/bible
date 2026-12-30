@@ -24,6 +24,13 @@ class FakeReporter implements CrashReporter {
 }
 
 void main() {
+  test('nothing is sent around the filter', () {
+    final options = SentryFlutterOptions();
+    onlyCrashes(options);
+    expect(options.enableNativeCrashHandling, isFalse);
+    expect(options.beforeSend, isNotNull);
+  });
+
   test('a report holds none of the words of an error', () {
     const secret = 'my private note';
     final event = withoutWords(

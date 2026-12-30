@@ -30,6 +30,7 @@ class TopicScreen extends ConsumerWidget {
     final topic = index < 0 ? null : moments!.topics[index];
     final cloth = topicColors(index < 0 ? 0 : index, colors);
     return SidePage(
+      long: true,
       onBack: () => context.go(Destination.home.path),
       children: [
         if (topic != null) ...[

@@ -20,7 +20,7 @@ class SearchResults {
 
 /// Read-only access to one translation, built by `tool/build_bible_db.dart`.
 class BibleDatabase {
-  BibleDatabase.open(String path)
+  BibleDatabase.open(this.path)
     : _db = sqlite3.open(path, mode: OpenMode.readOnly) {
     _verses = _db.prepare(
       'SELECT verse, ${_isWorld ? 'last' : 'verse'} AS last, text, lines_json '
@@ -28,8 +28,15 @@ class BibleDatabase {
       persistent: true,
     );
     _headings = _db.prepare(_headingsSql, persistent: true);
+    // The last verse that starts here or before, as it may be joined with it.
+    _single = _db.prepare(
+      'SELECT ${_isWorld ? 'last' : 'verse'} AS last, text FROM verses '
+      'WHERE id BETWEEN ? AND ? ORDER BY id DESC LIMIT 1',
+      persistent: true,
+    );
   }
 
+  final String path;
   final Database _db;
 
   /// Only downloaded translations have joined verses and names of their own
@@ -38,6 +45,7 @@ class BibleDatabase {
 
   late final PreparedStatement _verses;
   late final PreparedStatement _headings;
+  late final PreparedStatement _single;
 
   static const _headingsSql =
       'SELECT verse, char_offset, kind, text FROM headings '
@@ -75,11 +83,10 @@ class BibleDatabase {
 
   /// The words of one verse, or null when this translation leaves it out.
   String? verseText(Reference place) {
-    // The last verse that starts here or before may be joined with this one.
-    final before = _verses.select([
+    final before = _single.select([
       verseId(place.book, place.chapter, 0),
       verseId(place.book, place.chapter, place.verse!),
-    ]).lastOrNull;
+    ]).firstOrNull;
     if (before == null || before['last'] as int < place.verse!) return null;
     return before['text'] as String;
   }
@@ -205,6 +212,7 @@ class BibleDatabase {
     // SQLite keeps the file open for as long as a statement exists.
     _verses.close();
     _headings.close();
+    _single.close();
     _db.close();
   }
 

@@ -188,6 +188,28 @@ void main() {
     expect(other.scheduled.values.single, contains('For God so loved'));
   });
 
+  testWidgets('a file with endless reminders sets no more than a phone holds', (
+    tester,
+  ) async {
+    final user = memory();
+    for (var i = 0; i < 90; i++) {
+      user.addReminder(john, DateTime.now().add(Duration(days: 100 - i)));
+    }
+    final device = FakeDevice();
+    await pumpApp(tester, user: user, device: device);
+    await openBackup(tester);
+    await press(tester, 'Save a backup');
+
+    final other = FakeDevice()..files.addAll(device.files);
+    final container = await pumpApp(tester, user: memory(), device: other);
+    await openBackup(tester);
+    await press(tester, 'Restore from a backup');
+    final set = container.read(remindersProvider);
+    expect(set, hasLength(64));
+    // The soonest ones.
+    expect(set.last.at.difference(DateTime.now()).inDays, lessThan(75));
+  });
+
   testWidgets('says what went wrong', (tester) async {
     final device = FakeDevice(failing: true);
     await pumpApp(tester, device: device);

@@ -1,9 +1,15 @@
+import 'package:bible_app/app/router.dart';
+import 'package:bible_app/app/routes.dart';
 import 'package:bible_app/bible/bible_database.dart';
 import 'package:bible_app/bible/book.dart';
 import 'package:bible_app/bible/canon.dart';
 import 'package:bible_app/bible/reference.dart';
 import 'package:bible_app/home/home_screen.dart';
 import 'package:bible_app/links/link_database.dart';
+import 'package:bible_app/moments/moment_actions.dart';
+import 'package:bible_app/moments/moments.dart';
+import 'package:bible_app/moments/topic_screen.dart';
+import 'package:bible_app/reader/chapter_scrubber.dart';
 import 'package:bible_app/reader/reader_controller.dart';
 import 'package:bible_app/reader/scrolling_text.dart';
 import 'package:bible_app/reader/verse_block.dart';
@@ -119,6 +125,46 @@ void main() {
       await tester.pumpAndSettle();
     });
     expect(builds, 0);
+  });
+
+  testWidgets('the scrubber opens one chapter, not all on the way', (
+    tester,
+  ) async {
+    final container = await pumpApp(tester);
+    await openReader(tester);
+    final opened = <Reference>[];
+    final watching = container.listen(readerProvider, (before, now) {
+      if (before?.place != now.place) opened.add(now.place);
+    });
+    addTearDown(watching.close);
+    final track = tester.getRect(find.byType(ChapterScrubber));
+    final finger = await tester.startGesture(track.center);
+    for (var i = 0; i < 30; i++) {
+      await finger.moveBy(Offset(0, track.height / 80));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(opened, isEmpty);
+    await finger.up();
+    await tester.pumpAndSettle();
+    expect(opened, hasLength(1));
+    expect(opened.single.chapter, greaterThan(100));
+  });
+
+  testWidgets('verses of a topic are built as they come into view', (
+    tester,
+  ) async {
+    final container = await pumpApp(tester);
+    await tester.runAsync(() => container.read(momentsProvider.future));
+    final topic = container.read(momentsProvider).requireValue.topics.first;
+    container.read(routerProvider).go(AppRoutes.topic(topic.id));
+    await tester.pumpAndSettle();
+    final built = find.byType(MomentActions, skipOffstage: false);
+    final here = find.descendant(
+      of: find.byType(TopicScreen, skipOffstage: false),
+      matching: built,
+    );
+    expect(here, findsAtLeast(1));
+    expect(here.evaluate().length, lessThan(topic.verses.length));
   });
 
   testWidgets('a screen at rest draws no frames', (tester) async {

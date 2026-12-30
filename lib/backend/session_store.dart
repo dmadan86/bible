@@ -15,6 +15,10 @@ class SecureSessionStore implements SessionStore {
 
   static const _key = 'waves_session';
   static const _storage = FlutterSecureStorage(
+    // A copy of the phone on another one has to sign in again.
+    iOptions: IOSOptions(
+      accessibility: KeychainAccessibility.first_unlock_this_device,
+    ),
     // The other keychain of a Mac needs an app signed for a team.
     mOptions: MacOsOptions(usesDataProtectionKeychain: false),
   );

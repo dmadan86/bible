@@ -4,8 +4,10 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
 
-/// Vertical track for moving through the chapters of a book.
-class ChapterScrubber extends StatelessWidget {
+/// Vertical track for moving through the chapters of a book. While it is
+/// dragged it only says where it would go: opening every chapter on the way
+/// would be too much work to stay smooth.
+class ChapterScrubber extends StatefulWidget {
   const ChapterScrubber({
     required this.chapter,
     required this.chapterCount,
@@ -13,14 +15,31 @@ class ChapterScrubber extends StatelessWidget {
     super.key,
   });
 
-  static const _dot = 9.0;
-
   final int chapter;
   final int chapterCount;
   final ValueChanged<int> onChanged;
 
   @override
+  State<ChapterScrubber> createState() => _ChapterScrubberState();
+}
+
+class _ChapterScrubberState extends State<ChapterScrubber> {
+  static const _dot = 9.0;
+
+  /// The chapter under the finger during a drag.
+  int? _dragged;
+
+  void _finish() {
+    final target = _dragged;
+    if (target == null) return;
+    setState(() => _dragged = null);
+    if (target != widget.chapter) widget.onChanged(target);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final ChapterScrubber(:chapterCount, :onChanged) = widget;
+    final chapter = _dragged ?? widget.chapter;
     final colors = AppColors.of(context);
     final fraction = chapterCount == 1
         ? 0.0
@@ -42,21 +61,32 @@ class ChapterScrubber extends StatelessWidget {
           Expanded(
             child: LayoutBuilder(
               builder: (context, constraints) {
-                void moveTo(double y) {
-                  final position = (y / constraints.maxHeight).clamp(0, 1);
+                void dragTo(Offset finger) {
+                  final position = (finger.dy / constraints.maxHeight).clamp(
+                    0,
+                    1,
+                  );
                   final target = 1 + (position * (chapterCount - 1)).round();
-                  if (target == chapter) return;
-                  HapticFeedback.selectionClick().ignore();
-                  onChanged(target);
+                  if (target == _dragged) return;
+                  if (target != chapter) {
+                    HapticFeedback.selectionClick().ignore();
+                  }
+                  setState(() => _dragged = target);
                 }
 
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTapUp: (details) => moveTo(details.localPosition.dy),
+                  onTapUp: (details) {
+                    dragTo(details.localPosition);
+                    _finish();
+                  },
                   onVerticalDragUpdate: (details) =>
-                      moveTo(details.localPosition.dy),
+                      dragTo(details.localPosition),
+                  onVerticalDragEnd: (_) => _finish(),
+                  onVerticalDragCancel: () => setState(() => _dragged = null),
                   child: Stack(
                     fit: StackFit.expand,
+                    clipBehavior: Clip.none,
                     children: [
                       Center(
                         child: Container(
@@ -76,6 +106,12 @@ class ChapterScrubber extends StatelessWidget {
                           ),
                         ),
                       ),
+                      if (_dragged != null)
+                        Positioned(
+                          right: constraints.maxWidth + 4,
+                          top: fraction * (constraints.maxHeight - _dot) - 16,
+                          child: _Bubble('$chapter'),
+                        ),
                     ],
                   ),
                 );
@@ -84,6 +120,38 @@ class ChapterScrubber extends StatelessWidget {
           ),
           Text('$chapterCount', style: label, textScaler: TextScaler.noScaling),
         ],
+      ),
+    );
+  }
+}
+
+/// The number of the chapter, beside the finger that would hide it.
+class _Bubble extends StatelessWidget {
+  const _Bubble(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Container(
+      height: 40,
+      constraints: const BoxConstraints(minWidth: 48),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        text,
+        textScaler: TextScaler.noScaling,
+        style: AppType.sans(
+          size: 18,
+          weight: FontWeight.w600,
+          height: 1,
+          color: colors.accent,
+        ),
       ),
     );
   }
