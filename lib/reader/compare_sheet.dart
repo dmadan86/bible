@@ -8,7 +8,7 @@ import '../bible/chapter.dart';
 import '../bible/reference.dart';
 import '../bible/translation.dart';
 import '../bible/world/languages_sheet.dart';
-import '../bible/world/translation_files.dart';
+import '../content/content_providers.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
 import '../widgets/app_sheet.dart';
@@ -119,7 +119,7 @@ class _CompareState extends ConsumerState<_Compare> {
                   translation: translation,
                   verse: _verse,
                 ),
-              if (ref.watch(languagesAvailableProvider))
+              if (ref.watch(languagesOfferedProvider))
                 Padding(
                   padding: const EdgeInsets.only(top: 20),
                   child: SheetButton(

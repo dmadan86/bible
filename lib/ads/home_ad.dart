@@ -4,6 +4,8 @@ import 'dart:math';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../content/content.dart';
+import '../content/content_providers.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
 import 'ad_rules.dart';
@@ -72,6 +74,7 @@ class _HomeAdState extends ConsumerState<HomeAd> {
     final source = ref.read(adSourceProvider);
     final rules = ref.read(adRulesProvider);
     if (!source.available || !rules.cardIsDue) return;
+    if (ref.read(offProvider).contains(Feature.ads)) return;
     if (MediaQuery.sizeOf(context).width < _minWidth) return;
     _loading = true;
     try {

@@ -8,7 +8,7 @@ import '../app/app_info.dart';
 import '../app/routes.dart';
 import '../bible/bible_providers.dart';
 import '../bible/world/languages_sheet.dart';
-import '../bible/world/translation_files.dart';
+import '../content/content_providers.dart';
 import '../mine/mine_sheets.dart';
 import '../moments/daily_notes_sheet.dart';
 import '../reader/reminder_sheets.dart';
@@ -58,7 +58,7 @@ class SettingsScreen extends ConsumerWidget {
         const ReadingChoices(),
         const SettingsLabel('More'),
         SettingsRows([
-          if (ref.watch(languagesAvailableProvider))
+          if (ref.watch(languagesOfferedProvider))
             SettingsRow(
               shapes: StrokeIcon.book,
               title: 'Bibles in other languages',

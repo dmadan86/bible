@@ -8,7 +8,7 @@ import '../bible/bible_providers.dart';
 import '../bible/book.dart';
 import '../bible/reference.dart';
 import '../bible/world/languages_sheet.dart';
-import '../bible/world/translation_files.dart';
+import '../content/content_providers.dart';
 import '../settings/settings.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
@@ -71,7 +71,7 @@ class _BookPickerState extends ConsumerState<_BookPicker> {
                   .setTranslation(translation.id),
             ),
           ),
-          if (ref.watch(languagesAvailableProvider))
+          if (ref.watch(languagesOfferedProvider))
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
               child: SheetButton(

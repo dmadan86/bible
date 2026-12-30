@@ -1,11 +1,9 @@
-import 'dart:convert';
-
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../ads/ad_rules.dart';
 import '../bible/reference.dart';
+import '../content/content_providers.dart';
 import 'calendar_days.dart';
 
 /// One or more verses of a chapter, written `PSA.121.1-2`.
@@ -117,7 +115,11 @@ class Moments {
         for (final MapEntry(:key, :value)
             in (json['words']! as Map<String, Object?>).entries)
           key: PastorWords.fromJson(value! as Map<String, Object?>),
-      };
+      } {
+    if (_days.length != 366 || _evenings.length < 2) {
+      throw const FormatException('Days without a verse');
+    }
+  }
 
   final Map<String, VersePick> _days;
   final Map<String, String> _occasions;
@@ -171,13 +173,9 @@ class Moments {
   static const eveningStarts = 18;
 }
 
-final momentsProvider = FutureProvider<Moments>((ref) async {
-  final data = await rootBundle.load('assets/content/moments.json');
-  return Moments.fromJson(
-    jsonDecode(utf8.decode(Uint8List.sublistView(data)))
-        as Map<String, Object?>,
-  );
-});
+final momentsProvider = FutureProvider<Moments>(
+  (ref) async => (await ref.watch(contentProvider.future)).moments,
+);
 
 /// The time the app was last opened or returned to.
 class _Visit extends Notifier<DateTime> {

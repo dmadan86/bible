@@ -57,6 +57,16 @@ Listen can use voices that you choose to download. They come from GitHub and Hug
 
 Releases can send crash reports to [Sentry](https://sentry.io), and do so only after you turn that on in the reading settings. A report says where in the code the app stopped and on what kind of device. It leaves out the text of the error, since that could quote a note, and crashes outside the app's own Dart code are not reported at all. Builds without a `SENTRY_DSN` can't send anything, and that includes the ones made from this repository as it is: `flutter build <target> --dart-define=SENTRY_DSN=<address>` adds it.
 
+## New content without a release
+
+The verses for each day, the sections, the shelves and threads on Home and a notice can change without a new release. An app built with `--dart-define=CONTENT_URL=https://.../` looks there at most every six hours. It takes a pack only if it is signed with the key of Bible Waves, newer than what it has and complete; otherwise, and without a connection, it keeps what it has. A pack holds no code. It can turn ads and the list of other languages off, never anything on.
+
+1. Change the files in `assets/content`. `online.json` holds the notice and what is turned off. A new cover photo goes into `assets/photos` under a name of its own.
+2. `dart run tool/publish_content.dart <key file>` raises the version, runs the content tests, and signs the pack.
+3. `bash tool/upload_content.sh` puts it online. Commit the changes, so that the next release starts from them.
+
+The secret key is not in this repository. Whoever has it can change what readers see, and without it a new key needs a new release.
+
 ## The Bible text
 
 | Translation | Verses | Licence |
@@ -142,6 +152,7 @@ A build has ads only when it is given both units. `--dart-define=TEST_ADS=true` 
 | `lib/account` | Signing in and the profile |
 | `lib/backend` | The only code that knows the account service |
 | `lib/bible` | Books, references and read-only access to the databases |
+| `lib/content` | What was put together by hand, and how newer content arrives |
 | `lib/device` | Notifications, calendar and share sheet of the system |
 | `lib/home` | The home screen |
 | `lib/links` | Links between verses |

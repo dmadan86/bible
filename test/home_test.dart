@@ -17,6 +17,7 @@ import 'package:bible_app/threads/thread_screen.dart';
 import 'package:bible_app/user/user_database.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -243,18 +244,20 @@ void main() {
       for (final photo in photos) ...[(photo, ' '), (photo, '')],
     ]) {
       await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(extensions: const [AppColors.amber]),
-          home: Center(
-            child: RepaintBoundary(
-              key: key,
-              // The lettering is left out, to measure what is behind it.
-              child: CoverFace(
-                section: Section.poetry,
-                label: label,
-                lettering: '',
-                caption: '',
-                photo: photo,
+        ProviderScope(
+          child: MaterialApp(
+            theme: ThemeData(extensions: const [AppColors.amber]),
+            home: Center(
+              child: RepaintBoundary(
+                key: key,
+                // The lettering is left out, to measure what is behind it.
+                child: CoverFace(
+                  section: Section.poetry,
+                  label: label,
+                  lettering: '',
+                  caption: '',
+                  photo: photo,
+                ),
               ),
             ),
           ),
@@ -299,16 +302,18 @@ void main() {
   testWidgets('every book name fits its cover', (tester) async {
     for (final book in Book.values) {
       await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData(extensions: const [AppColors.amber]),
-          home: Material(
-            child: CoverCard(
-              cover: Cover.chapter(
-                Reference(book, 1),
-                tag: Reference(book, 1).title,
-                meta: '1 of ${book.chapterCount}',
+        ProviderScope(
+          child: MaterialApp(
+            theme: ThemeData(extensions: const [AppColors.amber]),
+            home: Material(
+              child: CoverCard(
+                cover: Cover.chapter(
+                  Reference(book, 1),
+                  tag: Reference(book, 1).title,
+                  meta: '1 of ${book.chapterCount}',
+                ),
+                onTap: () {},
               ),
-              onTap: () {},
             ),
           ),
         ),
@@ -319,20 +324,22 @@ void main() {
 
   testWidgets('the ranked cover shows and speaks its number', (tester) async {
     await tester.pumpWidget(
-      MaterialApp(
-        theme: ThemeData(extensions: const [AppColors.amber]),
-        home: Material(
-          child: CoverCard(
-            cover: const Cover(
-              place: psalm23,
-              label: 'PSALM',
-              lettering: '23',
-              caption: 'My shepherd',
-              tag: 'trust',
-              meta: '6 verses',
-              rank: 2,
+      ProviderScope(
+        child: MaterialApp(
+          theme: ThemeData(extensions: const [AppColors.amber]),
+          home: Material(
+            child: CoverCard(
+              cover: const Cover(
+                place: psalm23,
+                label: 'PSALM',
+                lettering: '23',
+                caption: 'My shepherd',
+                tag: 'trust',
+                meta: '6 verses',
+                rank: 2,
+              ),
+              onTap: () {},
             ),
-            onTap: () {},
           ),
         ),
       ),

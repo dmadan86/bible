@@ -1,9 +1,7 @@
-import 'dart:convert';
-
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../bible/reference.dart';
+import '../content/content_providers.dart';
 import 'cover_card.dart';
 
 /// A shelf put together by hand.
@@ -89,23 +87,10 @@ class Thread {
   final List<ThreadPlace> places;
 }
 
-Future<List<T>> _load<T>(
-  String name,
-  T Function(Map<String, Object?> json) parse,
-) async {
-  final json = jsonDecode(
-    await rootBundle.loadString('assets/content/$name.json'),
-  ) as Map<String, Object?>;
-  return [
-    for (final entry in json[name]! as List<Object?>)
-      parse(entry! as Map<String, Object?>),
-  ];
-}
-
 final collectionsProvider = FutureProvider<List<Collection>>(
-  (ref) => _load('collections', Collection.fromJson),
+  (ref) async => (await ref.watch(contentProvider.future)).collections,
 );
 
 final threadsProvider = FutureProvider<List<Thread>>(
-  (ref) => _load('threads', Thread.fromJson),
+  (ref) async => (await ref.watch(contentProvider.future)).threads,
 );

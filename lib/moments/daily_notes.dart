@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../ads/ad_rules.dart';
 import '../bible/reference.dart';
+import '../content/content_providers.dart';
 import '../device/notifications.dart';
 import '../settings/settings.dart';
 import '../user/reminders.dart';
@@ -125,6 +126,7 @@ class DailyNotesController extends Notifier<DailyTimes> {
       state.morning,
       state.evening,
       ref.read(settingsProvider).translationId,
+      ref.read(contentProvider).value?.version,
     ].join(' ');
   }
 
@@ -196,5 +198,6 @@ final dailyNotesPlanner = Provider<void>((ref) {
   ref
     ..onDispose(() => wait?.cancel())
     ..listen(visitProvider, (_, _) => plan(), fireImmediately: true)
-    ..listen(settingsProvider.select((s) => s.translationId), (_, _) => plan());
+    ..listen(settingsProvider.select((s) => s.translationId), (_, _) => plan())
+    ..listen(momentsProvider, (_, _) => plan());
 });
