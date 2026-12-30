@@ -41,6 +41,8 @@ What works today:
 - Text size from 14 to 28, on top of the system text size.
 - Amber or green accent.
 - Reopens where you stopped.
+- A verse for every morning and evening on Home, and as a notification for those who want one, with special days such as Easter worked out on the device.
+- Verses for 24 moments of life, such as working in tech, sickness, divorce, sadness and joy, many with words of Charles Spurgeon. `assets/content/moments.json` holds them, and `tool/moments/check_quotes.py` checks the quotes against his books.
 - A tab bar on phones and a side rail on tablets and desktops.
 
 Next: search, then plans. The milestones are in [the build brief](docs/BUILD_BRIEF.md).

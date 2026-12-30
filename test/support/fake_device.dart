@@ -10,6 +10,7 @@ import 'package:bible_app/device/notifications.dart';
 import 'package:bible_app/device/now_playing.dart';
 import 'package:bible_app/device/sharing.dart';
 import 'package:bible_app/device/voice.dart';
+import 'package:bible_app/moments/daily_notes.dart';
 import 'package:bible_app/theme/app_colors.dart';
 import 'package:bible_app/user/reminder.dart';
 import 'package:bible_app/voices/clip_player.dart';
@@ -102,6 +103,15 @@ class FakeDevice
   @override
   Future<void> cancel(Reminder reminder) async =>
       scheduled.removeWhere((key, _) => key.id == reminder.id);
+
+  /// The daily verses the system was last given.
+  var planned = <VerseNote>[];
+
+  @override
+  Future<void> planVerses(List<VerseNote> notes) async {
+    if (failing) throw Exception('no');
+    planned = notes;
+  }
 
   @override
   Future<bool> propose(CalendarEntry entry) async {

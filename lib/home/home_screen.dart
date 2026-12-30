@@ -6,6 +6,9 @@ import '../account/settings_button.dart';
 import '../ads/home_ad.dart';
 import '../app/routes.dart';
 import '../bible/reference.dart';
+import '../moments/daily_card.dart';
+import '../moments/moments.dart';
+import '../moments/topic_shelf.dart';
 import '../progress/home_progress.dart';
 import '../reader/reader_controller.dart';
 import '../reader/reminder_sheets.dart';
@@ -52,6 +55,10 @@ class HomeScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 30,
                     children: [
+                      if (ref.watch(momentsProvider).hasValue) ...[
+                        const DailyCard(),
+                        const TopicShelf(),
+                      ],
                       if (threads.isNotEmpty)
                         SidewaysRow(
                           children: [

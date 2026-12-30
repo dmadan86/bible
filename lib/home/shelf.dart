@@ -22,38 +22,11 @@ class Shelf extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 12,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: MergeSemantics(
-            child: Semantics(
-              header: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 2,
-                children: [
-                  if (eyebrow case final eyebrow?)
-                    Text(
-                      eyebrow,
-                      style: AppType.sans(size: 14, color: colors.textMuted),
-                    ),
-                  Text(
-                    title,
-                    style: AppType.sans(
-                      size: 20,
-                      weight: FontWeight.w600,
-                      color: colors.text,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+        ShelfTitle(title: title, eyebrow: eyebrow),
         SidewaysRow(
           children: [
             for (final cover in covers)
@@ -61,6 +34,46 @@ class Shelf extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// The heading of a row on Home, with a quiet line above it.
+class ShelfTitle extends StatelessWidget {
+  const ShelfTitle({required this.title, this.eyebrow, super.key});
+
+  final String? eyebrow;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: MergeSemantics(
+        child: Semantics(
+          header: true,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 2,
+            children: [
+              if (eyebrow case final eyebrow?)
+                Text(
+                  eyebrow,
+                  style: AppType.sans(size: 14, color: colors.textMuted),
+                ),
+              Text(
+                title,
+                style: AppType.sans(
+                  size: 20,
+                  weight: FontWeight.w600,
+                  color: colors.text,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

@@ -6,6 +6,7 @@ import '../bible/book.dart';
 import '../home/home_screen.dart';
 import '../listen/listen_screen.dart';
 import '../mine/mine_screen.dart';
+import '../moments/topic_screen.dart';
 import '../progress/progress_screen.dart';
 import '../reader/reader_screen.dart';
 import '../screens/placeholder_screen.dart';
@@ -79,6 +80,13 @@ final routerProvider = Provider<GoRouter>((ref) {
                               state.pathParameters['book']!,
                             ),
                           ),
+                        ),
+                      ),
+                      GoRoute(
+                        path: 'topic/:id',
+                        pageBuilder: (context, state) => FadePage(
+                          key: state.pageKey,
+                          child: TopicScreen(id: state.pathParameters['id']!),
                         ),
                       ),
                       GoRoute(

@@ -15,6 +15,8 @@ abstract final class AppRoutes {
 
   static String thread(String id) => '${Destination.home.path}/thread/$id';
 
+  static String topic(String id) => '${Destination.home.path}/topic/$id';
+
   static String progress(Book book) =>
       '${Destination.home.path}/progress/${book.name}';
 }

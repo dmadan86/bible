@@ -1,0 +1,21 @@
+appId: ${APP_ID}
+name: Home has a verse for today and verses for moments of life
+---
+- runFlow: ../steps/fresh-start.yaml
+- extendedWaitUntil:
+    visible: 'Verse (of the day|for tonight).*'
+    timeout: 180000
+- takeScreenshot: e2e-report/daily-verse
+- scrollUntilVisible:
+    element: 'Working in tech.*'
+    direction: DOWN
+    centerElement: true
+- tapOn: 'Working in tech.*'
+- extendedWaitUntil:
+    visible: 'And I have filled him.*'
+    timeout: 60000
+- takeScreenshot: e2e-report/working-in-tech
+- tapOn: 'Read Exodus 31:3 in its chapter'
+- extendedWaitUntil:
+    visible: 'Verse 3\. And I have filled him.*'
+    timeout: 180000
