@@ -164,12 +164,14 @@ class Moments {
   }
 
   /// What belongs to this moment. The small hours are part of the night.
-  DailyVerse at(DateTime now) => now.hour < 4
+  DailyVerse at(DateTime now) => now.hour < morningStarts
       ? evening(DateTime(now.year, now.month, now.day - 1))
       : now.hour >= eveningStarts
       ? evening(now)
       : morning(now);
 
+  /// The widget of Android has the same hours, in DailyWidget.kt.
+  static const morningStarts = 4;
   static const eveningStarts = 18;
 }
 
