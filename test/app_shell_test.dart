@@ -1,9 +1,14 @@
 import 'package:bible_app/app/app.dart';
+import 'package:bible_app/app/router.dart';
+import 'package:bible_app/app/routes.dart';
+import 'package:bible_app/search/search_screen.dart';
 import 'package:bible_app/settings/settings.dart';
 import 'package:bible_app/shell/breakpoints.dart';
+import 'package:bible_app/shell/destination.dart';
 import 'package:bible_app/shell/navigation_item.dart';
 import 'package:bible_app/theme/accent_theme.dart';
 import 'package:bible_app/theme/app_colors.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -131,5 +136,88 @@ void main() {
       ),
     );
     handle.dispose();
+  });
+
+  group('the back button', () {
+    Future<void> back(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> open(WidgetTester tester, String label) async {
+      await tester.tap(navigationItem(label));
+      await tester.pumpAndSettle();
+    }
+
+    /// Counts how often the app asked the system to close it.
+    List<String> watchLeaving(WidgetTester tester) {
+      final left = <String>[];
+      final messenger = tester.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(SystemChannels.platform, (call) async {
+        if (call.method == 'SystemNavigator.pop') left.add(call.method);
+        return null;
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(SystemChannels.platform, null),
+      );
+      return left;
+    }
+
+    testWidgets('goes from a chapter to Home', (tester) async {
+      final left = watchLeaving(tester);
+      await pumpApp(tester);
+      await open(tester, 'Read');
+      await back(tester);
+      expect(selectedLabel(tester), 'Home');
+      expect(find.text('Leave Bible Waves?'), findsNothing);
+      expect(left, isEmpty);
+    });
+
+    testWidgets('goes through the tabs in turn, each once', (tester) async {
+      await pumpApp(tester);
+      for (final label in ['Read', 'Mine', 'Read', 'Listen']) {
+        await open(tester, label);
+      }
+      await back(tester);
+      expect(selectedLabel(tester), 'Read');
+      await back(tester);
+      expect(selectedLabel(tester), 'Home');
+    });
+
+    testWidgets('returns to the screen a verse was opened from', (
+      tester,
+    ) async {
+      final container = await pumpApp(tester);
+      final router = container.read(routerProvider)..go(AppRoutes.search);
+      await tester.pumpAndSettle();
+      router.go(Destination.read.path);
+      await tester.pumpAndSettle();
+      await back(tester);
+      expect(find.byType(SearchScreen), findsOneWidget);
+      await back(tester);
+      expect(find.byType(SearchScreen), findsNothing);
+      expect(selectedLabel(tester), 'Home');
+      expect(find.text('Leave Bible Waves?'), findsNothing);
+    });
+
+    testWidgets('asks on Home before leaving', (tester) async {
+      final left = watchLeaving(tester);
+      await pumpApp(tester);
+      await back(tester);
+      expect(find.text('Leave Bible Waves?'), findsOneWidget);
+
+      // Back again, or Stay, keeps the app open.
+      await back(tester);
+      expect(find.text('Leave Bible Waves?'), findsNothing);
+      await back(tester);
+      await tester.tap(find.text('Stay'));
+      await tester.pumpAndSettle();
+      expect(left, isEmpty);
+
+      await back(tester);
+      await tester.tap(find.text('Leave'));
+      await tester.pumpAndSettle();
+      expect(left, hasLength(1));
+    });
   });
 }

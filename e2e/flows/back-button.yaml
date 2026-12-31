@@ -1,0 +1,22 @@
+appId: ${APP_ID}
+name: Going back leads to Home, and asks before leaving
+---
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - runFlow: ../steps/fresh-start.yaml
+      - tapOn: 'Read'
+      - extendedWaitUntil:
+          visible: 'Verse 1\. The LORD is my shepherd.*'
+          timeout: 180000
+      - back
+      - assertNotVisible: 'Verse 1\. The LORD is my shepherd.*'
+      - assertNotVisible: 'Leave Bible Waves\?'
+      - back
+      - assertVisible: 'Leave Bible Waves\?'
+      - takeScreenshot: e2e-report/leave
+      - tapOn: 'Stay'
+      - assertNotVisible: 'Leave Bible Waves\?'
+      - tapOn: 'Read'
+      - assertVisible: 'Verse 1\. The LORD is my shepherd.*'
