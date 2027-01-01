@@ -15,11 +15,11 @@ import 'app_info.dart';
 class Opening extends StatefulWidget {
   const Opening({required this.child, super.key});
 
-  static const length = Duration(milliseconds: 2600);
+  static const length = Duration(milliseconds: 1100);
 
   /// The icon stands still while the app does its first and hardest work.
   /// Moving at the same time would make the start longer.
-  static const stillness = Duration(milliseconds: 250);
+  static const stillness = Duration(milliseconds: 150);
 
   final Widget child;
 
