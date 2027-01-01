@@ -62,6 +62,16 @@ class _DailyNotes extends ConsumerWidget {
                 if (navigator.mounted && context.mounted) navigator.pop();
                 if (!added) say("The home screen didn't take the verse.");
               },
+            )
+          else if (ref.watch(dailyWidgetProvider).works)
+            Text(
+              'It can be on your home screen too. Hold an empty place there, '
+              'then look for Bible Waves among the widgets.',
+              style: AppType.sans(
+                size: 14,
+                height: 1.5,
+                color: AppColors.of(context).textMuted,
+              ),
             ),
         ],
       ),
