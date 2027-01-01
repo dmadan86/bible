@@ -2,236 +2,309 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../account/settings_button.dart';
-import '../bible/bible_database.dart';
+import '../account/account.dart';
+import '../account/account_avatar.dart';
+import '../ads/ad_rules.dart';
+import '../app/app_info.dart';
+import '../app/routes.dart';
 import '../bible/bible_providers.dart';
-import '../bible/reference.dart';
-import '../reader/reader_controller.dart';
+import '../bible/world/languages_sheet.dart';
+import '../content/content_providers.dart';
+import '../device/crash_reports.dart';
+import '../moments/daily_notes.dart';
+import '../moments/daily_notes_sheet.dart';
+import '../reader/reminder_sheets.dart';
+import '../settings/reading_settings_sheet.dart';
 import '../settings/settings.dart';
-import '../shell/destination.dart';
+import '../settings/settings_rows.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
-import '../user/bookmark.dart';
+import '../user/backups.dart';
+import '../user/reminders.dart';
 import '../user/verse_marks.dart';
-import '../widgets/bookmark_sign.dart';
-import '../widgets/choice_chips.dart';
-import '../widgets/round_button.dart';
+import '../voices/voice_pack.dart';
+import '../voices/voices_sheet.dart';
 import '../widgets/screen_title.dart';
 import '../widgets/stroke_icon.dart';
-import '../widgets/verse_row.dart';
+import 'marked_screen.dart';
 import 'mine_sheets.dart';
 
-enum _Kind {
-  all('All', 'Highlights, bookmarks and notes you make show up here.'),
-  highlights('Highlights', 'No highlights yet.'),
-  bookmarks('Bookmarks', 'No bookmarks yet.'),
-  notes('Notes', 'No notes yet.');
-
-  const _Kind(this.label, this.whenEmpty);
-
-  final String label;
-  final String whenEmpty;
-
-  bool includes(VerseMarks marks) => switch (this) {
-    all => !marks.isEmpty,
-    highlights => marks.highlighted,
-    bookmarks => marks.bookmarked,
-    notes => marks.hasNote,
-  };
-
-  /// When the mark this kind is about was made.
-  DateTime? madeAt(VerseMarks marks) => switch (this) {
-    all => marks.newestAt,
-    highlights => marks.highlightedAt,
-    bookmarks => marks.bookmarkedAt,
-    notes => marks.notedAt,
-  };
-}
-
-/// Every verse the reader has marked.
-class MineScreen extends ConsumerStatefulWidget {
+/// The reader's own place: who they are, the verses they marked, and everything
+/// that can be set. Each row tells what it is set to.
+class MineScreen extends ConsumerWidget {
   const MineScreen({super.key});
 
   @override
-  ConsumerState<MineScreen> createState() => _MineScreenState();
-}
-
-class _MineScreenState extends ConsumerState<MineScreen> {
-  _Kind _kind = _Kind.all;
-
-  /// Only bookmarks that look like this, or all of them.
-  BookmarkLook? _look;
-
-  void _open(Reference verse) {
-    ref.read(readerProvider.notifier).goTo(verse);
-    context.go(Destination.read.path);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final bible = ref.watch(bibleProvider);
-    // While another translation opens, the old database is already closed.
-    final database = bible.isLoading ? null : bible.value;
-    final marks = ref.watch(marksProvider);
-    final order = ref.watch(settingsProvider.select((s) => s.mineOrder));
-    final looks = _kind == _Kind.bookmarks
-        ? _looksIn(marks.values)
-        : const <BookmarkLook>[];
-    // The last bookmark with the chosen look may be gone by now.
-    final look = looks.contains(_look) ? _look : null;
-    final marked = [
-      for (final entry in marks.entries)
-        if (_kind.includes(entry.value) &&
-            (look == null || entry.value.bookmark == look))
-          entry,
-    ]..sort((a, b) => _compare(a, b, order));
-    final words = MaterialLocalizations.of(context);
+  Widget build(BuildContext context, WidgetRef ref) {
+    final settings = ref.watch(settingsProvider);
+    final translation = (ref.watch(translationsProvider).value ?? const [])
+        .where((t) => t.id == settings.translationId)
+        .firstOrNull;
+    final reminders = ref.watch(remindersProvider).length;
+    final backup = ref.watch(backupsProvider);
+    final hasPrivacyChoices =
+        ref.watch(crashReporterProvider).available ||
+        (ref.watch(adPrivacyChoicesProvider).value ?? false);
     return SafeArea(
       bottom: false,
-      child: Align(
-        alignment: Alignment.topLeft,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 680),
-          child: CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                child: ScreenTitle(
-                  'Mine',
-                  actions: [
-                    RoundButton(
-                      label: 'Sort. ${order.label}',
-                      shapes: StrokeIcon.sort,
-                      onTap: () => showMineOrder(context),
-                    ),
-                    RoundButton(
-                      label: 'Backup',
-                      shapes: StrokeIcon.backup,
-                      onTap: () => showBackup(context),
-                    ),
-                    const SettingsButton(from: Destination.mine),
-                  ],
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                sliver: SliverToBoxAdapter(
-                  child: ChoiceChips(
-                    values: _Kind.values,
-                    selected: _kind,
-                    label: (kind) => kind.label,
-                    onSelected: (kind) => setState(() => _kind = kind),
-                  ),
-                ),
-              ),
-              if (looks.length > 1)
-                SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                  sliver: SliverToBoxAdapter(
-                    child: BookmarkLooks(
-                      looks: looks,
-                      selected: look,
-                      semanticPrefix: 'Only ',
-                      // The chosen one, tapped again, shows all of them.
-                      onSelected: (tapped) => setState(
-                        () => _look = tapped == look ? null : tapped,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 30),
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const ScreenTitle('Mine'),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const _Profile(),
+                      const SizedBox(height: 20),
+                      const _Marked(),
+                      const SettingsLabel('Reading'),
+                      SettingsRows([
+                        SettingsRow(
+                          shapes: StrokeIcon.book,
+                          title: 'Bible',
+                          value: translation?.abbreviation,
+                          onTap: () => showTranslations(context),
+                        ),
+                        if (ref.watch(languagesOfferedProvider))
+                          SettingsRow(
+                            shapes: StrokeIcon.globe,
+                            title: 'Other languages',
+                            onTap: () => showLanguages(context),
+                          ),
+                        SettingsRow(
+                          shapes: StrokeIcon.verse,
+                          title: 'Text and colours',
+                          value: '${settings.look.label}, ${settings.textSize}',
+                          onTap: () => showReadingSettings(context),
+                        ),
+                      ]),
+                      const SettingsLabel('Listening and reminders'),
+                      SettingsRows([
+                        SettingsRow(
+                          shapes: StrokeIcon.voice,
+                          title: 'Voice',
+                          value:
+                              VoiceChoice.parse(settings.voice)?.voice.name ??
+                              'Device voice',
+                          onTap: () => showVoices(context),
+                        ),
+                        SettingsRow(
+                          shapes: StrokeIcon.calendar,
+                          title: 'A verse every day',
+                          value: ref.watch(dailyNotesProvider).any
+                              ? 'On'
+                              : 'Off',
+                          onTap: () => showDailyNotes(context),
+                        ),
+                        SettingsRow(
+                          shapes: StrokeIcon.bell,
+                          title: 'Reminders',
+                          value: reminders == 0 ? 'None' : '$reminders',
+                          onTap: () => showReminders(context),
+                        ),
+                      ]),
+                      const SettingsLabel('Your data'),
+                      SettingsRows([
+                        SettingsRow(
+                          shapes: StrokeIcon.backup,
+                          title: 'Backup',
+                          value: backup == null
+                              ? 'Never'
+                              : MaterialLocalizations.of(context)
+                                    .formatShortDate(backup),
+                          onTap: () => showBackup(context),
+                        ),
+                        if (hasPrivacyChoices)
+                          SettingsRow(
+                            shapes: StrokeIcon.shield,
+                            title: 'Privacy choices',
+                            onTap: () => showPrivacyChoices(context),
+                          ),
+                      ]),
+                      const SettingsLabel('About'),
+                      SettingsRows([
+                        SettingsRow(
+                          shapes: StrokeIcon.shield,
+                          title: 'Privacy policy',
+                          onTap: () => context.go(AppRoutes.privacy),
+                        ),
+                        SettingsRow(
+                          shapes: StrokeIcon.note,
+                          title: 'Sources and licences',
+                          onTap: () => context.go(AppRoutes.sources),
+                        ),
+                      ]),
+                      const SizedBox(height: 20),
+                      Text(
+                        '$appName $appVersion',
+                        textAlign: TextAlign.center,
+                        style: AppType.sans(
+                          size: 13,
+                          color: AppColors.of(context).textMuted,
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
-              if (marked.isEmpty)
-                SliverPadding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 20,
-                    vertical: 12,
-                  ),
-                  sliver: SliverToBoxAdapter(
-                    child: Text(
-                      _kind.whenEmpty,
-                      style: AppType.sans(
-                        size: 14,
-                        height: 1.5,
-                        color: AppColors.of(context).textMuted,
-                      ),
-                    ),
-                  ),
-                )
-              else if (database != null)
-                SliverPadding(
-                  padding: const EdgeInsets.only(bottom: 30),
-                  sliver: SliverList.builder(
-                    itemCount: marked.length,
-                    itemBuilder: (context, index) {
-                      final MapEntry(key: verse, value: marks) = marked[index];
-                      final madeAt = _kind.madeAt(marks);
-                      final date = madeAt == null
-                          ? null
-                          : words.formatShortDate(madeAt);
-                      return VerseRow(
-                        title: verse.title,
-                        detail: date,
-                        // Some translations leave a verse out.
-                        text:
-                            database.verseText(verse) ??
-                            'This verse is not in this translation.',
-                        maxLines: 3,
-                        signs: [
-                          if (marks.highlight case final color?)
-                            _sign(StrokeIcon.pencil, color),
-                          if (marks.bookmark case final look?)
-                            BookmarkSign(look, size: 13),
-                          if (marks.hasNote) _sign(StrokeIcon.note),
-                        ],
-                        note: marks.note,
-                        spoken: [
-                          if (date != null) '$date.',
-                          ?marks.spokenHighlight,
-                          ?marks.spokenBookmark,
-                          if (marks.hasNote) 'Note: ${marks.note}',
-                        ].join(' '),
-                        onTap: () => _open(verse),
-                      );
-                    },
-                  ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
 
-  Widget _sign(String shapes, [MarkColor color = MarkColor.accent]) =>
-      StrokeIcon(shapes, size: 13, color: color.on(AppColors.of(context)));
+/// Face and name, and the way to the account where there are accounts.
+class _Profile extends ConsumerWidget {
+  const _Profile();
 
-  /// The looks in use: colours first, then emoji, each in a fixed order.
-  static List<BookmarkLook> _looksIn(Iterable<VerseMarks> marks) =>
-      {for (final marks in marks) ?marks.bookmark}.toList()..sort((a, b) {
-        final byColor = a.color.index.compareTo(b.color.index);
-        return switch ((a.emoji, b.emoji)) {
-          (null, null) => byColor,
-          (null, _) => -1,
-          (_, null) => 1,
-          (final a?, final b?) => a.compareTo(b),
-        };
-      });
-
-  int _compare(
-    MapEntry<Reference, VerseMarks> a,
-    MapEntry<Reference, VerseMarks> b,
-    MineOrder order,
-  ) {
-    final byDate = switch ((_kind.madeAt(a.value), _kind.madeAt(b.value))) {
-      (final a?, final b?) => a.compareTo(b),
-      _ => 0,
-    };
-    final result = switch (order) {
-      MineOrder.newest => -byDate,
-      MineOrder.oldest => byDate,
-      MineOrder.bible => 0,
-    };
-    return result != 0 ? result : _order(a.key).compareTo(_order(b.key));
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final colors = AppColors.of(context);
+    final hasAccounts = ref.watch(accountGatewayProvider) != null;
+    final account = ref.watch(accountProvider).value;
+    final small = AppType.sans(size: 13, height: 1.4, color: colors.textMuted);
+    final face = Column(
+      children: [
+        AccountAvatar(account, size: 76),
+        const SizedBox(height: 12),
+        Text(
+          switch (account?.title) {
+            null when hasAccounts => 'Sign in',
+            null => 'Your Bible',
+            '' => 'Signed in',
+            final title => title,
+          },
+          textAlign: TextAlign.center,
+          style: AppType.serif(
+            size: 22,
+            weight: FontWeight.w500,
+            color: colors.text,
+          ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          account != null
+              ? 'See your profile'
+              : hasAccounts
+              ? 'Everything here also works without an account.'
+              : 'Everything here stays on this device.',
+          textAlign: TextAlign.center,
+          style: small,
+        ),
+      ],
+    );
+    if (!hasAccounts) return MergeSemantics(child: face);
+    return Semantics(
+      container: true,
+      button: true,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: () => context.go(AppRoutes.account),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          child: face,
+        ),
+      ),
+    );
   }
+}
 
-  static int _order(Reference verse) =>
-      BibleDatabase.verseId(verse.book, verse.chapter, verse.verse!);
+/// How many verses of each kind there are. Each leads to its list.
+class _Marked extends ConsumerWidget {
+  const _Marked();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final marks = ref.watch(marksProvider).values;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          for (final (kind, shapes) in const [
+            (MarkKind.highlights, StrokeIcon.pencil),
+            (MarkKind.bookmarks, StrokeIcon.bookmark),
+            (MarkKind.notes, StrokeIcon.note),
+          ])
+            Expanded(
+              child: _Tile(
+                shapes: shapes,
+                label: kind.label,
+                count: marks.where(kind.includes).length,
+                onTap: () => context.go(AppRoutes.verses(kind)),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Tile extends StatelessWidget {
+  const _Tile({
+    required this.shapes,
+    required this.label,
+    required this.count,
+    required this.onTap,
+  });
+
+  final String shapes;
+  final String label;
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+    return Semantics(
+      container: true,
+      button: true,
+      label: '$label, $count',
+      excludeSemantics: true,
+      onTap: onTap,
+      child: Material(
+        color: colors.surface,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
+            child: Column(
+              children: [
+                StrokeIcon(shapes, size: 20, color: colors.accent),
+                const SizedBox(height: 8),
+                Text(
+                  '$count',
+                  style: AppType.serif(
+                    size: 22,
+                    weight: FontWeight.w500,
+                    color: colors.text,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    style: AppType.sans(size: 12.5, color: colors.textMuted),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

@@ -22,7 +22,11 @@ enum Destination {
         '<rect x="17" y="14" width="4" height="6" rx="1.5"/>',
   ),
   plans('Plans', '/plans', '<path d="M5 6h14M5 12h14M5 18h9"/>'),
-  mine('Mine', '/mine', '<path d="M6 4h12v16l-6-4-6 4z"/>');
+  mine(
+    'Mine',
+    '/mine',
+    '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+  );
 
   const Destination(this.label, this.path, this._shapes);
 

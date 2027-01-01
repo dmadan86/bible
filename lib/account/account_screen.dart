@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart'
     show SignInWithAppleButton, SignInWithAppleButtonStyle;
 
-import '../app/routes.dart';
 import '../bible/book.dart';
 import '../progress/progress.dart';
 import '../shell/destination.dart';
@@ -22,16 +21,13 @@ import 'account_avatar.dart';
 
 /// The profile of whoever is signed in, or the way to sign in.
 class AccountScreen extends ConsumerWidget {
-  const AccountScreen({required this.from, super.key});
-
-  /// The tab it was opened from.
-  final Destination from;
+  const AccountScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final account = ref.watch(accountProvider);
     return SidePage(
-      onBack: () => context.go(AppRoutes.settings(from)),
+      onBack: () => context.go(Destination.mine.path),
       children: [
         if (!account.isLoading)
           switch (account.value) {

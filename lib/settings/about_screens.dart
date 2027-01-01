@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../app/app_info.dart';
-import '../app/routes.dart';
 import '../bible/bible_providers.dart';
 import '../shell/destination.dart';
 import '../theme/app_colors.dart';
@@ -13,7 +12,7 @@ import '../theme/app_type.dart';
 import '../voices/voice_pack.dart';
 import '../widgets/side_page.dart';
 import 'reading_settings_sheet.dart';
-import 'settings_screen.dart';
+import 'settings_rows.dart';
 
 void _visit(String address) => launchUrl(
   Uri.parse(address),
@@ -22,9 +21,7 @@ void _visit(String address) => launchUrl(
 
 /// Where everything in the app comes from, and on which terms.
 class SourcesScreen extends ConsumerWidget {
-  const SourcesScreen({required this.from, super.key});
-
-  final Destination from;
+  const SourcesScreen({super.key});
 
   /// Named as `assets/links/manifest.json` has it.
   static const linksName = 'Cross references from OpenBible.info';
@@ -37,7 +34,7 @@ class SourcesScreen extends ConsumerWidget {
     final translations = ref.watch(translationsProvider).value ?? const [];
     return SidePage(
       title: 'Sources and licences',
-      onBack: () => context.go(AppRoutes.settings(from)),
+      onBack: () => context.go(Destination.mine.path),
       children: [
         const SettingsLabel('Bibles'),
         SettingsRows([
@@ -147,14 +144,12 @@ final _policyProvider = FutureProvider<List<String>>((ref) async {
 
 /// The same words as on the web page that the stores link to.
 class PrivacyScreen extends ConsumerWidget {
-  const PrivacyScreen({required this.from, super.key});
-
-  final Destination from;
+  const PrivacyScreen({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => SidePage(
     title: 'Privacy policy',
-    onBack: () => context.go(AppRoutes.settings(from)),
+    onBack: () => context.go(Destination.mine.path),
     children: [
       for (final part in ref.watch(_policyProvider).value ?? const <String>[])
         if (part.startsWith('## '))

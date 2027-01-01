@@ -5,6 +5,7 @@ import '../account/account_screen.dart';
 import '../bible/book.dart';
 import '../home/home_screen.dart';
 import '../listen/listen_screen.dart';
+import '../mine/marked_screen.dart';
 import '../mine/mine_screen.dart';
 import '../moments/topic_screen.dart';
 import '../progress/progress_screen.dart';
@@ -12,7 +13,6 @@ import '../reader/reader_screen.dart';
 import '../screens/placeholder_screen.dart';
 import '../search/search_screen.dart';
 import '../settings/about_screens.dart';
-import '../settings/settings_screen.dart';
 import '../shell/app_shell.dart';
 import '../shell/destination.dart';
 import '../threads/thread_screen.dart';
@@ -43,26 +43,30 @@ final routerProvider = Provider<GoRouter>((ref) {
                     },
                   ),
                   routes: [
-                    if (destination case Destination.home || Destination.mine)
+                    if (destination == Destination.mine) ...[
+                      for (final (path, page) in const [
+                        ('account', AccountScreen()),
+                        ('sources', SourcesScreen()),
+                        ('privacy', PrivacyScreen()),
+                      ])
+                        GoRoute(
+                          path: path,
+                          pageBuilder: (context, state) =>
+                              FadePage(key: state.pageKey, child: page),
+                        ),
                       GoRoute(
-                        path: 'settings',
+                        path: 'verses/:kind',
                         pageBuilder: (context, state) => FadePage(
                           key: state.pageKey,
-                          child: SettingsScreen(from: destination),
+                          child: MarkedScreen(
+                            first:
+                                MarkKind.values.asNameMap()[state
+                                    .pathParameters['kind']] ??
+                                MarkKind.all,
+                          ),
                         ),
-                        routes: [
-                          for (final (path, page) in [
-                            ('account', AccountScreen(from: destination)),
-                            ('sources', SourcesScreen(from: destination)),
-                            ('privacy', PrivacyScreen(from: destination)),
-                          ])
-                            GoRoute(
-                              path: path,
-                              pageBuilder: (context, state) =>
-                                  FadePage(key: state.pageKey, child: page),
-                            ),
-                        ],
                       ),
+                    ],
                     if (destination == Destination.home) ...[
                       GoRoute(
                         path: 'search',

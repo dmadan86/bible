@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Mine is the place for the profile and all settings. Each row shows what it is set to. Highlights, bookmarks and notes are counted there, and each count opens its list.
 - The back button of Android returns to the screen a chapter was opened from, then to Home. On Home the app asks before it closes.
 - Several verses can be selected at once, to highlight, bookmark, copy or share them together.
 - Six highlight colours. The buttons for a verse now have their names under them.

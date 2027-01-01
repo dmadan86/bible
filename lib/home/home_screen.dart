@@ -149,7 +149,7 @@ class _Header extends StatelessWidget {
             shapes: StrokeIcon.bell,
             onTap: () => showReminders(context),
           ),
-          const SettingsButton(from: Destination.home),
+          const SettingsButton(),
         ],
       ),
     );

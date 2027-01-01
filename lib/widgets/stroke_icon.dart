@@ -50,6 +50,9 @@ class StrokeIcon extends StatelessWidget {
       '<path d="M20 14.5A8.5 8.5 0 119.5 4a7 7 0 0010.5 10.5z"/>';
   static const book =
       '<path d="M12 6c-2-2-5-2-9-2v14c4 0 7 0 9 2 2-2 5-2 9-2V4c-4 0-7 0-9 2zM12 6v14"/>';
+  static const globe =
+      '<circle cx="12" cy="12" r="9"/>'
+      '<path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>';
   static const verse = '<path d="M4 6h10M4 12h16M4 18h10"/>';
   static const voice = '<path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/>';
   static const check = '<path d="M5 13l4 4L19 7"/>';

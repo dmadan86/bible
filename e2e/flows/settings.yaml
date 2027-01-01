@@ -17,5 +17,5 @@ name: Settings lead to the way to sign in, the policy and the sources
 - tapOn: 'Sources and licences'
 - assertVisible: 'King James Version.*'
 - tapOn: 'Back'
-- tapOn: 'Back'
-- assertVisible: 'Reminders'
+- assertVisible: 'Highlights, 0'
+- takeScreenshot: e2e-report/mine-settings

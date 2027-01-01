@@ -6,7 +6,6 @@ import 'package:bible_app/bible/book.dart';
 import 'package:bible_app/bible/reference.dart';
 import 'package:bible_app/reader/reader_controller.dart';
 import 'package:bible_app/reader/verse_block.dart';
-import 'package:bible_app/shell/destination.dart';
 import 'package:bible_app/shell/navigation_item.dart';
 import 'package:bible_app/theme/app_colors.dart';
 import 'package:bible_app/theme/section_colors.dart';
@@ -45,15 +44,14 @@ final _places = <String, _Open>{
     await tester.enterText(find.byType(EditableText), 'shepherd');
     await tester.pumpAndSettle(const Duration(seconds: 1));
   },
-  'Settings': (tester, app) => _press(tester, 'Profile and settings'),
   'Sources': (tester, app) async {
     await _press(tester, 'Profile and settings');
-    app.read(routerProvider).go(AppRoutes.sources(Destination.home));
+    app.read(routerProvider).go(AppRoutes.sources);
     await tester.pumpAndSettle();
   },
   'Privacy policy': (tester, app) async {
     await _press(tester, 'Profile and settings');
-    app.read(routerProvider).go(AppRoutes.privacy(Destination.home));
+    app.read(routerProvider).go(AppRoutes.privacy);
     await tester.pumpAndSettle();
   },
   'Reminders': (tester, app) => _press(tester, 'Reminders'),
@@ -85,13 +83,22 @@ final _places = <String, _Open>{
     await _press(tester, 'Voices');
   },
   'Mine': (tester, app) => _tab(tester, 'Mine'),
-  'Order of Mine': (tester, app) async {
+  'Marked verses': (tester, app) async {
     await _tab(tester, 'Mine');
+    await _press(tester, 'Notes, 1');
+  },
+  'Bibles': (tester, app) async {
+    await _tab(tester, 'Mine');
+    await _press(tester, RegExp(r'^Bible\s'));
+  },
+  'Order of marked verses': (tester, app) async {
+    await _tab(tester, 'Mine');
+    await _press(tester, 'Notes, 1');
     await _press(tester, RegExp('^Sort'));
   },
   'Backup': (tester, app) async {
     await _tab(tester, 'Mine');
-    await _press(tester, 'Backup');
+    await _press(tester, RegExp('^Backup'));
   },
 };
 

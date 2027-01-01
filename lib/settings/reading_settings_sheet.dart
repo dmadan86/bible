@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../ads/ad_rules.dart';
 import '../ads/ad_source.dart';
+import '../bible/bible_providers.dart';
 import '../device/crash_reports.dart';
 import '../theme/accent_theme.dart';
 import '../theme/app_colors.dart';
@@ -10,10 +11,90 @@ import '../theme/app_type.dart';
 import '../widgets/app_sheet.dart';
 import '../widgets/choice_chips.dart';
 import '../widgets/sheet_parts.dart';
+import '../widgets/stroke_icon.dart';
 import 'settings.dart';
 
 Future<void> showReadingSettings(BuildContext context) =>
     showAppSheet(context, builder: (_) => const _ReadingSettings());
+
+/// What the app may send. Only where there is a choice.
+Future<void> showPrivacyChoices(BuildContext context) => showAppSheet(
+  context,
+  builder: (_) => const Padding(
+    padding: EdgeInsets.fromLTRB(20, 0, 20, 24),
+    child: PrivacyChoices(),
+  ),
+);
+
+Future<void> showTranslations(BuildContext context) =>
+    showAppSheet(context, builder: (_) => const _Translations());
+
+/// The Bibles on this device.
+class _Translations extends ConsumerWidget {
+  const _Translations();
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final translations = ref.watch(translationsProvider).value ?? const [];
+    final chosen = ref.watch(settingsProvider.select((s) => s.translationId));
+    final colors = AppColors.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const SheetTitle('Bible'),
+          const SizedBox(height: 6),
+          for (final translation in translations)
+            Semantics(
+              container: true,
+              button: true,
+              selected: translation.id == chosen,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () {
+                  ref
+                      .read(settingsProvider.notifier)
+                      .setTranslation(translation.id);
+                  Navigator.pop(context);
+                },
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 52),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  child: Row(
+                    spacing: 12,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          translation.name,
+                          style: AppType.sans(
+                            size: 15,
+                            height: 1.3,
+                            color: colors.text,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        translation.abbreviation,
+                        style: AppType.sans(size: 13, color: colors.textMuted),
+                      ),
+                      SizedBox.square(
+                        dimension: 18,
+                        child: translation.id == chosen
+                            ? StrokeIcon(StrokeIcon.check, color: colors.accent)
+                            : null,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
 
 class _ReadingSettings extends StatelessWidget {
   const _ReadingSettings();

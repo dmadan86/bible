@@ -150,7 +150,8 @@ void main() {
   Future<void> openBackup(WidgetTester tester) async {
     await tester.tap(find.widgetWithText(NavigationItem, 'Mine'));
     await tester.pumpAndSettle();
-    await tester.tap(find.bySemanticsLabel('Backup'));
+    await tester.ensureVisible(find.text('Backup'));
+    await tester.tap(find.text('Backup'));
     await tester.pumpAndSettle();
   }
 
@@ -183,7 +184,7 @@ void main() {
     await press(tester, 'Restore from a backup');
     expect(find.text('Brought back 2 marks and 1 reminder.'), findsOneWidget);
     expect(container.read(marksProvider)[john]!.bookmark, prayer);
-    expect(find.text('He becomes thou'), findsOneWidget);
+    expect(find.bySemanticsLabel('Notes, 1'), findsOneWidget);
     expect(container.read(remindersProvider).single.verse, john);
     expect(other.scheduled.values.single, contains('For God so loved'));
   });
@@ -217,7 +218,8 @@ void main() {
     await press(tester, 'Save a backup');
     expect(find.text("The backup couldn't be saved."), findsOneWidget);
     device.files['holiday.jpg'] = Uint8List.fromList([0xff, 0xd8, 0xff]);
-    await tester.tap(find.bySemanticsLabel('Backup'));
+    await tester.ensureVisible(find.text('Backup'));
+    await tester.tap(find.text('Backup'));
     await tester.pumpAndSettle();
     await press(tester, 'Restore from a backup');
     expect(find.text("That file isn't a backup of this app."), findsOneWidget);

@@ -103,7 +103,7 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.bySemanticsLabel('Profile and settings').first);
     await tester.pumpAndSettle();
-    expect(find.text('Accent'), findsOneWidget);
+    expect(find.text('Text and colours'), findsOneWidget);
     expect(find.text('Sign in'), findsNothing);
   });
 
