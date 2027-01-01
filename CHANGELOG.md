@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The back button of Android returns to the screen a chapter was opened from, then to Home. On Home the app asks before it closes.
 - Several verses can be selected at once, to highlight, bookmark, copy or share them together.
 - Six highlight colours. The buttons for a verse now have their names under them.
 - Compare shows the selected verse in every Bible on the device, one under the other, and steps from verse to verse.

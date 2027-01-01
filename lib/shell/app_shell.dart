@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,7 @@ import '../theme/motion.dart';
 import 'bars.dart';
 import 'breakpoints.dart';
 import 'destination.dart';
+import 'leave_dialog.dart';
 import 'navigation_item.dart';
 
 /// Main navigation around the current screen: a tab bar on phones, a rail on
@@ -32,6 +34,34 @@ class _AppShellState extends State<AppShell> with TickerProviderStateMixin {
   );
   late final _arrivalOpacity = _arrival.drive(CurveTween(curve: Motion.curve));
 
+  /// Tabs to go back through, the latest at the end, each at most once.
+  final _visited = <int>[];
+
+  /// The system's back button, once the open tab shows its first screen: the
+  /// tab before this one, then Home, and from there out of the app.
+  Future<void> _back() async {
+    final shell = widget.navigationShell;
+    if (shell.currentIndex != Destination.home.index) {
+      final previous = _visited.lastOrNull ?? Destination.home.index;
+      shell.goBranch(previous);
+    } else if (await askToLeave(context)) {
+      await SystemNavigator.pop();
+    }
+  }
+
+  void _remember(int left, int opened) {
+    if (opened == Destination.home.index) {
+      _visited.clear();
+    } else if (_visited.lastOrNull == opened) {
+      _visited.removeLast();
+    } else {
+      _visited
+        ..remove(opened)
+        ..remove(left)
+        ..add(left);
+    }
+  }
+
   @override
   void didUpdateWidget(AppShell oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -39,6 +69,10 @@ class _AppShellState extends State<AppShell> with TickerProviderStateMixin {
         widget.navigationShell.currentIndex) {
       return;
     }
+    _remember(
+      oldWidget.navigationShell.currentIndex,
+      widget.navigationShell.currentIndex,
+    );
     _bars.show();
     if (!MediaQuery.disableAnimationsOf(context)) _arrival.forward(from: 0);
   }
@@ -79,7 +113,7 @@ class _AppShellState extends State<AppShell> with TickerProviderStateMixin {
     // Every other screen ends above it.
     final reading = navigationShell.currentIndex == Destination.read.index;
 
-    return Scaffold(
+    final scaffold = Scaffold(
       extendBody: true,
       // The shell keeps one position in the tree when the layout changes, so
       // resizing the window does not reset the open screen.
@@ -114,6 +148,13 @@ class _AppShellState extends State<AppShell> with TickerProviderStateMixin {
       bottomNavigationBar: compact
           ? _TabBar(items: items, shown: _bars.shown)
           : null,
+    );
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _back();
+      },
+      child: scaffold,
     );
   }
 }
