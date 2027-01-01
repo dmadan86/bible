@@ -7,6 +7,7 @@ import 'package:bible_app/listen/listen_controller.dart';
 import 'package:bible_app/listen/listen_controls.dart';
 import 'package:bible_app/listen/listen_screen.dart';
 import 'package:bible_app/listen/verse_stage.dart';
+import 'package:bible_app/listen/voice_scroll.dart';
 import 'package:bible_app/reader/reader_controller.dart';
 import 'package:bible_app/reader/verse_block.dart';
 import 'package:bible_app/settings/settings.dart';
@@ -399,22 +400,75 @@ void main() {
       expect(spoken(tester), '');
     });
 
-    testWidgets('glides from one verse to the next', (tester) async {
+    for (final wholeChapter in [true, false]) {
+      testWidgets('moves evenly with the voice, '
+          '${wholeChapter ? 'whole chapter' : 'by verse'}', (tester) async {
+        final app = await openListen(tester, wholeChapter: wholeChapter);
+        app
+            .read(listenProvider.notifier)
+            .play(from: const Reference(Book.exodus, 1, 7))
+            .ignore();
+        await tester.pumpAndSettle();
+        final position = tester
+            .state<ScrollableState>(
+              find.descendant(
+                of: find.byType(VoiceScroll),
+                matching: find.byType(Scrollable),
+              ),
+            )
+            .position;
+        const frame = Duration(microseconds: 16667);
+        final steps = <double>[];
+        for (var verse = 0; verse < 3; verse++) {
+          // Ten seconds for each, and a word every third of a second.
+          for (var i = 0; i < 600; i++) {
+            if (i % 20 == 0) device.sayPart!(i / 600);
+            final before = position.pixels;
+            await tester.pump(frame);
+            steps.add(position.pixels - before);
+          }
+          device.sayPart!(1);
+          device.finishSpeaking();
+          await tester.pump();
+        }
+        // It never turns back or hurries, not even from verse to verse.
+        for (var i = 1; i < steps.length; i++) {
+          expect(steps[i], inInclusiveRange(-0.01, 1.6), reason: 'frame $i');
+          expect(
+            (steps[i] - steps[i - 1]).abs(),
+            lessThan(0.15),
+            reason: 'frame $i',
+          );
+        }
+        expect(steps.reduce((a, b) => a + b), greaterThan(200));
+        app.read(listenProvider.notifier).pause().ignore();
+        await tester.pumpAndSettle();
+      });
+    }
+
+    testWidgets('leaves whoever looks around alone for a while', (
+      tester,
+    ) async {
       await openListen(tester, wholeChapter: false);
       await tapPlay(tester);
-      double top() =>
-          tester.getRect(find.textContaining('He maketh me').first).top;
-      final tops = [top()];
-      device.finishSpeaking();
-      for (var i = 0; i < 12; i++) {
-        await tester.pump(const Duration(milliseconds: 60));
-        tops.add(top());
-      }
+      final position = tester
+          .state<ScrollableState>(
+            find.descendant(
+              of: find.byType(VerseStage),
+              matching: find.byType(Scrollable),
+            ),
+          )
+          .position;
+      await tester.drag(find.byType(VerseStage), const Offset(0, -150));
       await tester.pumpAndSettle();
-      expect(tops.last, lessThan(tops.first - 40));
-      for (var i = 1; i < tops.length; i++) {
-        expect((tops[i] - tops[i - 1]).abs(), lessThan(45), reason: '$tops');
-      }
+      final there = position.pixels;
+      expect(there, greaterThan(100));
+      device.sayPart!(0.5);
+      await tester.pumpAndSettle();
+      expect(position.pixels, there);
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(position.pixels, lessThan(there - 50));
     });
 
     testWidgets('goes back and on, playing or not', (tester) async {
