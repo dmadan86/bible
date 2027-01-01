@@ -101,6 +101,20 @@ void main() {
     expect(find.text('Put it on the home screen'), findsNothing);
   });
 
+  testWidgets('an iPhone is told how to put it on the home screen', (
+    tester,
+  ) async {
+    device.widget.addable = false;
+    await pumpApp(tester, device: device);
+    final button = find.bySemanticsLabel('Get a verse every day');
+    await tester.ensureVisible(button);
+    await tester.pumpAndSettle();
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+    expect(find.text('Put it on the home screen'), findsNothing);
+    expect(find.textContaining('among the widgets'), findsOneWidget);
+  });
+
   testWidgets('without a widget nothing is offered or prepared', (
     tester,
   ) async {
@@ -114,5 +128,6 @@ void main() {
     await tester.tap(button);
     await tester.pumpAndSettle();
     expect(find.text('Put it on the home screen'), findsNothing);
+    expect(find.textContaining('among the widgets'), findsNothing);
   });
 }

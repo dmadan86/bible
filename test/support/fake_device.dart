@@ -150,6 +150,9 @@ class FakeDailyWidget implements DailyWidget {
   var kept = <WidgetVerse>[];
   int added = 0;
 
+  /// Not on an iPhone, where only people can put it on the home screen.
+  bool addable = true;
+
   @override
   bool works = false;
 
@@ -160,7 +163,7 @@ class FakeDailyWidget implements DailyWidget {
   Stream<Reference> get opened => taps.stream;
 
   @override
-  Future<bool> canAdd() async => works;
+  Future<bool> canAdd() async => works && addable;
 
   @override
   Future<bool> add() async {

@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- The verse of the day can be put on the home screen of Android. It changes in the morning and the evening, opens its chapter when tapped, and can be shared from there.
+- The verse of the day can be put on the home screen of Android phones and iPhones. It changes in the morning and the evening, opens its chapter when tapped, and on Android can be shared from there.
 - The back button of Android returns to the screen a chapter was opened from, then to Home. On Home the app asks before it closes.
 - Several verses can be selected at once, to highlight, bookmark, copy or share them together.
 - Six highlight colours. The buttons for a verse now have their names under them.
