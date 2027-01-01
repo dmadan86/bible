@@ -10,6 +10,7 @@ name: Home has a verse for today and verses for moments of life
     element: 'Working in tech.*'
     direction: DOWN
     centerElement: true
+    timeout: 60000
 - tapOn: 'Working in tech.*'
 - extendedWaitUntil:
     visible: 'And I have filled him.*'

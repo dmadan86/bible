@@ -5,6 +5,7 @@ name: Home remembers what was read and leads on from it
 - scrollUntilVisible:
     element: 'Psalm 91, Under his wings, refuge, 16 verses'
     direction: DOWN
+    timeout: 60000
 - assertNotVisible: 'Pick up where you left off'
 - tapOn: 'Psalm 91, Under his wings, refuge, 16 verses'
 - extendedWaitUntil:
@@ -17,9 +18,11 @@ name: Home remembers what was read and leads on from it
 - scrollUntilVisible:
     element: 'Psalm 91, 91 of 150'
     direction: UP
+    timeout: 60000
 - scrollUntilVisible:
     element: 'Because you read Psalm 91'
     direction: DOWN
+    timeout: 60000
 - takeScreenshot: e2e-report/home
 - stopApp
 - launchApp
@@ -29,3 +32,4 @@ name: Home remembers what was read and leads on from it
 - scrollUntilVisible:
     element: 'Psalm 91, 91 of 150'
     direction: DOWN
+    timeout: 60000

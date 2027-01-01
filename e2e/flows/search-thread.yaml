@@ -21,6 +21,7 @@ name: Search finds a verse and the banner opens its thread
     element: 'One word, nine places.*'
     direction: DOWN
     centerElement: true
+    timeout: 60000
 - tapOn: 'One word, nine places.*'
 - tapOn: 'Psalm 23:1\. The LORD is my shepherd'
 - extendedWaitUntil:

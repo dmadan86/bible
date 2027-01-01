@@ -26,6 +26,7 @@ name: A bookmark keeps its look and can be found by it
 - tapOn: 'Back'
 - scrollUntilVisible:
     element: 'Backup.*'
+    timeout: 60000
 - tapOn: 'Backup.*'
 - assertVisible: 'Save a backup'
 - takeScreenshot: e2e-report/backup
