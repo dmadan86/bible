@@ -16,6 +16,7 @@ class VerseBlock extends StatelessWidget {
     required this.textSize,
     this.headings = const [],
     this.selected = false,
+    this.steady = false,
     this.marks = VerseMarks.none,
     this.onTap,
     super.key,
@@ -38,6 +39,10 @@ class VerseBlock extends StatelessWidget {
   /// Labels that fall in the middle of this verse.
   final List<Heading> headings;
   final bool selected;
+
+  /// Whether the block is as tall when it is not selected, and changes calmly.
+  /// Text that moves along with a voice would jump otherwise.
+  final bool steady;
   final VerseMarks marks;
   final VoidCallback? onTap;
 
@@ -66,11 +71,11 @@ class VerseBlock extends StatelessWidget {
       child: _Pressable(
         onTap: onTap,
         child: AnimatedContainer(
-          duration: Motion.of(context, Motion.quick),
+          duration: Motion.of(context, steady ? Motion.verse : Motion.quick),
           curve: Motion.curve,
           padding: EdgeInsets.symmetric(
             horizontal: bleed,
-            vertical: tinted ? growth / 2 : 0,
+            vertical: tinted || steady ? growth / 2 : 0,
           ),
           decoration: BoxDecoration(
             color: switch (marks.highlight) {

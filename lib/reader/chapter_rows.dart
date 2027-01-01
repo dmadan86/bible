@@ -119,6 +119,7 @@ class ChapterVerse extends ConsumerWidget {
     required this.position,
     required this.selected,
     required this.onTap,
+    this.steady = false,
     super.key,
   });
 
@@ -127,6 +128,9 @@ class ChapterVerse extends ConsumerWidget {
   final int position;
   final bool selected;
   final VoidCallback onTap;
+
+  /// See [VerseBlock.steady].
+  final bool steady;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -152,6 +156,7 @@ class ChapterVerse extends ConsumerWidget {
                   heading,
             ],
             selected: selected,
+            steady: steady,
             marks: ref.watch(
               marksProvider.select(
                 (marks) => marks[reference] ?? VerseMarks.none,
