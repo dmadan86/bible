@@ -17,5 +17,8 @@ name: Settings lead to the way to sign in, the policy and the sources
 - tapOn: 'Sources and licences'
 - assertVisible: 'King James Version.*'
 - tapOn: 'Back'
-- assertVisible: 'Highlights, 0'
+# Mine stays where it was scrolled to.
+- scrollUntilVisible:
+    element: 'Highlights, 0'
+    direction: UP
 - takeScreenshot: e2e-report/mine-settings
