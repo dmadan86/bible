@@ -6,6 +6,7 @@ import 'package:bible_app/home/cover_card.dart';
 import 'package:bible_app/home/hero_banner.dart';
 import 'package:bible_app/home/home_shelves.dart';
 import 'package:bible_app/home/shelf.dart';
+import 'package:bible_app/moments/daily_card.dart';
 import 'package:bible_app/reader/reader_controller.dart';
 import 'package:bible_app/reader/reader_screen.dart';
 import 'package:bible_app/reader/verse_block.dart';
@@ -80,15 +81,18 @@ void main() {
 
   testWidgets('sizes and places match B-Home', (tester) async {
     await pumpApp(tester, user: readerOf([psalm23]));
-    expect(
-      tester.getRect(find.byType(HeroBanner)),
-      const Rect.fromLTWH(20, 70, 330, 204),
-    );
+    // The verse of the day and the moments of life were added above it.
+    final banner = tester.getRect(find.byType(HeroBanner));
+    expect(banner.left, 20);
+    expect(banner.size, const Size(330, 204));
     final cover = tester.getRect(find.byType(CoverCard).first);
     expect(cover.left, 20);
     expect(cover.width, 124);
     // 30 to the shelf, a 26 px title and 12 more.
-    expect(cover.top, 274 + 30 + 26 + 12);
+    expect(
+      cover.top,
+      tester.getRect(find.byType(DailyCard)).bottom + 30 + 26 + 12,
+    );
     final night = find.descendant(
       of: shelf('Psalms for the night'),
       matching: find.byType(CoverCard),
@@ -142,6 +146,7 @@ void main() {
 
   testWidgets('the banner opens its thread', (tester) async {
     await pumpApp(tester);
+    await showCover(tester, find.byType(HeroBanner));
     await tester.tap(find.byType(HeroBanner));
     await tester.pumpAndSettle();
     expect(find.byType(ThreadScreen), findsOneWidget);

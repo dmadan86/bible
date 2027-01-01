@@ -20,37 +20,14 @@ class HomeProgress extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final colors = AppColors.of(context);
     final read = ref.watch(chaptersReadProvider);
     final all = Progress.of(Book.values, read);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: MergeSemantics(
-            child: Semantics(
-              header: true,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 2,
-                children: [
-                  Text(
-                    '${all.inChapters} chapters read',
-                    style: AppType.sans(size: 14, color: colors.textMuted),
-                  ),
-                  Text(
-                    'Your way through the Bible',
-                    style: AppType.sans(
-                      size: 20,
-                      weight: FontWeight.w600,
-                      color: colors.text,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+        ShelfTitle(
+          title: 'Your way through the Bible',
+          eyebrow: '${all.inChapters} chapters read',
         ),
         for (final old in [true, false]) ...[
           SizedBox(height: old ? 16 : 24),

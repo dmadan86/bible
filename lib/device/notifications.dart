@@ -6,6 +6,7 @@ import 'package:timezone/timezone.dart' as tz;
 
 import '../app/app_info.dart';
 import '../bible/reference.dart';
+import '../moments/daily_notes.dart';
 import '../user/reminder.dart';
 
 /// The system's notifications.
@@ -16,6 +17,9 @@ abstract interface class Notifications {
   Future<void> schedule(Reminder reminder, {required String text});
 
   Future<void> cancel(Reminder reminder);
+
+  /// Schedules the verses of the coming days in place of those before.
+  Future<void> planVerses(List<VerseNote> notes);
 
   /// Verses whose notification was tapped, including the one that started the
   /// app.
@@ -28,6 +32,19 @@ class DeviceNotifications implements Notifications {
       'reminders',
       'Reminders',
       channelDescription: 'Verses you asked to be reminded of',
+      category: AndroidNotificationCategory.reminder,
+      styleInformation: BigTextStyleInformation(''),
+    ),
+    iOS: DarwinNotificationDetails(presentBadge: false),
+    macOS: DarwinNotificationDetails(presentBadge: false),
+    windows: WindowsNotificationDetails(),
+  );
+
+  static const _dailyDetails = NotificationDetails(
+    android: AndroidNotificationDetails(
+      'daily',
+      'Verse of the day',
+      channelDescription: 'A verse in the morning or evening, if you want it',
       category: AndroidNotificationCategory.reminder,
       styleInformation: BigTextStyleInformation(''),
     ),
@@ -128,6 +145,26 @@ class DeviceNotifications implements Notifications {
   Future<void> cancel(Reminder reminder) async {
     await _ready;
     await _plugin.cancel(id: reminder.notificationId);
+  }
+
+  @override
+  Future<void> planVerses(List<VerseNote> notes) async {
+    await _ready;
+    // They have the first numbers. Those of reminders are random and large.
+    for (var id = 0; id < DailyNotesController.most; id++) {
+      await _plugin.cancel(id: id);
+    }
+    for (final (id, note) in notes.indexed) {
+      await _plugin.zonedSchedule(
+        id: id,
+        title: note.title,
+        body: note.text,
+        payload: '${note.verse}',
+        scheduledDate: tz.TZDateTime.from(note.at, tz.UTC),
+        notificationDetails: _dailyDetails,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+      );
+    }
   }
 }
 

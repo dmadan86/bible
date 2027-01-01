@@ -20,6 +20,8 @@ Future<ProviderContainer> openThread(
   double textScale = 1,
 }) async {
   final container = await pumpApp(tester, size: size, textScale: textScale);
+  await tester.ensureVisible(find.byType(HeroBanner));
+  await tester.pumpAndSettle();
   await tester.tap(find.byType(HeroBanner));
   await tester.pumpAndSettle();
   return container;

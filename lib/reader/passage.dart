@@ -31,6 +31,10 @@ class Passage {
   final List<(int, int)> _numbers;
   final List<Verse> verses;
 
+  /// Where the passage begins.
+  Reference get first =>
+      Reference(place.book, place.chapter, _numbers.first.$1);
+
   /// "Psalm 23:4", or "Psalm 23:1–3, 5" for several.
   String get title {
     final runs = <(int, int)>[];

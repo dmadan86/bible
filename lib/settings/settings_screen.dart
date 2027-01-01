@@ -10,6 +10,7 @@ import '../bible/bible_providers.dart';
 import '../bible/world/languages_sheet.dart';
 import '../bible/world/translation_files.dart';
 import '../mine/mine_sheets.dart';
+import '../moments/daily_notes_sheet.dart';
 import '../reader/reminder_sheets.dart';
 import '../shell/destination.dart';
 import '../theme/app_colors.dart';
@@ -67,6 +68,11 @@ class SettingsScreen extends ConsumerWidget {
             shapes: StrokeIcon.voice,
             title: 'Voices for listening',
             onTap: () => showVoices(context),
+          ),
+          SettingsRow(
+            shapes: StrokeIcon.calendar,
+            title: 'A verse every day',
+            onTap: () => showDailyNotes(context),
           ),
           SettingsRow(
             shapes: StrokeIcon.bell,

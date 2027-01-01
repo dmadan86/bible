@@ -1,0 +1,2404 @@
+{
+ "version": 1,
+ "note": "Verses for each day, evening and moment of life. References use USFM book codes. The words are quoted from Charles Spurgeon (1834-1892) and are in the public domain: \"cheque\" is The Cheque Book of the Bank of Faith, \"am\" and \"pm\" are Morning by Morning and Evening by Evening; \"day\" is the entry they come from.",
+ "days": {
+  "01-01": "LAM.3.22-23",
+  "01-02": "COL.4.2",
+  "01-03": "2CO.9.15",
+  "01-04": "2PE.3.18",
+  "01-05": "GEN.1.4",
+  "01-06": "ISA.41.10",
+  "01-07": "NEH.8.10",
+  "01-08": "MAT.5.8",
+  "01-09": "JER.31.33",
+  "01-10": "PRO.11.25",
+  "01-11": "GEN.9.14",
+  "01-12": "LAM.3.31",
+  "01-13": "JHN.6.37",
+  "01-14": "MAT.11.28",
+  "01-15": "PSA.9.18",
+  "01-16": "COL.3.14",
+  "01-17": "EXO.3.12",
+  "01-18": "PSA.34.4",
+  "01-19": "PSA.27.13",
+  "01-20": "ISA.30.21",
+  "01-21": "PSA.25.4",
+  "01-22": "PSA.41.1",
+  "01-23": "PSA.62.8",
+  "01-24": "PSA.91.3",
+  "01-25": "MAT.5.9",
+  "01-26": "MAT.6.26",
+  "01-27": "JHN.1.16",
+  "01-28": "REV.21.4",
+  "01-29": "2CO.4.18",
+  "01-30": "GEN.28.15",
+  "01-31": "MIC.7.7",
+  "02-01": "MAL.4.2",
+  "02-02": "ISA.43.19",
+  "02-03": "ROM.8.32",
+  "02-04": "PSA.147.3",
+  "02-05": "1JN.4.14",
+  "02-06": "EPH.6.18",
+  "02-07": "RUT.1.16",
+  "02-08": "PRO.2.6",
+  "02-09": "COL.3.24",
+  "02-10": "PHP.4.12",
+  "02-11": "ISA.44.3",
+  "02-12": "JHN.14.16",
+  "02-13": "1JN.3.1",
+  "02-14": "1CO.13.4-7",
+  "02-15": "PSA.115.12",
+  "02-16": "PHP.4.11",
+  "02-17": "2CH.15.7",
+  "02-18": "PSA.145.19",
+  "02-19": "PSA.97.1",
+  "02-20": "2CO.7.6",
+  "02-21": "PSA.115.13",
+  "02-22": "PSA.68.10",
+  "02-23": "HEB.13.5",
+  "02-24": "EZK.34.26",
+  "02-25": "2TI.1.7",
+  "02-26": "1CO.15.58",
+  "02-27": "PSA.112.7",
+  "02-28": "PSA.62.5",
+  "02-29": "PSA.23.6",
+  "03-01": "1CO.2.12",
+  "03-02": "EPH.3.8",
+  "03-03": "ROM.15.7",
+  "03-04": "PSA.36.8",
+  "03-05": "ROM.5.5",
+  "03-06": "ISA.32.18",
+  "03-07": "MRK.11.22",
+  "03-08": "PSA.139.14",
+  "03-09": "PSA.34.18",
+  "03-10": "JHN.12.46",
+  "03-11": "ISA.33.17",
+  "03-12": "PSA.139.9-10",
+  "03-13": "ROM.8.28",
+  "03-14": "ISA.66.13",
+  "03-15": "2TI.2.1",
+  "03-16": "PHP.4.9",
+  "03-17": "JER.1.8",
+  "03-18": "GAL.3.26",
+  "03-19": "PSA.84.11",
+  "03-20": "GAL.5.1",
+  "03-21": "PRO.3.23",
+  "03-22": "JHN.17.24",
+  "03-23": "ISA.42.16",
+  "03-24": "2TH.3.3",
+  "03-25": "PRO.3.24",
+  "03-26": "PSA.41.3",
+  "03-27": "LUK.2.19",
+  "03-28": "EPH.3.19",
+  "03-29": "ROM.15.13",
+  "03-30": "PHP.4.6-7",
+  "03-31": "PSA.139.12",
+  "04-01": "PRO.3.5-6",
+  "04-02": "1TI.4.15",
+  "04-03": "PSA.37.24",
+  "04-04": "PSA.145.14",
+  "04-05": "ISA.44.21",
+  "04-06": "EPH.4.32",
+  "04-07": "JER.17.14",
+  "04-08": "PSA.32.8",
+  "04-09": "PSA.119.165",
+  "04-10": "GAL.3.28",
+  "04-11": "PSA.61.2",
+  "04-12": "PSA.73.23",
+  "04-13": "2TH.2.16",
+  "04-14": "PSA.47.4",
+  "04-15": "PSA.28.9",
+  "04-16": "PSA.71.14",
+  "04-17": "NEH.9.20",
+  "04-18": "JOS.1.5",
+  "04-19": "EZK.34.11",
+  "04-20": "1TI.6.17",
+  "04-21": "JOB.19.25",
+  "04-22": "PSA.146.8",
+  "04-23": "ROM.8.37",
+  "04-24": "SNG.2.12",
+  "04-25": "PRO.20.7",
+  "04-26": "PSA.111.5",
+  "04-27": "PSA.138.8",
+  "04-28": "PSA.119.49",
+  "04-29": "PSA.149.4",
+  "04-30": "PSA.139.17",
+  "05-01": "COL.3.23",
+  "05-02": "PSA.72.19",
+  "05-03": "JHN.16.33",
+  "05-04": "ISA.55.12",
+  "05-05": "PRO.16.20",
+  "05-06": "1JN.4.13",
+  "05-07": "JER.29.11",
+  "05-08": "ISA.40.31",
+  "05-09": "EPH.1.3",
+  "05-10": "HEB.13.6",
+  "05-11": "MAT.28.20",
+  "05-12": "JHN.14.21",
+  "05-13": "PSA.119.57",
+  "05-14": "ROM.8.17",
+  "05-15": "PSA.91.14",
+  "05-16": "MAT.5.7",
+  "05-17": "ISA.41.9",
+  "05-18": "JHN.4.14",
+  "05-19": "PSA.84.7",
+  "05-20": "ISA.45.2",
+  "05-21": "1PE.2.3",
+  "05-22": "PSA.107.7",
+  "05-23": "PSA.72.12",
+  "05-24": "PSA.66.20",
+  "05-25": "REV.3.20",
+  "05-26": "EPH.2.10",
+  "05-27": "PSA.67.3",
+  "05-28": "LAM.3.21",
+  "05-29": "MRK.1.17",
+  "05-30": "ISA.44.22",
+  "05-31": "PSA.103.3",
+  "06-01": "ECC.11.1",
+  "06-02": "PSA.68.28",
+  "06-03": "HAB.3.19",
+  "06-04": "TIT.3.4",
+  "06-05": "ISA.58.11",
+  "06-06": "EPH.1.7",
+  "06-07": "JHN.10.28",
+  "06-08": "JAS.1.5",
+  "06-09": "PSA.126.3",
+  "06-10": "ROM.14.8",
+  "06-11": "1JN.4.19",
+  "06-12": "JHN.14.26",
+  "06-13": "ISA.27.3",
+  "06-14": "1SA.12.22",
+  "06-15": "PSA.128.5",
+  "06-16": "PSA.27.1",
+  "06-17": "PSA.119.105",
+  "06-18": "JHN.11.25",
+  "06-19": "REV.3.7",
+  "06-20": "PSA.23.4",
+  "06-21": "PSA.100.2",
+  "06-22": "LUK.5.4",
+  "06-23": "2CO.1.3-4",
+  "06-24": "ROM.8.38-39",
+  "06-25": "ISA.40.9",
+  "06-26": "PSA.16.11",
+  "06-27": "PSA.140.13",
+  "06-28": "HEB.12.2",
+  "06-29": "JER.33.3",
+  "06-30": "JER.32.17",
+  "07-01": "2CO.5.17",
+  "07-02": "PSA.127.2",
+  "07-03": "PSA.48.14",
+  "07-04": "MAT.4.4",
+  "07-05": "ISA.26.4",
+  "07-06": "JHN.3.16",
+  "07-07": "ISA.49.13",
+  "07-08": "PSA.34.7",
+  "07-09": "PSA.103.2",
+  "07-10": "EPH.2.19",
+  "07-11": "JHN.11.26",
+  "07-12": "JHN.16.22",
+  "07-13": "PSA.40.2",
+  "07-14": "PSA.55.22",
+  "07-15": "MAT.5.4",
+  "07-16": "PSA.102.13",
+  "07-17": "PRO.16.3",
+  "07-18": "ROM.8.1",
+  "07-19": "DEU.33.25",
+  "07-20": "GAL.6.9",
+  "07-21": "JHN.15.9",
+  "07-22": "HOS.2.19-20",
+  "07-23": "HEB.10.17",
+  "07-24": "EXO.14.13",
+  "07-25": "1PE.5.10",
+  "07-26": "2CO.8.9",
+  "07-27": "2CH.31.21",
+  "07-28": "PSA.17.7",
+  "07-29": "ZEP.3.15",
+  "07-30": "ECC.4.9-10",
+  "07-31": "PSA.50.15",
+  "08-01": "PSA.65.11",
+  "08-02": "EXO.4.12",
+  "08-03": "REV.21.23",
+  "08-04": "NUM.6.24",
+  "08-05": "PSA.37.31",
+  "08-06": "DEU.1.21",
+  "08-07": "JOS.1.7",
+  "08-08": "ISA.50.7",
+  "08-09": "PSA.103.8",
+  "08-10": "2TH.3.16",
+  "08-11": "PSA.62.1",
+  "08-12": "2SA.22.29",
+  "08-13": "ISA.65.24",
+  "08-14": "PSA.92.4",
+  "08-15": "JOS.1.9",
+  "08-16": "PSA.107.9",
+  "08-17": "2KI.6.16",
+  "08-18": "ISA.65.19",
+  "08-19": "PSA.90.17",
+  "08-20": "PSA.118.24",
+  "08-21": "PSA.30.5",
+  "08-22": "PSA.103.12",
+  "08-23": "PRO.8.17",
+  "08-24": "PSA.107.1",
+  "08-25": "EZK.34.15",
+  "08-26": "PSA.111.9",
+  "08-27": "JHN.1.14",
+  "08-28": "EPH.1.11",
+  "08-29": "PSA.33.21",
+  "08-30": "ISA.26.3",
+  "08-31": "1PE.1.25",
+  "09-01": "JHN.15.10",
+  "09-02": "HOS.6.3",
+  "09-03": "JAS.1.17",
+  "09-04": "GEN.1.27",
+  "09-05": "2CH.20.17",
+  "09-06": "PSA.27.14",
+  "09-07": "PSA.73.26",
+  "09-08": "ISA.42.3",
+  "09-09": "PSA.25.5",
+  "09-10": "PSA.27.10",
+  "09-11": "PSA.133.1",
+  "09-12": "ACT.16.31",
+  "09-13": "PSA.84.6",
+  "09-14": "JAS.1.12",
+  "09-15": "ISA.32.2",
+  "09-16": "MAT.10.42",
+  "09-17": "PSA.92.12",
+  "09-18": "GAL.5.25",
+  "09-19": "ZEP.3.17",
+  "09-20": "REV.22.17",
+  "09-21": "JHN.14.27",
+  "09-22": "PSA.149.2",
+  "09-23": "EPH.1.6",
+  "09-24": "1CO.15.20",
+  "09-25": "1CO.1.30",
+  "09-26": "ISA.51.3",
+  "09-27": "PSA.18.28",
+  "09-28": "HEB.4.9",
+  "09-29": "PHP.4.4",
+  "09-30": "PSA.66.2",
+  "10-01": "ISA.46.4",
+  "10-02": "COL.1.5",
+  "10-03": "PSA.17.15",
+  "10-04": "JHN.12.32",
+  "10-05": "EPH.1.19",
+  "10-06": "JHN.16.13",
+  "10-07": "ISA.33.21",
+  "10-08": "ISA.62.4",
+  "10-09": "JUD.1.24",
+  "10-10": "1PE.5.7",
+  "10-11": "LAM.3.41",
+  "10-12": "PSA.119.15",
+  "10-13": "PRO.1.33",
+  "10-14": "ROM.12.2",
+  "10-15": "1JN.1.7",
+  "10-16": "JHN.14.19",
+  "10-17": "ISA.40.11",
+  "10-18": "PSA.126.5",
+  "10-19": "JOB.35.10",
+  "10-20": "PSA.18.35",
+  "10-21": "PSA.94.19",
+  "10-22": "HOS.14.4",
+  "10-23": "PSA.97.11",
+  "10-24": "1TH.5.18",
+  "10-25": "MAT.6.33",
+  "10-26": "PSA.73.24",
+  "10-27": "LAM.3.26",
+  "10-28": "JHN.14.18",
+  "10-29": "MAT.6.9",
+  "10-30": "PSA.9.1",
+  "10-31": "PSA.51.10",
+  "11-01": "1TH.5.24",
+  "11-02": "JHN.14.2-3",
+  "11-03": "HAB.2.3",
+  "11-04": "PSA.36.9",
+  "11-05": "PSA.100.4",
+  "11-06": "PSA.37.4",
+  "11-07": "ISA.49.16",
+  "11-08": "2CO.12.9",
+  "11-09": "COL.2.6",
+  "11-10": "PSA.121.3",
+  "11-11": "DEU.33.27",
+  "11-12": "ACT.5.31",
+  "11-13": "PSA.121.4",
+  "11-14": "HEB.11.1",
+  "11-15": "PHP.4.19",
+  "11-16": "LAM.3.24",
+  "11-17": "PSA.94.14",
+  "11-18": "PSA.56.3",
+  "11-19": "PSA.107.8",
+  "11-20": "MAT.19.14",
+  "11-21": "ISA.45.22",
+  "11-22": "JAS.5.16",
+  "11-23": "PSA.4.8",
+  "11-24": "PSA.103.9",
+  "11-25": "LUK.4.18",
+  "11-26": "ZEC.4.10",
+  "11-27": "EXO.33.14",
+  "11-28": "PSA.23.1",
+  "11-29": "PSA.117.1",
+  "11-30": "DEU.31.8",
+  "12-01": "PSA.74.17",
+  "12-02": "PSA.16.8",
+  "12-03": "NAM.1.7",
+  "12-04": "PSA.91.4",
+  "12-05": "MAT.7.7",
+  "12-06": "ISA.43.2",
+  "12-07": "PSA.29.11",
+  "12-08": "JHN.12.26",
+  "12-09": "ISA.30.18",
+  "12-10": "2TI.2.19",
+  "12-11": "PSA.37.3",
+  "12-12": "1CO.16.14",
+  "12-13": "PHP.3.13-14",
+  "12-14": "REV.21.5",
+  "12-15": "COL.3.13",
+  "12-16": "PSA.37.5",
+  "12-17": "JHN.10.9",
+  "12-18": "PSA.3.5",
+  "12-19": "PSA.119.130",
+  "12-20": "JER.31.3",
+  "12-21": "MIC.7.19",
+  "12-22": "PSA.46.1",
+  "12-23": "PSA.74.16",
+  "12-24": "ISA.40.5",
+  "12-25": "ISA.7.14",
+  "12-26": "LUK.2.20",
+  "12-27": "ISA.54.10",
+  "12-28": "GAL.2.20",
+  "12-29": "EPH.3.17",
+  "12-30": "ECC.7.8",
+  "12-31": "1SA.7.12"
+ },
+ "occasions": {
+  "01-01": "New Year’s Day",
+  "02-14": "Valentine’s Day",
+  "02-04": "World Cancer Day",
+  "03-08": "International Women’s Day",
+  "04-07": "World Health Day",
+  "05-01": "Labour Day",
+  "06-21": "World Music Day",
+  "07-30": "Friendship Day",
+  "09-21": "Day of Peace",
+  "10-01": "Day of Older Persons",
+  "10-10": "World Mental Health Day",
+  "11-02": "All Souls’ Day",
+  "11-20": "Children’s Day",
+  "12-24": "Christmas Eve",
+  "12-25": "Christmas Day",
+  "12-31": "New Year’s Eve"
+ },
+ "movable": {
+  "good-friday": {
+   "verse": "JHN.3.16",
+   "name": "Good Friday"
+  },
+  "easter": {
+   "verse": "1CO.15.20",
+   "name": "Easter Sunday"
+  },
+  "pentecost": {
+   "verse": "JHN.14.16",
+   "name": "Pentecost"
+  },
+  "mothers-day": {
+   "verse": "ISA.66.13",
+   "name": "Mother’s Day"
+  },
+  "fathers-day": {
+   "verse": "1JN.3.1",
+   "name": "Father’s Day"
+  }
+ },
+ "evenings": [
+  "PSA.4.8",
+  "MAT.11.28",
+  "PSA.91.4",
+  "ISA.26.3",
+  "PSA.121.4",
+  "JHN.14.27",
+  "PSA.63.6",
+  "DEU.33.27",
+  "PRO.3.24",
+  "PSA.23.2",
+  "EXO.33.14",
+  "PSA.29.11",
+  "1PE.5.7",
+  "PSA.127.2",
+  "ISA.32.18",
+  "PSA.139.12",
+  "PHP.4.6-7",
+  "PSA.46.1",
+  "ZEC.14.7",
+  "PSA.103.8",
+  "HEB.4.9",
+  "PSA.74.16",
+  "LAM.3.22-23",
+  "PSA.55.22",
+  "ISA.40.11",
+  "PSA.73.23",
+  "2TH.3.16",
+  "PSA.3.5",
+  "NUM.6.24-26",
+  "PSA.62.1",
+  "MAT.28.20",
+  "PSA.91.5",
+  "ISA.54.10",
+  "PSA.34.18",
+  "JHN.14.18",
+  "PSA.16.11",
+  "ZEP.3.17",
+  "PSA.36.7",
+  "ISA.49.16",
+  "PSA.107.9",
+  "PSA.23.6",
+  "JOB.35.10",
+  "PSA.119.165",
+  "ISA.43.2",
+  "PSA.94.19",
+  "GEN.28.15",
+  "PSA.32.7",
+  "MIC.7.19",
+  "PSA.116.7",
+  "ISA.32.2",
+  "PSA.48.14",
+  "1JN.4.19",
+  "PSA.138.8",
+  "EZK.34.15",
+  "PSA.126.3",
+  "PSA.30.5",
+  "ISA.41.10",
+  "PSA.62.8",
+  "ISA.66.13",
+  "PSA.18.28",
+  "PSA.145.18"
+ ],
+ "topics": [
+  {
+   "id": "tech",
+   "title": "Working in tech",
+   "line": "For people who build things",
+   "verses": [
+    "EXO.31.3",
+    "PSA.90.17",
+    "COL.3.23",
+    "1CO.15.58",
+    "PSA.127.2",
+    "MAT.11.28",
+    "EXO.33.14",
+    "JAS.1.5",
+    "PRO.2.6",
+    "ZEC.4.10",
+    "2CH.15.7",
+    "EPH.2.10",
+    "ISA.26.3"
+   ]
+  },
+  {
+   "id": "sick",
+   "title": "When you are sick",
+   "line": "Healing, and strength while you wait",
+   "verses": [
+    "PSA.41.3",
+    "ISA.41.10",
+    "PSA.103.3",
+    "JER.17.14",
+    "2CO.12.9",
+    "PSA.147.3",
+    "ISA.43.2",
+    "3JN.1.2",
+    "PSA.73.26",
+    "DEU.33.27",
+    "REV.21.4"
+   ]
+  },
+  {
+   "id": "divorce",
+   "title": "After a divorce",
+   "line": "For a heart that has to begin again",
+   "verses": [
+    "PSA.34.18",
+    "PSA.147.3",
+    "ISA.54.10",
+    "ISA.62.4",
+    "DEU.31.8",
+    "1PE.5.7",
+    "ISA.43.19",
+    "LAM.3.22-23",
+    "JHN.14.18",
+    "PSA.73.26",
+    "JOL.2.25"
+   ]
+  },
+  {
+   "id": "sadness",
+   "title": "Sadness",
+   "line": "Comfort for heavy days",
+   "verses": [
+    "PSA.30.5",
+    "MAT.5.4",
+    "PSA.55.22",
+    "JHN.16.22",
+    "PSA.126.5",
+    "ISA.66.13",
+    "2CO.1.3-4",
+    "PSA.34.18",
+    "PSA.42.11",
+    "JHN.14.18",
+    "NAM.1.7"
+   ]
+  },
+  {
+   "id": "depression",
+   "title": "Depression",
+   "line": "When it is dark, you are held",
+   "verses": [
+    "2CO.7.6",
+    "PSA.34.18",
+    "ISA.42.3",
+    "PSA.18.28",
+    "PSA.139.12",
+    "DEU.33.27",
+    "ISA.41.10",
+    "PSA.40.2",
+    "LAM.3.22-23",
+    "ISA.40.31",
+    "MAT.11.28",
+    "MIC.7.8"
+   ]
+  },
+  {
+   "id": "happiness",
+   "title": "Happiness",
+   "line": "Joy that has a reason",
+   "verses": [
+    "PSA.37.4",
+    "ISA.55.12",
+    "PSA.16.11",
+    "PHP.4.4",
+    "PSA.126.3",
+    "NEH.8.10",
+    "PSA.118.24",
+    "PRO.17.22",
+    "ROM.15.13",
+    "ZEP.3.17",
+    "PSA.100.2"
+   ]
+  },
+  {
+   "id": "love",
+   "title": "Love",
+   "line": "How you are loved, and how to love",
+   "verses": [
+    "1JN.4.19",
+    "JER.31.3",
+    "1CO.13.4-7",
+    "1JN.3.1",
+    "JHN.15.9",
+    "ROM.8.38-39",
+    "EPH.3.19",
+    "JHN.3.16",
+    "1JN.4.7",
+    "COL.3.14",
+    "ZEP.3.17"
+   ]
+  },
+  {
+   "id": "anxiety",
+   "title": "Anxiety",
+   "line": "For a mind that will not stop",
+   "verses": [
+    "1PE.5.7",
+    "PHP.4.6-7",
+    "MAT.6.26",
+    "JHN.14.27",
+    "PSA.94.19",
+    "ISA.26.3",
+    "PSA.55.22",
+    "MAT.6.34",
+    "PSA.112.7",
+    "HEB.13.6",
+    "2TH.3.16"
+   ]
+  },
+  {
+   "id": "fear",
+   "title": "Fear",
+   "line": "You are not alone in it",
+   "verses": [
+    "ISA.41.10",
+    "PSA.27.1",
+    "PSA.56.3",
+    "JOS.1.9",
+    "PSA.23.4",
+    "2TI.1.7",
+    "PSA.91.4",
+    "PSA.34.4",
+    "DEU.31.8",
+    "2KI.6.16",
+    "PSA.46.1"
+   ]
+  },
+  {
+   "id": "loneliness",
+   "title": "Loneliness",
+   "line": "Someone is near",
+   "verses": [
+    "MAT.28.20",
+    "DEU.31.8",
+    "JHN.14.18",
+    "PSA.27.10",
+    "GEN.28.15",
+    "PSA.73.23",
+    "ISA.49.16",
+    "ISA.41.10",
+    "PSA.139.9-10",
+    "ACT.18.10",
+    "EXO.33.14"
+   ]
+  },
+  {
+   "id": "grief",
+   "title": "Grief",
+   "line": "After losing someone",
+   "verses": [
+    "PSA.34.18",
+    "REV.21.4",
+    "JHN.11.25",
+    "1TH.4.14",
+    "MAT.5.4",
+    "JHN.14.2-3",
+    "PSA.56.8",
+    "JHN.16.22",
+    "PSA.73.26",
+    "ISA.66.13",
+    "PSA.23.4"
+   ]
+  },
+  {
+   "id": "anger",
+   "title": "Anger",
+   "line": "Words to cool down with",
+   "verses": [
+    "PRO.15.1",
+    "JAS.1.19",
+    "PSA.37.8",
+    "PRO.16.32",
+    "EPH.4.26",
+    "COL.3.13",
+    "PRO.19.11",
+    "ROM.12.21",
+    "MAT.5.9",
+    "PRO.20.22",
+    "PSA.103.8"
+   ]
+  },
+  {
+   "id": "forgiveness",
+   "title": "Forgiveness",
+   "line": "Being forgiven, and forgiving",
+   "verses": [
+    "1JN.1.9",
+    "ISA.44.22",
+    "PSA.103.12",
+    "EPH.1.7",
+    "HEB.10.17",
+    "MIC.7.19",
+    "ROM.8.1",
+    "EPH.4.32",
+    "COL.3.13",
+    "JHN.6.37",
+    "ISA.1.18"
+   ]
+  },
+  {
+   "id": "marriage",
+   "title": "Marriage",
+   "line": "For two people",
+   "verses": [
+    "1CO.13.4-7",
+    "ECC.4.9-10",
+    "EPH.5.25",
+    "COL.3.14",
+    "RUT.1.16",
+    "SNG.8.7",
+    "1PE.4.8",
+    "EPH.4.2",
+    "1CO.16.14",
+    "GEN.2.24",
+    "SNG.2.16"
+   ]
+  },
+  {
+   "id": "family",
+   "title": "Parents and children",
+   "line": "For your home",
+   "verses": [
+    "PSA.127.3",
+    "1SA.1.27",
+    "PSA.139.13-14",
+    "ISA.44.3",
+    "PRO.22.6",
+    "NUM.6.24-26",
+    "MAT.19.14",
+    "DEU.6.6-7",
+    "PRO.20.7",
+    "ISA.40.11",
+    "JAS.1.17"
+   ]
+  },
+  {
+   "id": "study",
+   "title": "Study and exams",
+   "line": "For students",
+   "verses": [
+    "JAS.1.5",
+    "PRO.2.6",
+    "ISA.41.10",
+    "PHP.4.6-7",
+    "JOS.1.9",
+    "PSA.119.130",
+    "DAN.1.17",
+    "2TI.2.15",
+    "PRO.16.3",
+    "PSA.32.8",
+    "ISA.50.7"
+   ]
+  },
+  {
+   "id": "money",
+   "title": "Money worries",
+   "line": "When there is not enough",
+   "verses": [
+    "PHP.4.19",
+    "MAT.6.33",
+    "HEB.13.5",
+    "MAT.6.26",
+    "PSA.37.25",
+    "PSA.34.10",
+    "1KI.17.16",
+    "PSA.23.1",
+    "PHP.4.11",
+    "PSA.9.18",
+    "PSA.111.5"
+   ]
+  },
+  {
+   "id": "work",
+   "title": "Looking for work",
+   "line": "Between jobs, or losing one",
+   "verses": [
+    "JER.29.11",
+    "PSA.138.8",
+    "ROM.8.28",
+    "MAT.7.7",
+    "REV.3.8",
+    "PSA.27.14",
+    "ISA.43.19",
+    "PSA.37.5",
+    "GAL.6.9",
+    "ISA.42.16",
+    "PSA.32.8"
+   ]
+  },
+  {
+   "id": "sleep",
+   "title": "Sleep",
+   "line": "For the end of the day",
+   "verses": [
+    "PSA.4.8",
+    "PRO.3.24",
+    "PSA.127.2",
+    "PSA.121.3-4",
+    "PSA.91.5",
+    "PSA.74.16",
+    "ZEC.14.7",
+    "PSA.3.5",
+    "ISA.32.18",
+    "MAT.11.28",
+    "PSA.63.6"
+   ]
+  },
+  {
+   "id": "gratitude",
+   "title": "Gratitude",
+   "line": "For good days",
+   "verses": [
+    "PSA.107.1",
+    "PSA.103.2",
+    "PSA.100.4",
+    "1TH.5.18",
+    "PSA.126.3",
+    "JAS.1.17",
+    "1SA.7.12",
+    "PSA.118.24",
+    "PSA.65.11",
+    "PSA.9.1",
+    "2CO.9.15"
+   ]
+  },
+  {
+   "id": "hope",
+   "title": "Hope",
+   "line": "Something good is ahead",
+   "verses": [
+    "JER.29.11",
+    "ROM.15.13",
+    "LAM.3.22-23",
+    "ISA.40.31",
+    "ROM.5.5",
+    "PSA.27.13",
+    "HEB.11.1",
+    "PSA.71.14",
+    "LAM.3.26",
+    "REV.21.5",
+    "PSA.62.5"
+   ]
+  },
+  {
+   "id": "decisions",
+   "title": "Decisions",
+   "line": "When you must choose",
+   "verses": [
+    "PRO.3.5-6",
+    "JAS.1.5",
+    "PSA.32.8",
+    "ISA.30.21",
+    "PSA.25.4",
+    "ISA.58.11",
+    "PSA.48.14",
+    "PSA.73.24",
+    "PRO.16.3",
+    "PSA.119.105",
+    "PSA.47.4"
+   ]
+  },
+  {
+   "id": "again",
+   "title": "Starting again",
+   "line": "After a mistake or a failure",
+   "verses": [
+    "LAM.3.22-23",
+    "MIC.7.8",
+    "ISA.43.19",
+    "2CO.5.17",
+    "PSA.37.24",
+    "JOL.2.25",
+    "PSA.145.14",
+    "PHP.3.13-14",
+    "REV.21.5",
+    "LUK.22.32",
+    "2CO.12.9"
+   ]
+  },
+  {
+   "id": "peoples",
+   "title": "One family, every people",
+   "line": "You belong, wherever you come from",
+   "verses": [
+    "REV.7.9",
+    "GAL.3.28",
+    "ACT.10.34-35",
+    "EPH.2.19",
+    "PSA.133.1",
+    "COL.3.11",
+    "PSA.139.14",
+    "PSA.117.1",
+    "GEN.1.27",
+    "ROM.15.7",
+    "PSA.67.3"
+   ]
+  }
+ ],
+ "words": {
+  "1CO.1.30": {
+   "text": "All that reason, when best guided, can find out is but the A B C of truth, and even that lacks certainty, while in Christ Jesus there is treasured up all the fulness of wisdom and knowledge.",
+   "from": "pm",
+   "day": "09-25"
+  },
+  "1CO.15.20": {
+   "text": "…the silver thread of resurrection runs through all the believer’s blessings, from his regeneration onwards to his eternal glory, and binds them together.",
+   "from": "am",
+   "day": "05-10"
+  },
+  "1CO.2.12": {
+   "text": "…the spirit of God opens the windows of heaven and scatters the living bread around the camp of the spiritual Israel.",
+   "from": "pm",
+   "day": "02-29"
+  },
+  "1JN.1.7": {
+   "text": "Blessed completeness! What a sweet theme to dwell upon as one gives himself to sleep.",
+   "from": "pm",
+   "day": "07-23"
+  },
+  "1JN.3.1": {
+   "text": "What care and tenderness the son expects from his father, and what love the father feels towards the son! But all that, and more than that, we now have through Christ.",
+   "from": "am",
+   "day": "02-13"
+  },
+  "1JN.4.13": {
+   "text": "Here you can have intimate communion with Christ and feast on His love; here are tables well-stored with food for you to live on for ever; in it, when weary, you can find rest with Jesus; and from it you can look out and see heaven itself.",
+   "from": "am",
+   "day": "05-06"
+  },
+  "1JN.4.14": {
+   "text": "Didst thou ever consider the depth of love in the heart of Jehovah, when God the Father equipped His Son for the great enterprise of mercy? If not, be this thy day’s meditation. The Father sent Him!",
+   "from": "am",
+   "day": "02-05"
+  },
+  "1JN.4.19": {
+   "text": "From this overflowing fountain of the infinite love of God, all our love to God must spring. This must ever be a great and certain truth, that we love Him for no other reason than because He first loved us.",
+   "from": "am",
+   "day": "06-11"
+  },
+  "1KI.17.16": {
+   "text": "You, dear reader, have daily necessities, and because they come so frequently, you are apt to fear that the barrel of meal will one day be empty, and the cruse of oil will fail you. Rest assured that, according to the Word of God, this shall not be the case.",
+   "from": "pm",
+   "day": "02-28"
+  },
+  "1PE.1.25": {
+   "text": "Opinions alter, but truth certified by God can no more change than the God who uttered it. Here, then, we have a gospel to rejoice in, a word of the LORD upon which we may lean all our weight.",
+   "from": "cheque",
+   "day": "08-31"
+  },
+  "1PE.2.3": {
+   "text": "Advance beyond these dreary “ifs;” abide no more in the wilderness of doubts and fears; cross the Jordan of distrust, and enter the Canaan of peace, where the Canaanite still lingers, but where the land ceaseth not to flow with milk and honey.",
+   "from": "am",
+   "day": "05-21"
+  },
+  "1PE.5.10": {
+   "text": "May you be rooted and grounded in love. May your convictions be deep, your love real, your desires earnest.",
+   "from": "am",
+   "day": "07-11"
+  },
+  "1PE.5.7": {
+   "text": "It is a happy way of soothing sorrow when we can feel—“HE careth for me.”",
+   "from": "am",
+   "day": "01-06"
+  },
+  "1SA.1.27": {
+   "text": "Devout souls delight to look upon those mercies which they have obtained in answer to supplication, for they can see God’s especial love in them. When we can name our blessings Samuel, that is, “asked of God,” they will be as dear to us as her child was to Hannah.",
+   "from": "pm",
+   "day": "09-19"
+  },
+  "1SA.12.22": {
+   "text": "By all the memories of the LORD’s former lovingkindnesses let us rest assured that He will not forsake us. He who has gone so far as to make us His people will not undo the creation of His grace.",
+   "from": "cheque",
+   "day": "06-14"
+  },
+  "1SA.7.12": {
+   "text": "O be of good courage, believer, and with grateful confidence raise thy “Ebenezer,” for- He who hath helped thee hitherto Will help thee all thy journey through.",
+   "from": "am",
+   "day": "12-29"
+  },
+  "1TH.4.14": {
+   "text": "The idea connected with sleep is “rest,” and that is the thought which the Spirit of God would convey to us.",
+   "from": "am",
+   "day": "06-29"
+  },
+  "1TH.5.24": {
+   "text": "May our God bring home to you a sense of your safety in Christ Jesus!",
+   "from": "am",
+   "day": "12-11"
+  },
+  "1TI.4.15": {
+   "text": "Not by hasty reading but by deep meditation we profit by the Word of God. Not by doing a great deal of work in a slovenly manner, but by giving our best thought to what we attempt, we shall get real profit.",
+   "from": "cheque",
+   "day": "04-02"
+  },
+  "1TI.6.17": {
+   "text": "Daily we pluck His fruit, and daily His branches bend down to our hand with a fresh store of mercy. There are seven feast-days in His weeks, and as many as are the days, so many are the banquets in His years.",
+   "from": "am",
+   "day": "05-16"
+  },
+  "2CH.15.7": {
+   "text": "If the service of God is worth anything, it is worth everything. We shall find our best reward in the LORD’s work if we do it with determined diligence. Our labour is not in vain in the LORD, and we know it.",
+   "from": "cheque",
+   "day": "02-17"
+  },
+  "2CH.20.17": {
+   "text": "How can I be sure that the LORD is with me? For certain He is with me if I am with Him. If I trust in His faithfulness, believe His words, and obey His commands, He is assuredly with me.",
+   "from": "cheque",
+   "day": "09-05"
+  },
+  "2CH.31.21": {
+   "text": "If you would prosper in your work for Jesus, let it be heart work, and let it be done with all your heart. Put as much force, energy, heartiness, and earnestness into religion as ever you do into business, for it deserves far more.",
+   "from": "pm",
+   "day": "03-15"
+  },
+  "2CO.12.9": {
+   "text": "Our weakness should be prized as making room for divine strength. We might never have known the power of grace if we had not felt the weakness of nature.",
+   "from": "cheque",
+   "day": "11-08"
+  },
+  "2CO.4.18": {
+   "text": "The thought of this future may well relieve the darkness of the past and the gloom of the present. The joys of heaven will surely compensate for the sorrows of earth. Hush, hush, my doubts!",
+   "from": "am",
+   "day": "01-29"
+  },
+  "2CO.7.6": {
+   "text": "There is no balm in Gilead, but there is balm in God. There is no physician among the creatures, but the Creator is Jehovah-rophi.",
+   "from": "am",
+   "day": "02-20"
+  },
+  "2CO.8.9": {
+   "text": "O believer, herein is love! For your sake the Lord Jesus “became poor” that He might lift you up into communion with Himself.",
+   "from": "am",
+   "day": "12-24"
+  },
+  "2KI.6.16": {
+   "text": "Agencies, seen and unseen, of the most potent kind, are on the side of righteousness. God has armies in ambush which will reveal themselves in the hour of need.",
+   "from": "cheque",
+   "day": "08-17"
+  },
+  "2PE.3.18": {
+   "text": "Grow in that root-grace, faith. Believe the promises more firmly than you have done. Let faith increase in fulness, constancy, simplicity. Grow also in love.",
+   "from": "am",
+   "day": "01-04"
+  },
+  "2SA.22.29": {
+   "text": "Take Thee away and my joy would be gone; but as long as Thou art with me, I can do without the torches of time and the candles of created comfort. What a light the presence of God casts on all things!",
+   "from": "cheque",
+   "day": "08-12"
+  },
+  "2TH.2.16": {
+   "text": "God has promised to save those who trust in Christ: the Christian does trust in Christ, and he believes that God will be as good as His word, and will save him. He feels that he is safe by virtue of his being bound up with the person and work of Jesus.",
+   "from": "pm",
+   "day": "08-11"
+  },
+  "2TH.3.3": {
+   "text": "No promise from His Word will ever be broken. He is neither unreasonable in His demands upon us nor unfaithful to our claims upon Him. We have a faithful God. Be this our joy.",
+   "from": "cheque",
+   "day": "03-24"
+  },
+  "2TI.2.1": {
+   "text": "As the reservoir empties itself into the pipes, so hath Christ emptied out His grace for His people. “Of His fulness have all we received, and grace for grace.” He seems only to have in order to dispense to us.",
+   "from": "am",
+   "day": "03-15"
+  },
+  "2TI.2.19": {
+   "text": "We know it; we rest on it; we rejoice in it; and our delight is to hold it, to meditate upon it, and to proclaim it…",
+   "from": "pm",
+   "day": "06-21"
+  },
+  "ACT.16.31": {
+   "text": "I believe in Him, I rest on Him, I accept Him to be my all in all. LORD, I am saved, and I shall be saved to all eternity, for I believe in Jesus. Blessed be Thy name for this.",
+   "from": "cheque",
+   "day": "09-12"
+  },
+  "ACT.18.10": {
+   "text": "…a dauntless faith in God brushes fear aside like the cobwebs in a giant’s path.",
+   "from": "cheque",
+   "day": "03-29"
+  },
+  "ACT.5.31": {
+   "text": "We have Christ for our glorious representative in heaven’s courts now, and soon He will come and receive us to Himself, to be with Him there, to behold His glory, and to share His joy.",
+   "from": "am",
+   "day": "04-22"
+  },
+  "COL.1.5": {
+   "text": "Through the Spirit of God the hope of heaven is the most potent force for the product of virtue; it is a fountain of joyous effort, it is the corner stone of cheerful holiness.",
+   "from": "am",
+   "day": "10-02"
+  },
+  "COL.2.6": {
+   "text": "As the earth drinks in the rain, as the sea receives the streams, as night accepts light from the stars, so we, giving nothing, partake freely of the grace of God.",
+   "from": "am",
+   "day": "11-08"
+  },
+  "COL.3.24": {
+   "text": "A servant with this clause makes drudgery divine; Who sweeps a room, as for Thy laws, makes that and the action fine.",
+   "from": "pm",
+   "day": "12-11"
+  },
+  "COL.4.2": {
+   "text": "It is the breath, the watchword, the comfort, the strength, the honour of a Christian.",
+   "from": "am",
+   "day": "01-02"
+  },
+  "DEU.1.21": {
+   "text": "The sweetest experience and the brightest grace are as much for us as for any of our brethren; Jehovah has set it before us; no one can deny our right; let us go up and possess it in His name.",
+   "from": "cheque",
+   "day": "08-06"
+  },
+  "DEU.31.8": {
+   "text": "Being before us and with us, He will never withdraw His help. He cannot fail in Himself, and He will not fail toward us. He will continue to help us according to our need, even to the end. As He cannot fail us, so He will not forsake us.",
+   "from": "cheque",
+   "day": "11-30"
+  },
+  "DEU.33.25": {
+   "text": "As for the strength: it shall be continued as long as our days shall continue, and it shall be proportioned to the stress and burden of those days. The words are few, “as thy days thy strength,” but the meaning is full.",
+   "from": "cheque",
+   "day": "07-19"
+  },
+  "DEU.33.27": {
+   "text": "The thought of it gives strength to bear the daily burden, and quickens the fingers to perform the task; and in this sense we may also say that God is our home. Love to Him strengthens us.",
+   "from": "am",
+   "day": "11-10"
+  },
+  "ECC.11.1": {
+   "text": "Nowhere shall our labour be in vain in the LORD. It is ours to cast our bread upon the waters; it remains with God to fulfil the promise “Thou shalt find it.” He will not let His promise fail.",
+   "from": "cheque",
+   "day": "06-01"
+  },
+  "ECC.7.8": {
+   "text": "Mark that insect with gorgeous wings, playing in the sunbeams, sipping at the flower bells, full of happiness and life; that is the end thereof.",
+   "from": "am",
+   "day": "12-30"
+  },
+  "EPH.1.11": {
+   "text": "Weigh the riches of Christ in scales, and His treasure in balances, and then think to count the treasures which belong to the saints. Reach the bottom of Christ’s sea of joy, and then hope to understand the bliss which God hath prepared for them that love Him.",
+   "from": "pm",
+   "day": "01-30"
+  },
+  "EPH.1.3": {
+   "text": "All the goodness of the past, the present, and the future, Christ bestows upon His people.",
+   "from": "am",
+   "day": "05-09"
+  },
+  "EPH.1.6": {
+   "text": "Rejoice then, believer, in this: thou art accepted “in the beloved.” Thou lookest within, and thou sayest, “There is nothing acceptable here!” But look at Christ, and see if there is not everything acceptable there.",
+   "from": "am",
+   "day": "09-23"
+  },
+  "EPH.1.7": {
+   "text": "Jesus tells me that I may yet be clear. For ever blessed be the revelation of atoning love which not only tells me that pardon is possible, but that it is secured to all who rest in Jesus.",
+   "from": "pm",
+   "day": "11-27"
+  },
+  "EPH.2.19": {
+   "text": "We share the honours of citizenship, for we have come to the general assembly and Church of the first-born whose names are written in heaven. As citizens, we have common rights to all the property of heaven.",
+   "from": "am",
+   "day": "07-10"
+  },
+  "EPH.3.17": {
+   "text": "Faith must be strong, or love will not be fervent; the root of the flower must be healthy, or we cannot expect the bloom to be sweet. Faith is the lily’s root, and love is the lily’s bloom.",
+   "from": "pm",
+   "day": "08-23"
+  },
+  "EPH.3.19": {
+   "text": "Herein is love! and truly it is love that “passeth knowledge.” O let this love fill our hearts with adoring gratitude, and lead us to practical manifestations of its power.",
+   "from": "am",
+   "day": "03-28"
+  },
+  "EPH.3.8": {
+   "text": "My Master has riches of happiness to bestow upon you now. He can make you to lie down in green pastures, and lead you beside still waters. There is no music like the music of His pipe, when He is the Shepherd and you are the sheep, and you lie down at His feet.",
+   "from": "pm",
+   "day": "08-22"
+  },
+  "EPH.5.25": {
+   "text": "As a husband, the Christian is to look upon the portrait of Christ Jesus, and he is to paint according to that copy. The true Christian is to be such a husband as Christ was to His church. The love of a husband is special.",
+   "from": "pm",
+   "day": "03-20"
+  },
+  "EPH.6.18": {
+   "text": "Your wants were innumerable, and therefore the supplies have been infinitely great, and your prayers have been as varied as the mercies have been countless.",
+   "from": "am",
+   "day": "02-06"
+  },
+  "EXO.14.13": {
+   "text": "What, if for a while thou art called to stand still, yet this is but to renew thy strength for some greater advance in due time.",
+   "from": "am",
+   "day": "07-24"
+  },
+  "EXO.3.12": {
+   "text": "In my case, also, the same rule will hold good. If I go upon the LORD’s errand with a simple reliance upon His power and a single eye to His glory, it is certain that He will be with me.",
+   "from": "cheque",
+   "day": "01-17"
+  },
+  "EXO.33.14": {
+   "text": "Thrice blessed word. Can it ever be enjoyed by mortals? Yes, there is the promise, and by faith we plead it. Rest comes from the Comforter, from the Prince of Peace, and from the glorious Father who rested on the seventh day from all His works.",
+   "from": "cheque",
+   "day": "11-27"
+  },
+  "EXO.4.12": {
+   "text": "If God be with our mouth, and with our mind, we shall have something better than the sounding brass of eloquence or the tinkling cymbal of persuasion. God’s teaching is wisdom; His presence is power.",
+   "from": "cheque",
+   "day": "08-02"
+  },
+  "EZK.34.11": {
+   "text": "How wonderfully doth the LORD find out His chosen! Jesus is great as a seeking Shepherd as well as a saving Shepherd.",
+   "from": "cheque",
+   "day": "04-19"
+  },
+  "EZK.34.15": {
+   "text": "If preachers do not give us rest, let us look to the LORD for it. This day may the LORD cause us to feed in the pastures of the Word and make us to lie down in them. May no folly and no worry but meditation and peace mark this day.",
+   "from": "cheque",
+   "day": "08-25"
+  },
+  "EZK.34.26": {
+   "text": "If He gives converting grace, He will also give comforting grace. He will send “showers of blessing.” Look up to-day, O parched plant, and open thy leaves and flowers for a heavenly watering.",
+   "from": "am",
+   "day": "02-24"
+  },
+  "GAL.2.20": {
+   "text": "Here, then, is established a living, sensible, and delightful union which casts forth streams of love, confidence, sympathy, complacency, and joy, whereof both the bride and bridegroom love to drink.",
+   "from": "am",
+   "day": "12-28"
+  },
+  "GAL.3.26": {
+   "text": "Let this cheer and comfort us, when we draw near to God and say, “Our Father.” Yet, while we are comforted by knowing this, let us not rest contented with weak faith, but ask, like the Apostles, to have it increased.",
+   "from": "am",
+   "day": "03-18"
+  },
+  "GAL.5.1": {
+   "text": "In the depths of tribulations let this freedom comfort you; amidst waves of distress let it cheer you; when sorrows surround thee let it be thy solace. This is thy Father’s love-token; thou art free to it at all times. Thou art also free to the throne of grace.",
+   "from": "am",
+   "day": "09-19"
+  },
+  "GAL.5.25": {
+   "text": "Let faith and life be put together, and, like the two abutments of an arch, they will make our piety enduring. Like light and heat streaming from the same sun, they are alike full of blessing.",
+   "from": "am",
+   "day": "09-18"
+  },
+  "GEN.1.4": {
+   "text": "Light physical is said by Solomon to be sweet, but gospel light is infinitely more precious, for it reveals eternal things, and ministers to our immortal natures.",
+   "from": "am",
+   "day": "01-05"
+  },
+  "GEN.28.15": {
+   "text": "Do we need journeying mercies? Here are choice ones — God’s presence and preservation. In all places we need both of these, and in all places we shall have them if we go at the call of duty, and not merely according to our own fancy.",
+   "from": "cheque",
+   "day": "01-30"
+  },
+  "GEN.9.14": {
+   "text": "Let us dismiss such groundless and dishonouring fears. Faith always sees the bow of covenant promise whenever sense sees the cloud of affliction.",
+   "from": "cheque",
+   "day": "01-11"
+  },
+  "HAB.2.3": {
+   "text": "No promise of His shall fail; “it will not lie.” No promise of His will be lost in silence; “it shall speak.” What comfort it will speak to the believing ear!",
+   "from": "cheque",
+   "day": "11-03"
+  },
+  "HAB.3.19": {
+   "text": "Think of that: the almighty God Himself becomes our strength! Note that the LORD also gave him surefootedness. The hinds leap over rock and crag, never missing their footholds. Our LORD will give us grace to follow the most difficult paths of duty without a stumble.",
+   "from": "cheque",
+   "day": "06-03"
+  },
+  "HEB.10.17": {
+   "text": "See! He puts us among the children; He accepts us as righteous; He takes delight in us as if we were perfectly holy.",
+   "from": "cheque",
+   "day": "07-23"
+  },
+  "HEB.12.2": {
+   "text": "We shall never find happiness by looking at our prayers, our doings, or our feelings; it is what Jesus is, not what we are, that gives rest to the soul.",
+   "from": "am",
+   "day": "06-28"
+  },
+  "HEB.13.5": {
+   "text": "Is He mighty? He will show Himself strong on the behalf of them that trust Him. Is He love? Then with lovingkindness will He have mercy upon us.",
+   "from": "am",
+   "day": "02-23"
+  },
+  "HEB.13.6": {
+   "text": "Because God will never leave nor forsake us, we may well be content with such things as we have. Since the LORD is ours, we cannot be left without a friend, a treasure, and a dwelling place.",
+   "from": "cheque",
+   "day": "05-10"
+  },
+  "HEB.4.9": {
+   "text": "Great peace is our portion in Christ Jesus. As to providential matters, the work of grace in the soul and the work of the LORD in the souls of others, let us cast these burdens upon the LORD and rest in Him.",
+   "from": "cheque",
+   "day": "09-28"
+  },
+  "HOS.14.4": {
+   "text": "The sense hinges upon the word “freely.” This is the glorious, the suitable, the divine way by which love streams from heaven to earth, a spontaneous love flowing forth to those who neither deserved it, purchased it, nor sought after it.",
+   "from": "am",
+   "day": "10-22"
+  },
+  "HOS.2.19-20": {
+   "text": "Three times the LORD says, “I will betroth thee.” What words He heaps together to set forth the betrothal!",
+   "from": "cheque",
+   "day": "07-22"
+  },
+  "HOS.6.3": {
+   "text": "The LORD delights to make the simple wise.",
+   "from": "cheque",
+   "day": "09-02"
+  },
+  "ISA.26.4": {
+   "text": "Let us then be encouraged to trust in the Lord for ever, assured that His ever lasting strength will be, as it has been, our succour and stay.",
+   "from": "pm",
+   "day": "07-05"
+  },
+  "ISA.27.3": {
+   "text": "When the LORD Himself speaks in His own proper person rather than through a prophet, the word has a peculiar weight to believing minds. It is Jehovah Himself who is the keeper of His own vineyard; He does not trust it to any other, but He makes it His own personal care.",
+   "from": "cheque",
+   "day": "06-13"
+  },
+  "ISA.32.18": {
+   "text": "At this hour we rest in the promises of our faithful God, knowing that His words are full of truth and power; we rest in the doctrines of His word, which are consolation itself; we rest in the covenant of His grace, which is a haven of delight.",
+   "from": "pm",
+   "day": "12-09"
+  },
+  "ISA.32.2": {
+   "text": "In Him we mark the tempest sweeping by, but we ourselves rest in delightful serenity. This day let us just stow ourselves away in our hiding place and sit and sing under the protection of our Covert. Blessed Jesus!",
+   "from": "cheque",
+   "day": "09-15"
+  },
+  "ISA.33.17": {
+   "text": "Meditation puts the telescope to the eye, and enables us to see Jesus…",
+   "from": "pm",
+   "day": "11-16"
+  },
+  "ISA.33.21": {
+   "text": "Broad rivers and streams produce fertility, and abundance in the land. Places near broad rivers are remarkable for the variety of their plants and their plentiful harvests. God is all this to His Church.",
+   "from": "am",
+   "day": "11-24"
+  },
+  "ISA.40.11": {
+   "text": "Here is hallowed familiarity: there are precious love-passages between Christ and His weak ones. Here is perfect safety: in His bosom who can hurt them? They must hurt the Shepherd first. Here is perfect rest and sweetest comfort.",
+   "from": "pm",
+   "day": "05-14"
+  },
+  "ISA.40.5": {
+   "text": "Happy are they who trust themselves with this conquering Lord, and who fight side by side with Him, doing their little in His name and by His strength!",
+   "from": "pm",
+   "day": "12-24"
+  },
+  "ISA.40.9": {
+   "text": "How pure are the dews of the hills, how fresh is the mountain air, how rich the fare of the dwellers aloft, whose windows look into the New Jerusalem!",
+   "from": "pm",
+   "day": "11-23"
+  },
+  "ISA.41.10": {
+   "text": "God will not withdraw His strength, for His righteousness is there as well. He will be faithful to His promise, and faithful to His Son, and therefore faithful to us. How happy we ought to be!",
+   "from": "cheque",
+   "day": "02-08"
+  },
+  "ISA.41.9": {
+   "text": "…blessed be His name, we are His servants, wearing His livery, feeding at His table, and obeying His commands.",
+   "from": "pm",
+   "day": "05-17"
+  },
+  "ISA.42.16": {
+   "text": "As to the future, we are all of us blind and cannot see an hour before us; but the LORD Jesus will lead us even to our journey’s end. Blessed be His name!",
+   "from": "cheque",
+   "day": "03-23"
+  },
+  "ISA.42.3": {
+   "text": "Ah, me! Yet Jesus will not break me; and if He will not, then I mind little what others try to do. O sweet and compassionate LORD, I nestle down beneath Thy protection and forget my bruises!",
+   "from": "cheque",
+   "day": "09-08"
+  },
+  "ISA.43.2": {
+   "text": "The presence of God in the flood is better than a ferryboat. Tried we must be, but triumphant we shall be; for Jehovah Himself, who is mightier than many waters, shall be with us.",
+   "from": "cheque",
+   "day": "12-06"
+  },
+  "ISA.44.21": {
+   "text": "We have been loved too long and bought at too great a price to be now forgotten. Jesus sees in us His soul’s travail, and that He never can forget. The Father sees in us the spouse of His Son, and the Spirit sees in us His own effectual work.",
+   "from": "cheque",
+   "day": "04-05"
+  },
+  "ISA.44.22": {
+   "text": "To the greatest possible nearness of communion with the Lord, let us, in the power of the Holy Spirit, strive mightily to return.",
+   "from": "pm",
+   "day": "02-10"
+  },
+  "ISA.44.3": {
+   "text": "You shall receive the grace you so much require, and you shall have it to the utmost reach of your needs. Water refreshes the thirsty: you shall be refreshed; your desires shall be gratified.",
+   "from": "am",
+   "day": "11-06"
+  },
+  "ISA.45.2": {
+   "text": "The way is clear to faith though barred to human strength. When Jehovah says, “I will,” as He does twice in this promise, we dare not doubt.",
+   "from": "cheque",
+   "day": "05-20"
+  },
+  "ISA.45.22": {
+   "text": "A look requires no preparation, no violent effort: it needs neither wit nor wisdom, wealth nor strength. All that we need is in the LORD our God, and if we look to Him for everything, that everything shall be ours, and we shall be saved.",
+   "from": "cheque",
+   "day": "11-21"
+  },
+  "ISA.46.4": {
+   "text": "Let us live long enough, and we shall all have hoar hairs; therefore we may as well enjoy this promise by the foresight of faith. When we grow old our God will still be the I AM, abiding evermore the same.",
+   "from": "cheque",
+   "day": "12-29"
+  },
+  "ISA.49.13": {
+   "text": "Hear their music — “Sing!” “Be joyful!” “Break forth into singing.” The LORD would have His people happy because of His unfailing love.",
+   "from": "cheque",
+   "day": "07-07"
+  },
+  "ISA.49.16": {
+   "text": "Heaven and earth may well be astonished that rebels should obtain so great a nearness to the heart of infinite love as to be written upon the palms of His hands.",
+   "from": "am",
+   "day": "11-07"
+  },
+  "ISA.50.7": {
+   "text": "Begin the day joyously, and let no shade of doubt come between thee and the eternal sunshine.",
+   "from": "cheque",
+   "day": "08-08"
+  },
+  "ISA.51.3": {
+   "text": "O prize exceedingly the matchless power and grace which changes deserts into gardens, and makes the barren heart to sing for joy.",
+   "from": "pm",
+   "day": "06-01"
+  },
+  "ISA.54.10": {
+   "text": "My soul, rest in the eternal kindness of the LORD, who treats thee as one near of kin. Remember also the everlasting covenant. God is ever mindful of it — see that thou art mindful of it too.",
+   "from": "cheque",
+   "day": "12-27"
+  },
+  "ISA.55.12": {
+   "text": "When we hear the confessions of young believers and the testimonies of well-instructed saints, we are made so happy that we must praise the LORD, and then it seems as if rocks and hills and woods and fields echoed our joy-notes and turned the world into an orchestra.",
+   "from": "cheque",
+   "day": "05-01"
+  },
+  "ISA.58.11": {
+   "text": "If we show a tender care for our fellow-creatures in the hour of their need, then will the LORD attend to our necessities and make Himself our continual Guide.",
+   "from": "cheque",
+   "day": "02-20"
+  },
+  "ISA.62.4": {
+   "text": "The reverse of all this is that superlative word Hephzibah “the LORD delighteth in thee.” This turns weeping into dancing.",
+   "from": "cheque",
+   "day": "10-08"
+  },
+  "ISA.65.19": {
+   "text": "Ere long the weeping willow shall be exchanged for the palm-branch of victory, and sorrow’s dewdrops will be transformed into the pearls of everlasting bliss.",
+   "from": "am",
+   "day": "08-23"
+  },
+  "ISA.65.24": {
+   "text": "Before we dreamed of the affliction which was coming, the strong consolation which was to sustain us under it had arrived. What a prayer-answering God we have! The second clause suggests the telephone.",
+   "from": "cheque",
+   "day": "08-13"
+  },
+  "ISA.66.13": {
+   "text": "A mother’s comfort! Ah, this is tenderness itself. How she enters into her child’s grief! How she presses him to her bosom and tries to take all his sorrow into her own heart!",
+   "from": "cheque",
+   "day": "03-14"
+  },
+  "ISA.7.14": {
+   "text": "Let us reverently bow before the holy Child whose innocence restores to manhood its ancient glory; and let us pray that He may be formed in us, the hope of glory.",
+   "from": "am",
+   "day": "12-25"
+  },
+  "JAS.1.12": {
+   "text": "Already a higher form of spiritual life and enjoyment crowns those who have safely passed through fiercest trials of faith and love.",
+   "from": "cheque",
+   "day": "09-14"
+  },
+  "JAS.1.5": {
+   "text": "I thank Thee that all I have to do is to ask. What grace is this on Thy part, that I have only to pray in faith and Thou wilt give me wisdom’.",
+   "from": "cheque",
+   "day": "06-08"
+  },
+  "JAS.5.16": {
+   "text": "When thou art favoured to draw very near to His throne, and the King saith to thee, “Ask, and I will give thee what thou wilt,” let thy petitions be, not for thyself alone, but for the many who need His aid.",
+   "from": "pm",
+   "day": "02-06"
+  },
+  "JER.1.8": {
+   "text": "Our great Captain should be served by brave soldiers. What a reason for bravery is here! God is with those who are with Him. God will never be away when the hour of struggle comes.",
+   "from": "cheque",
+   "day": "03-17"
+  },
+  "JER.17.14": {
+   "text": "What a transcendent comfort it is that in the person of Jesus “dwelleth all the fulness of the Godhead bodily!” My soul, whatever thy disease may be, this great Physician can heal thee.",
+   "from": "pm",
+   "day": "08-30"
+  },
+  "JER.31.3": {
+   "text": "…you and I have had times of refreshing from the presence of the Lord, and then our faith has mounted to the topmost heights of assurance.",
+   "from": "am",
+   "day": "12-20"
+  },
+  "JER.31.33": {
+   "text": "Come, soul, here is music fit for heaven in this thy portion, for God is the Maker of Heaven. Not all the music blown from sweet instruments, or drawn from living strings, can yield such melody as this sweet promise, “I will be their God.”",
+   "from": "am",
+   "day": "01-09"
+  },
+  "JER.32.17": {
+   "text": "Let Jeremiah’s place of confidence be ours — nothing is too hard for the God that created the heavens and the earth.",
+   "from": "pm",
+   "day": "06-30"
+  },
+  "JER.33.3": {
+   "text": "Here Jehovah, the living God, distinctly promises to answer the prayer of His servant.",
+   "from": "cheque",
+   "day": "06-29"
+  },
+  "JHN.1.14": {
+   "text": "He hath turned for me my mourning into laughter, and my desolation into joy; He hath led my captivity captive, and made my heart rejoice with joy unspeakable and full of glory.",
+   "from": "pm",
+   "day": "05-10"
+  },
+  "JHN.1.16": {
+   "text": "There is a fulness at all times; a fulness of comfort in affliction; a fulness of guidance in prosperity. A fulness of every divine attribute, of wisdom, of power, of love; a fulness which it were impossible to survey, much less to explore.",
+   "from": "am",
+   "day": "01-27"
+  },
+  "JHN.10.28": {
+   "text": "We must be safe in the grasp of an almighty Saviour. Be it ours to dismiss carnal fear as well as carnal confidence and rest peacefully in the hollow of the Redeemer’s hand.",
+   "from": "cheque",
+   "day": "06-07"
+  },
+  "JHN.10.9": {
+   "text": "Entrance through Jesus into peace is the guarantee of entrance by the same door into heaven.",
+   "from": "pm",
+   "day": "12-17"
+  },
+  "JHN.11.26": {
+   "text": "Wherefore we press forward with full assurance that our life is secure in our living Head.",
+   "from": "cheque",
+   "day": "07-11"
+  },
+  "JHN.12.26": {
+   "text": "To do as Jesus did is the surest way of bringing honour to His name. Let me mind this every day.",
+   "from": "cheque",
+   "day": "12-08"
+  },
+  "JHN.12.32": {
+   "text": "Jesus has held you and will hold you even to the end.",
+   "from": "cheque",
+   "day": "10-04"
+  },
+  "JHN.12.46": {
+   "text": "Abide not in the dark, but abide in the light. In Jesus is thy hope, thy joy, thy heaven. Look to Him, to Him only, and thou shalt rejoice as the birds rejoice at sunrise and as the angels rejoice before the throne.",
+   "from": "cheque",
+   "day": "03-10"
+  },
+  "JHN.14.16": {
+   "text": "Condescending and tender, He does not weary of us, but awaits to be gracious still.",
+   "from": "pm",
+   "day": "02-12"
+  },
+  "JHN.14.18": {
+   "text": "Our comfort is that He will come to us, and this is consolation enough to sustain us through His prolonged absence. Jesus is already on His way: He says, “I come quickly”: He rides post-haste towards us.",
+   "from": "cheque",
+   "day": "02-04"
+  },
+  "JHN.14.19": {
+   "text": "The argument for thy life is His life, and of that thou canst have no fear; wherefore rest in thy living LORD.",
+   "from": "cheque",
+   "day": "10-16"
+  },
+  "JHN.14.21": {
+   "text": "The Lord Jesus gives special revelations of Himself to His people.",
+   "from": "am",
+   "day": "05-12"
+  },
+  "JHN.14.26": {
+   "text": "Trust thou in Him, and He will surely comfort thee till the house of mourning is closed for ever, and the marriage feast has begun.",
+   "from": "pm",
+   "day": "10-12"
+  },
+  "JHN.15.10": {
+   "text": "When we are tender of heart and careful in thought, lip, and life to honour our LORD Jesus, then we receive tokens of His love without number.",
+   "from": "cheque",
+   "day": "09-01"
+  },
+  "JHN.15.9": {
+   "text": "God the Father loves Jesus without any change. Christian, take this for your comfort, that there is no change in Jesus Christ’s love to those who rest in Him.",
+   "from": "pm",
+   "day": "03-18"
+  },
+  "JHN.16.13": {
+   "text": "What a promise is this for the humbly inquiring mind! We desire to know the truth and to enter into it. We are conscious of our own aptness to err, and we feel the urgent need of a guide. We rejoice that the Holy Spirit is come and abides among us.",
+   "from": "cheque",
+   "day": "10-06"
+  },
+  "JHN.16.22": {
+   "text": "Surely He will come a second time, and then, when He sees us and we see Him, there will be rejoicings indeed. Oh, for that joyous return! But this promise is being dainty fulfilled in another sense.",
+   "from": "cheque",
+   "day": "07-30"
+  },
+  "JHN.16.33": {
+   "text": "O world, Jesus has already vanquished thee; and in me, by His grace, He will overcome thee again. Therefore am I of good cheer and sing unto my conquering LORD.",
+   "from": "cheque",
+   "day": "05-31"
+  },
+  "JHN.3.16": {
+   "text": "Several words in it shine with peculiar brilliance. Here we have God’s love with a “so” to it, which marks its measureless greatness. Then we have God’s gift in all its freeness and greatness.",
+   "from": "cheque",
+   "day": "07-06"
+  },
+  "JHN.4.14": {
+   "text": "In that sweet manner, believer, shalt thou thirst; it shall not be a thirst of pain, but of loving desire; thou wilt find it a sweet thing to be panting after a fuller enjoyment of Jesus’ love.",
+   "from": "am",
+   "day": "10-06"
+  },
+  "JHN.6.37": {
+   "text": "Oh, this we may be sure — He will not refuse us audience or cast us out. Those of us who have often been and those who have never gone before — let us go together, and we shall see that He will not shut the door of His grace in the face of any one of us.",
+   "from": "cheque",
+   "day": "01-13"
+  },
+  "JOB.19.25": {
+   "text": "A living Redeemer, truly mine, is joy unspeakable.",
+   "from": "am",
+   "day": "04-21"
+  },
+  "JOB.35.10": {
+   "text": "It is easy to sing when we can read the notes by daylight; but he is skilful who sings when there is not a ray of light to read by…",
+   "from": "pm",
+   "day": "10-19"
+  },
+  "JOL.2.25": {
+   "text": "The wasted years, by a miracle of love, can be restored.",
+   "from": "cheque",
+   "day": "05-18"
+  },
+  "JOS.1.5": {
+   "text": "Happen what may, He will be at our side. Friends drop from us, their help is but an April shower; but God is faithful, Jesus is the same forever, and the Holy Spirit abideth in us.",
+   "from": "cheque",
+   "day": "04-18"
+  },
+  "JOS.1.7": {
+   "text": "The Christian man ought to be of a courageous spirit, in order that he may glorify the Lord by enduring trials in an heroic manner.",
+   "from": "pm",
+   "day": "05-11"
+  },
+  "JUD.1.24": {
+   "text": "Oh, if we are kept from falling, how must we bless the patient power which watches over us day by day!",
+   "from": "am",
+   "day": "10-09"
+  },
+  "LAM.3.21": {
+   "text": "Be it ours to remember the lovingkindness of the Lord, and to rehearse His deeds of grace. Let us open the volume of recollection which is so richly illuminated with memorials of mercy, and we shall soon be happy.",
+   "from": "pm",
+   "day": "05-28"
+  },
+  "LAM.3.24": {
+   "text": "Within the circumference of that circle lies all that we possess or desire. The Lord is my portion. Not His grace merely, nor His love, nor His covenant, but Jehovah Himself.",
+   "from": "am",
+   "day": "11-16"
+  },
+  "LAM.3.31": {
+   "text": "The LORD’s love is a far more serious and abiding matter than this. He chose us from eternity, and He will love us throughout eternity.",
+   "from": "cheque",
+   "day": "01-12"
+  },
+  "LAM.3.41": {
+   "text": "Prayer girds human weakness with divine strength, turns human folly into heavenly wisdom, and gives to troubled mortals the peace of God. We know not what prayer cannot do! We thank thee, great God, for the mercy-seat, a choice proof of thy marvellous lovingkindness.",
+   "from": "am",
+   "day": "10-11"
+  },
+  "LUK.2.19": {
+   "text": "Love the person of your Lord! Bring forth the alabaster box of your heart, even though it be broken, and let all the precious ointment of your affection come streaming on His pierced feet.",
+   "from": "pm",
+   "day": "01-27"
+  },
+  "LUK.2.20": {
+   "text": "If you have seen Jesus with the God-giving sight of faith, suffer no cobwebs to linger among the harpstrings, but loud to the praise of sovereign grace, awake your psaltery and harp.",
+   "from": "pm",
+   "day": "01-28"
+  },
+  "LUK.22.32": {
+   "text": "How encouraging is the thought of the Redeemer’s never-ceasing intercession for us.",
+   "from": "pm",
+   "day": "01-11"
+  },
+  "LUK.4.18": {
+   "text": "None but Jesus can give deliverance to captives. Real liberty cometh from Him only. It is a liberty righteously bestowed; for the Son, who is Heir of all things, has a right to make men free.",
+   "from": "am",
+   "day": "11-25"
+  },
+  "MAL.4.2": {
+   "text": "Light, warmth, joy, and clearness of vision will come, and healing of every disease and distress will follow after.",
+   "from": "cheque",
+   "day": "02-01"
+  },
+  "MAT.10.42": {
+   "text": "How gracious of the LORD to mention so insignificant an action — “to give to drink a cup of cold water only”! This I can do, however poor: this I may do, however lowly: this I will do right cheerfully.",
+   "from": "cheque",
+   "day": "09-16"
+  },
+  "MAT.11.28": {
+   "text": "Come to Jesus by quitting every other hope, by thinking of Him, believing God’s testimony about Him, and trusting everything with Him. If you thus come to Him the rest which He wilt give you will be deep, safe, holy, and everlasting.",
+   "from": "cheque",
+   "day": "01-14"
+  },
+  "MAT.28.20": {
+   "text": "If we know that Jesus is with us, every power will be developed, and every grace will be strengthened, and we shall cast ourselves into the Lord’s service with heart, and soul, and strength; therefore is the presence of Christ to be desired above all things.",
+   "from": "pm",
+   "day": "12-26"
+  },
+  "MAT.4.4": {
+   "text": "By that Word we were created, and by it alone can we be kept in being, for he sustaineth all things by the Word of His power. Bread is a second cause; the LORD Himself is the first source of our sustenance.",
+   "from": "cheque",
+   "day": "07-04"
+  },
+  "MAT.5.4": {
+   "text": "One would have thought mourning and being blessed were in opposition, but the infinitely wise Saviour puts them together in this Beatitude. What He has joined together let no man put asunder.",
+   "from": "cheque",
+   "day": "07-15"
+  },
+  "MAT.5.7": {
+   "text": "Let us mind the two bears - bear and forbear. Let us be kind, gentle, and tender.",
+   "from": "cheque",
+   "day": "05-16"
+  },
+  "MAT.5.8": {
+   "text": "A glimpse of Him is heaven below! In Christ Jesus the pure in heart behold the Father. We see Him, His truth, His love, His purpose, His sovereignty, His covenant character, yea, we see Himself in Christ.",
+   "from": "cheque",
+   "day": "01-08"
+  },
+  "MAT.5.9": {
+   "text": "…the peacemakers are not only pronounced to be blessed, but they are compassed about with blessings.",
+   "from": "pm",
+   "day": "03-17"
+  },
+  "MAT.6.26": {
+   "text": "They are His offspring, He must bless them; they are His children, He must show Himself strong in their defence. If an earthly father watches over his children with unceasing love and care, how much more does our heavenly Father? Abba, Father!",
+   "from": "am",
+   "day": "01-26"
+  },
+  "MAT.6.33": {
+   "text": "As for the rest, it will come from the LORD Himself without your being anxious concerning it. All that is needful for this life and godliness “shall be added unto you.” What a promise this is!",
+   "from": "cheque",
+   "day": "10-25"
+  },
+  "MAT.6.9": {
+   "text": "We rejoice that our King reigns in providence and shall reign in grace, from the river even to the ends of the earth, and of His dominion there shall be no end.",
+   "from": "am",
+   "day": "10-29"
+  },
+  "MAT.7.7": {
+   "text": "Leave not the throne of grace till all thy wants have been spread before the Lord, and until by faith thou hast a comfortable prospect that they shall be all supplied.",
+   "from": "am",
+   "day": "12-05"
+  },
+  "MIC.7.19": {
+   "text": "He will come back to the place in which His heart rests, namely, His love to His own, and then He will take pity upon our griefs and end them.",
+   "from": "cheque",
+   "day": "12-21"
+  },
+  "MIC.7.7": {
+   "text": "If we can each one speak of Him as “My God,” we may with absolute certainty say, “My God will hear me.” Come, then, O bleeding heart, and let thy sorrows tell themselves out to the LORD thy God!",
+   "from": "cheque",
+   "day": "01-31"
+  },
+  "MIC.7.8": {
+   "text": "We shall not abide in darkness, although for the moment we sit in it; for our LORD is the fountain of light, and He will soon bring us a joyful day. Let us not despair or even doubt.",
+   "from": "cheque",
+   "day": "05-04"
+  },
+  "MRK.1.17": {
+   "text": "Only by coming after Jesus can we obtain our heart’s desire and be really useful to our fellow men.",
+   "from": "cheque",
+   "day": "05-29"
+  },
+  "MRK.11.22": {
+   "text": "Faith is the oil enabling the wheels of holy devotion and of earnest piety to move well…",
+   "from": "am",
+   "day": "03-07"
+  },
+  "NEH.9.20": {
+   "text": "How generous, forgiving, and tender is this patient Spirit of God.",
+   "from": "pm",
+   "day": "02-16"
+  },
+  "NUM.6.24": {
+   "text": "The best wish we can have for our dearest friend is not “may prosperity attend thee,” but “the LORD bless thee.” It is equally a delightful thing to be kept of God; kept by Him, kept near Him, kept in Him.",
+   "from": "cheque",
+   "day": "08-04"
+  },
+  "NUM.6.24-26": {
+   "text": "The best wish we can have for our dearest friend is not “may prosperity attend thee,” but “the LORD bless thee.” It is equally a delightful thing to be kept of God; kept by Him, kept near Him, kept in Him.",
+   "from": "cheque",
+   "day": "08-04"
+  },
+  "PHP.4.11": {
+   "text": "If we would have wheat, we must plough and sow; if we want flowers, there must be the garden, and all the gardener’s care.",
+   "from": "am",
+   "day": "02-16"
+  },
+  "PHP.4.12": {
+   "text": "When he had a full sail he was loaded with much ballast, and so floated safely.",
+   "from": "am",
+   "day": "02-10"
+  },
+  "PHP.4.19": {
+   "text": "God will do it, for it is like Him: He loves us, He delights to bless us, and it will glorify Him to do so. His pity, His power, His love, His faithfulness, all work together that we be not famished.",
+   "from": "cheque",
+   "day": "11-15"
+  },
+  "PHP.4.6-7": {
+   "text": "Carry your desires to the LORD of your life, the guardian of your soul. Go to Him with two portions of prayer and one of fragrant praise. Do not pray doubtfully but thankfully. Consider that you have your petitions, and therefore thank God for His grace.",
+   "from": "cheque",
+   "day": "03-30"
+  },
+  "PHP.4.9": {
+   "text": "Should we, through divine grace, carry into practice the Pauline teaching, we may claim the promise which is now open before us; and what a promise it is! God, who loves peace, makes peace, and breathes peace, will be with us.",
+   "from": "cheque",
+   "day": "03-16"
+  },
+  "PRO.1.33": {
+   "text": "Let us from this draw the inference, that come what may, God’s people are safe. Let convulsions shake the solid earth, let the skies themselves be rent in twain, yet amid the wreck of worlds the believer shall be as secure as in the calmest hour of rest.",
+   "from": "am",
+   "day": "07-06"
+  },
+  "PRO.11.25": {
+   "text": "Let me water His garden, and He will make a watered garden of my soul. This is the LORD’s own promise; be it mine to fulfil the condition and then to expect its fulfilment.",
+   "from": "cheque",
+   "day": "01-10"
+  },
+  "PRO.16.20": {
+   "text": "The true way to handle a matter wisely is to trust in the Lord. This is the sure clue to the most intricate labyrinths of life, follow it and find eternal bliss.",
+   "from": "pm",
+   "day": "05-05"
+  },
+  "PRO.20.22": {
+   "text": "Wait upon the LORD; tell Him your grievance; spread Rabshakeh’s letter before the LORD, and this of itself will be an ease to your burdened mind. Besides, there is the promise “He shall save thee.” God will find a way of deliverance for you.",
+   "from": "cheque",
+   "day": "04-29"
+  },
+  "PRO.20.7": {
+   "text": "The upright man leaves his heirs his example, and this in itself will be a mine of true wealth…",
+   "from": "cheque",
+   "day": "04-25"
+  },
+  "PRO.3.23": {
+   "text": "We may not travel luxuriously, but we shall walk safely. We may not be able to run like young men, but we shall be able to walk like good men.",
+   "from": "cheque",
+   "day": "03-21"
+  },
+  "PRO.3.24": {
+   "text": "To have sweet sleep we must have sweet lives, sweet tempers, sweet meditations, and sweet love.",
+   "from": "cheque",
+   "day": "03-25"
+  },
+  "PRO.8.17": {
+   "text": "Happy are the young whose morning is spent with Jesus!",
+   "from": "cheque",
+   "day": "08-23"
+  },
+  "PSA.100.2": {
+   "text": "Cheerfulness is the support of our strength; in the joy of the Lord are we strong. It acts as the remover of difficulties. It is to our service what oil is to the wheels of a railway carriage.",
+   "from": "pm",
+   "day": "01-09"
+  },
+  "PSA.100.4": {
+   "text": "High thoughts of Him increase our love. Love and esteem go together.",
+   "from": "pm",
+   "day": "11-05"
+  },
+  "PSA.102.13": {
+   "text": "When we take pleasure in the LORD’s work, the LORD Himself will take pleasure in it.",
+   "from": "cheque",
+   "day": "07-10"
+  },
+  "PSA.103.2": {
+   "text": "Let our souls give forth music as sweet and as exhilarating as came from David’s harp, while we praise the Lord whose mercy endureth for ever.",
+   "from": "am",
+   "day": "07-09"
+  },
+  "PSA.103.3": {
+   "text": "What a comfort to know that we have a great Physician who is both able and willing to heal us! Let us think of Him awhile to-night.",
+   "from": "pm",
+   "day": "05-31"
+  },
+  "PSA.103.9": {
+   "text": "Be gone, ye dark forebodings, ye ravens of the soul! Come in, ye humble hopes and grateful memories, ye doves of the heart!",
+   "from": "cheque",
+   "day": "11-24"
+  },
+  "PSA.107.7": {
+   "text": "…they are winds which waft your ship the more swiftly towards the desired haven.",
+   "from": "am",
+   "day": "05-22"
+  },
+  "PSA.107.8": {
+   "text": "Let us bless God for the eyes with which we behold the sun, for the health and strength to walk abroad, for the bread we eat, for the raiment we wear.",
+   "from": "pm",
+   "day": "12-01"
+  },
+  "PSA.107.9": {
+   "text": "The LORD will satisfy soul-longings, however great and all-absorbing they may be.",
+   "from": "cheque",
+   "day": "11-20"
+  },
+  "PSA.111.5": {
+   "text": "Hitherto the LORD has given us day by day our daily bread, and we doubt not that He will continue to feed us till we want no more. As to the higher and greater blessings of the covenant of grace, He will never cease to supply them as our case demands.",
+   "from": "cheque",
+   "day": "10-01"
+  },
+  "PSA.111.9": {
+   "text": "The covenant is a treasury of wealth, a granary of food, a fountain of life, a store-house of salvation, a charter of peace, and a haven of joy.",
+   "from": "am",
+   "day": "08-26"
+  },
+  "PSA.112.7": {
+   "text": "Whatever events may have happened, which to us are unknown, our Jehovah is God of the unknown as well as of the known. We are determined to trust the LORD, come what may.",
+   "from": "cheque",
+   "day": "02-27"
+  },
+  "PSA.115.12": {
+   "text": "Yes, Jehovah has thought of us, provided for us, comforted us, delivered us, and guided us. In all the movements of His providence He has been mindful of us, never overlooking our mean affairs.",
+   "from": "cheque",
+   "day": "02-15"
+  },
+  "PSA.115.13": {
+   "text": "Little faith is blessed faith. Trembling hope is blessed hope. Every grace of the Holy Spirit, even though it be only in the bud, bears a blessing within it.",
+   "from": "cheque",
+   "day": "02-21"
+  },
+  "PSA.119.15": {
+   "text": "We should be better Christians if we were more alone, waiting upon God, and gathering through meditation on His Word spiritual strength for labour in His service.",
+   "from": "am",
+   "day": "10-12"
+  },
+  "PSA.119.165": {
+   "text": "Yes, a true love for the great Book will bring us great peace from the great God and be a great protection to us. Let us live constantly in the society of the law of the LORD, and it will breed in our hearts a restfulness such as nothing else can.",
+   "from": "cheque",
+   "day": "04-09"
+  },
+  "PSA.119.49": {
+   "text": "Whatever your especial need may be, you may readily find some promise in the Bible suited to it.",
+   "from": "am",
+   "day": "04-28"
+  },
+  "PSA.119.57": {
+   "text": "With God for thy portion thou art rich indeed, for He will supply thy need, comfort thy heart, assuage thy grief, guide thy steps, be with thee in the dark valley, and then take thee home, to enjoy Him as thy portion for ever.",
+   "from": "pm",
+   "day": "05-13"
+  },
+  "PSA.121.3": {
+   "text": "He who throughout life is enabled to keep himself upright and to walk without stumbling has the best of reasons for gratitude.",
+   "from": "cheque",
+   "day": "11-10"
+  },
+  "PSA.121.3-4": {
+   "text": "He who throughout life is enabled to keep himself upright and to walk without stumbling has the best of reasons for gratitude.",
+   "from": "cheque",
+   "day": "11-10"
+  },
+  "PSA.121.4": {
+   "text": "No form of unconsciousness ever steals over Him, neither the deeper slumber nor the slighter sleep. He never fails to watch the house and the heart of His people. This is a sufficient reason for our resting in perfect peace.",
+   "from": "cheque",
+   "day": "11-13"
+  },
+  "PSA.126.3": {
+   "text": "The deeper our troubles, the louder our thanks to God, who has led us through all, and preserved us until now.",
+   "from": "am",
+   "day": "06-09"
+  },
+  "PSA.126.5": {
+   "text": "We have heard of men who went to war with a light heart, but they were beaten; and it is mostly so with those who sow in the same style. Come, then, my heart, sow on in thy weeping, for thou has the promise of a joyful harvest.",
+   "from": "cheque",
+   "day": "10-18"
+  },
+  "PSA.127.2": {
+   "text": "If we have learned to rely upon our God, we shall not lie awake with fear gnawing at our hearts; but we shall leave our care with the LORD, our meditation of Him shall be sweet, and He will give us refreshing sleep.",
+   "from": "cheque",
+   "day": "07-02"
+  },
+  "PSA.128.5": {
+   "text": "He shall have domestic blessedness; his wife and children shall be a source of great home happiness.",
+   "from": "cheque",
+   "day": "06-15"
+  },
+  "PSA.138.8": {
+   "text": "All that is now good, but not perfect, the LORD will watch over, preserve, and carry out to completion. This is a great comfort. I could not perfect the work of grace myself.",
+   "from": "cheque",
+   "day": "04-27"
+  },
+  "PSA.139.17": {
+   "text": "In our sorrows He observes us incessantly, and not a pang escapes Him; in our toils He marks all our weariness, and writes in His book all the struggles of His faithful ones.",
+   "from": "pm",
+   "day": "04-30"
+  },
+  "PSA.140.13": {
+   "text": "Oh, that my heart may be upright, that I may always be able to bless the name of the LORD! He is so good to those that be good, that I would fain be among them and feel myself full of thankfulness every day.",
+   "from": "cheque",
+   "day": "06-27"
+  },
+  "PSA.145.19": {
+   "text": "Holy desires are grace in the blade, and the heavenly Husbandman will cultivate them till they come to the full corn in the ear. God-fearing men desire to be holy, to be useful, to be a blessing to others, and so to honour their LORD.",
+   "from": "cheque",
+   "day": "02-18"
+  },
+  "PSA.146.8": {
+   "text": "Am I bowed down? Then let me urge this word of grace before the LORD. It is His way, His custom, His promise, His delight, to raise up them that are bowed down.",
+   "from": "cheque",
+   "day": "04-22"
+  },
+  "PSA.149.2": {
+   "text": "Thou hast much cause for gladness in thy God, for thou canst sing with David, “God, my exceeding joy.” Be glad that the Lord reigneth, that Jehovah is King! Rejoice that He sits upon the throne, and ruleth all things!",
+   "from": "am",
+   "day": "09-22"
+  },
+  "PSA.149.4": {
+   "text": "Believer, rest assured that the heart of Jesus cares about your meaner affairs. The breadth of His tender love is such that you may resort to Him in all matters; for in all your afflictions He is afflicted, and like as a father pitieth his children, so doth He pity you.",
+   "from": "pm",
+   "day": "04-29"
+  },
+  "PSA.16.8": {
+   "text": "Why not? This is the way to be safe. The LORD being ever in our minds, we come to feel safety and certainty because of His being so near. He is at our right hand to guide and aid us; and hence we are not moved by fear, nor force, nor fraud, nor fickleness.",
+   "from": "cheque",
+   "day": "12-02"
+  },
+  "PSA.17.15": {
+   "text": "Oh, the joy of beholding the face of a reconciled God!",
+   "from": "cheque",
+   "day": "10-03"
+  },
+  "PSA.17.7": {
+   "text": "When He puts the golden tokens of His grace into our palms, He accompanies the gift with such a warm pressure of our hand, that the manner of His giving is as precious as the boon itself.",
+   "from": "am",
+   "day": "05-20"
+  },
+  "PSA.18.28": {
+   "text": "Let me, then, listen to the nightingale sing in the dark. Expectation shall furnish me with music, and hope shall pitch the tune. Soon I shall rejoice in a candle of God’s lighting.",
+   "from": "cheque",
+   "day": "09-27"
+  },
+  "PSA.18.35": {
+   "text": "How gentle His teachings! How gentle His drawings! Meditate upon this theme, O believer. Let gratitude be awakened; let humility be deepened; let love be quickened ere thou fallest asleep tonight.",
+   "from": "pm",
+   "day": "04-09"
+  },
+  "PSA.23.4": {
+   "text": "In Thee, my God, my heart shall triumph, come what may of ills without! By thy power, O blessed Spirit, my heart shall be exceeding glad, though all things should fail me here below.",
+   "from": "pm",
+   "day": "04-08"
+  },
+  "PSA.23.6": {
+   "text": "Up till now goodness and mercy, like two guards, have followed us from day to day, bringing up the rear even as grace leads the van; and as this out-of-the-way day is one of the days of our life, the two guardian angels will be with us today also.",
+   "from": "cheque",
+   "day": "02-29"
+  },
+  "PSA.25.5": {
+   "text": "Patience is the fair handmaid and daughter of faith; we cheerfully wait when we are certain that we shall not wait in vain.",
+   "from": "pm",
+   "day": "07-08"
+  },
+  "PSA.27.1": {
+   "text": "After conversion our God is our joy, comfort, guide, teacher, and in every sense our light: He is light within, light around, light reflected from us, and light to be revealed to us.",
+   "from": "pm",
+   "day": "06-16"
+  },
+  "PSA.27.14": {
+   "text": "While waiting keep up your spirits. Expect a great deliverance, and be ready to praise God for it. The promise which should cheer you is in the middle of the verse — “He shall strengthen thine heart.” This goes at once to the place where you need help.",
+   "from": "cheque",
+   "day": "09-06"
+  },
+  "PSA.28.9": {
+   "text": "When you ask this blessing for yourself, forget not to seek it for others also.",
+   "from": "pm",
+   "day": "04-15"
+  },
+  "PSA.29.11": {
+   "text": "We shall have strength for storms and songs for fair weather. Let us begin to sing at once unto God, our strength and our peace. Away, dark thoughts! Up, faith and hope!",
+   "from": "cheque",
+   "day": "12-07"
+  },
+  "PSA.30.5": {
+   "text": "Our weeping night soon turns into joyous day. Brevity is the mark of mercy in the hour of the chastisement of believers.",
+   "from": "cheque",
+   "day": "08-21"
+  },
+  "PSA.33.21": {
+   "text": "The root of faith produces the flower of heart-joy. We may not at the first rejoice, but it comes in due time. We trust the LORD when we are sad, and in due season He so answers our confidence that our faith turns to fruition, and we rejoice in the LORD.",
+   "from": "cheque",
+   "day": "05-09"
+  },
+  "PSA.34.7": {
+   "text": "We cannot see the angels, but it is enough that they can see us. There is one great Angel of the Covenant, whom not having seen we love, and His eye is always upon us both day and night.",
+   "from": "cheque",
+   "day": "07-08"
+  },
+  "PSA.36.8": {
+   "text": "Ten thousand thousand of his people are daily fed; hungry and thirsty, they bring large appetites with them to the banquet, but not one of them returns unsatisfied; there is enough for each, enough for all, enough for evermore.",
+   "from": "pm",
+   "day": "03-04"
+  },
+  "PSA.36.9": {
+   "text": "It is a blessed thing to live at the fountain head.",
+   "from": "pm",
+   "day": "10-16"
+  },
+  "PSA.37.3": {
+   "text": "The LORD has put a “verily” into this promise. As sure as God is true, His people shall be fed. It is theirs to trust and to do, and it is the LORD’s to do according to their trust.",
+   "from": "cheque",
+   "day": "12-11"
+  },
+  "PSA.37.31": {
+   "text": "Is the precept my Father’s precept? Then I delight in it. We are here guaranteed that obedient-hearted man shall be sustained in every step that he takes.",
+   "from": "cheque",
+   "day": "08-05"
+  },
+  "PSA.37.4": {
+   "text": "Delight in Jehovah is not only sweet in itself, but it sweetens the whole soul, till the longings of the heart become such that the LORD can safely promise to fulfil them.",
+   "from": "cheque",
+   "day": "11-06"
+  },
+  "PSA.41.1": {
+   "text": "Many give their money to the poor in a hurry, without thought; and many more give nothing at all. This precious promise belongs to those who “consider” the poor, look into their case, devise plans for their benefit, and considerately carry them out.",
+   "from": "cheque",
+   "day": "01-22"
+  },
+  "PSA.41.3": {
+   "text": "The everlasting arms shall stay up his soul as friendly hands and downy pillows stay up the body of the sick. How tender and sympathizing is this image; how near it brings our God to our infirmities and sicknesses!",
+   "from": "cheque",
+   "day": "03-26"
+  },
+  "PSA.46.1": {
+   "text": "Let us rest ourselves upon Him. He is our refuge, let us hide in Him; He is our strength, let us array ourselves with Him; He is our help, let us lean upon Him; He is our very present help, let us repose in Him now. We need not have a moment’s care or an instant’s fear.",
+   "from": "cheque",
+   "day": "12-22"
+  },
+  "PSA.47.4": {
+   "text": "A wiser mind than our own arranges our destiny. The ordaining of all things is with God, and we are glad to have it so; we choose that God should choose for us.",
+   "from": "cheque",
+   "day": "04-14"
+  },
+  "PSA.48.14": {
+   "text": "The LORD our God condescends to serve us as guide. He knows the way and will pilot us along it till we reach our journey’s end in peace. Surely we do not desire more infallible direction.",
+   "from": "cheque",
+   "day": "07-03"
+  },
+  "PSA.50.15": {
+   "text": "We believe it, and the LORD honours faith. Here is an ultimate result: “Thou shalt glorify me.” Ah, that we will do most abundantly. When He has delivered us we will loudly praise Him; and as He is sure to do it, let us begin to glorify Him at once.",
+   "from": "cheque",
+   "day": "07-31"
+  },
+  "PSA.51.10": {
+   "text": "Let thy personal weakness, O Christian, be an argument to make thee pray earnestly to thy God for help.",
+   "from": "am",
+   "day": "10-31"
+  },
+  "PSA.55.22": {
+   "text": "If thou art called still to bear, “he will sustain thee.” It will be on Him and not on thee. Thou wilt be so upheld under it that the burden will be a blessing.",
+   "from": "cheque",
+   "day": "07-14"
+  },
+  "PSA.61.2": {
+   "text": "Blessed be God, at such seasons we are not without an all-sufficient solace, our God is the harbour of weather-beaten sails, the hospice of forlorn pilgrims.",
+   "from": "pm",
+   "day": "09-22"
+  },
+  "PSA.62.1": {
+   "text": "Though we see no sign of it as yet, we are satisfied to bide the LORD’s will, for we have no suspicion of His love and faithfulness. He will make sure work of it before long, and we will praise Him at once for the coming mercy.",
+   "from": "cheque",
+   "day": "08-11"
+  },
+  "PSA.62.5": {
+   "text": "My Lord never fails to honour His promises; and when we bring them to His throne, He never sends them back unanswered. Therefore I will wait only at His door, for He ever opens it with the hand of munificent grace.",
+   "from": "am",
+   "day": "02-28"
+  },
+  "PSA.62.8": {
+   "text": "Let me commend to you a life of trust in God in temporal things.",
+   "from": "pm",
+   "day": "09-01"
+  },
+  "PSA.65.11": {
+   "text": "All the year round, every hour of every day, God is richly blessing us; both when we sleep and when we wake His mercy waits upon us.",
+   "from": "pm",
+   "day": "08-01"
+  },
+  "PSA.66.2": {
+   "text": "Let not your harp then hang upon the willows, but take it down, and strive, with a grateful heart, to bring forth its loudest music. Arise and chant His praise.",
+   "from": "am",
+   "day": "09-30"
+  },
+  "PSA.66.20": {
+   "text": "…notwithstanding thou hast ceased to pray as once thou didst, God has not ceased to bless.",
+   "from": "am",
+   "day": "05-24"
+  },
+  "PSA.68.10": {
+   "text": "God knew it would be; the comfort which your heart wants is treasured in the sweet assurance of the text. You are poor and needy, but He has thought upon you, and has the exact blessing which you require in store for you.",
+   "from": "pm",
+   "day": "12-08"
+  },
+  "PSA.68.28": {
+   "text": "Let us, then, evening by evening, go to our Lord for the grace and strength we need. We have a strong argument to plead, for it is His own work of grace which we ask Him to strengthen-“that which Thou hast wrought for us.”",
+   "from": "pm",
+   "day": "11-15"
+  },
+  "PSA.72.12": {
+   "text": "O helpless one, lean on His help. He has never failed me, and I am sure He will never fail you. Come as a beggar, and God will not refuse you help. Come with no plea but His grace.",
+   "from": "cheque",
+   "day": "05-23"
+  },
+  "PSA.72.19": {
+   "text": "…the whole circle of the earth it encompasses, and omits no son of Adam.",
+   "from": "pm",
+   "day": "08-06"
+  },
+  "PSA.73.23": {
+   "text": "I am thus continually in Thy favour-“continually with Thee.” Here is comfort for the tried and afflicted soul; vexed with the tempest within-look at the calm without. “Nevertheless”-O say it in thy heart, and take the peace it gives.",
+   "from": "am",
+   "day": "07-29"
+  },
+  "PSA.73.24": {
+   "text": "The blind man leans on his friend’s arm and reaches home in safety, and so would we give ourselves up implicitly to divine guidance, nothing doubting; assured that though we cannot see, it is always safe to trust the All-seeing God.",
+   "from": "am",
+   "day": "09-01"
+  },
+  "PSA.74.16": {
+   "text": "The night of affliction is as much under the arrangement and control of the Lord of Love as the bright summer days when all is bliss. Jesus is in the tempest.",
+   "from": "pm",
+   "day": "12-23"
+  },
+  "PSA.74.17": {
+   "text": "Let us in the same manner prize our Lord, who is the constant source of warmth and comfort in every time of trouble. Let us draw nigh to Him, and in Him find joy and peace in believing.",
+   "from": "am",
+   "day": "12-01"
+  },
+  "PSA.84.11": {
+   "text": "We must go through the holy, which is grace, to the holiest of all, which is glory. These words and glory are enough to make a man dance for joy. A little while — a little while, and then glory forever!",
+   "from": "cheque",
+   "day": "03-19"
+  },
+  "PSA.84.6": {
+   "text": "The pilgrims dig the well, but, strange enough, it fills from the top instead of the bottom.",
+   "from": "am",
+   "day": "09-13"
+  },
+  "PSA.84.7": {
+   "text": "Very true, O thou of little faith, but then thou goest from strength to strength also. Thou shalt never find a bundle of affliction which has not bound up in the midst of it sufficient grace.",
+   "from": "am",
+   "day": "12-14"
+  },
+  "PSA.9.1": {
+   "text": "To forget to praise God is to refuse to benefit ourselves; for praise, like prayer, is one great means of promoting the growth of the spiritual life. It helps to remove our burdens, to excite our hope, to increase our faith.",
+   "from": "am",
+   "day": "10-30"
+  },
+  "PSA.9.18": {
+   "text": "Even now the LORD remembers His poor but precious sons, “I am poor and needy; yet the LORD thinketh upon me,” said one of old, and it is even so.",
+   "from": "cheque",
+   "day": "01-15"
+  },
+  "PSA.91.14": {
+   "text": "He may raise us to great usefulness, to eminent experience, to success in service, to leadership among workers, to a father’s place among the little ones.",
+   "from": "cheque",
+   "day": "05-15"
+  },
+  "PSA.91.3": {
+   "text": "First, He delivers them from the snare — does not let them enter it; and secondly, if they should be caught therein, He delivers them out of it. The first promise is the most precious to some; the second is the best to others.",
+   "from": "am",
+   "day": "01-24"
+  },
+  "PSA.91.4": {
+   "text": "We need shield and buckler, and when we implicitly trust God, even as the chick trusts the hen, we find His truth arming us from head to foot. The LORD cannot lie; He must be faithful to His people; His promise must stand.",
+   "from": "cheque",
+   "day": "12-04"
+  },
+  "PSA.91.5": {
+   "text": "God our Father is here, and will be here all through the lonely hours; He is an almighty Watcher, a sleepless Guardian, a faithful Friend.",
+   "from": "pm",
+   "day": "04-22"
+  },
+  "PSA.92.12": {
+   "text": "The cedar braves all storms and grows near the eternal snows, the LORD Himself filling it with a sap which keeps its heart warm and its bough strong. LORD, so let it be with me, I pray Thee.",
+   "from": "cheque",
+   "day": "09-17"
+  },
+  "PSA.92.4": {
+   "text": "Holy gladness and holy boldness will make you a good preacher, and all the world will be a pulpit for you to preach in.",
+   "from": "am",
+   "day": "08-14"
+  },
+  "PSA.94.14": {
+   "text": "Man has his cast-offs, but God has none; for His choice is unchangeable, and His love is everlasting. None can find out a single person whom God has forsaken after having revealed Himself savingly to him.",
+   "from": "cheque",
+   "day": "11-17"
+  },
+  "PSA.97.1": {
+   "text": "Causes for disquietude there are none so long as this blessed sentence is true.",
+   "from": "am",
+   "day": "08-12"
+  },
+  "PSA.97.11": {
+   "text": "Full sure are we that the LORD has set a harvest for the sower of light, and they shall reap it, each man for himself. Then shall come their gladness. Sheaves of joy for seeds of light.",
+   "from": "cheque",
+   "day": "10-23"
+  },
+  "REV.21.23": {
+   "text": "Light in Scripture is the emblem of joy. The joy of the saints in heaven is comprised in this: Jesus chose us, loved us, bought us, cleansed us, robed us, kept us, glorified us: we are here entirely through the Lord Jesus.",
+   "from": "am",
+   "day": "08-03"
+  },
+  "REV.21.4": {
+   "text": "None can wipe tears away like the God of love, but He is coming to do it.",
+   "from": "cheque",
+   "day": "01-28"
+  },
+  "REV.21.5": {
+   "text": "By and by He will make new the whole constitution of human government, and human nature shall be changed by His grace; and there shall come a day when even the body shall be made new and raised like unto His glorious body.",
+   "from": "cheque",
+   "day": "12-14"
+  },
+  "REV.22.17": {
+   "text": "Come just as you are, and take “Freely,” without money and without price. He gives Himself to needy ones.",
+   "from": "am",
+   "day": "06-13"
+  },
+  "REV.3.20": {
+   "text": "Open the door, beloved, and He will come into your souls. He has long been knocking, and all with this object, that He may sup with you, and you with Him.",
+   "from": "pm",
+   "day": "04-25"
+  },
+  "REV.3.7": {
+   "text": "What joy it will be to find that faith in Him is the golden key to the everlasting doors.",
+   "from": "pm",
+   "day": "06-15"
+  },
+  "REV.3.8": {
+   "text": "No promise and no doctrine are now locked up against me. An open door of access is before me in private and an open door of usefulness in public. God will hear me; God will use me.",
+   "from": "cheque",
+   "day": "10-10"
+  },
+  "ROM.14.8": {
+   "text": "We are here as workers for Him, and as “workers together with Him.” Let us see that our life answereth its end. Let us live earnest, useful, holy lives…",
+   "from": "am",
+   "day": "06-10"
+  },
+  "ROM.8.1": {
+   "text": "Thy disabilities are taken away: thou wast once unable to see thy Father’s face: thou canst see it now. Thou couldst not speak with Him: but now thou hast access with boldness.",
+   "from": "pm",
+   "day": "02-13"
+  },
+  "ROM.8.17": {
+   "text": "The smiles of His Father are all the sweeter to Him, because His people share them. The honours of His kingdom are more pleasing, because His people appear with Him in glory.",
+   "from": "am",
+   "day": "05-14"
+  },
+  "ROM.8.28": {
+   "text": "He believes that an invisible hand is always on the world’s tiller, and that wherever providence may drift, Jehovah steers it.",
+   "from": "am",
+   "day": "08-05"
+  },
+  "ROM.8.32": {
+   "text": "I have only to ask for it. I may seek earnestly, but not as if I had to use pressure and extort an unwilling gift from the LORD’s hand; for He will give freely. Of His own He gave us His own Son.",
+   "from": "cheque",
+   "day": "02-03"
+  },
+  "SNG.2.12": {
+   "text": "Sweet is the season of spring: the long and dreary winter helps us to appreciate its genial warmth, and its promise of summer enhances its present delights.",
+   "from": "pm",
+   "day": "04-24"
+  },
+  "TIT.3.4": {
+   "text": "When we meditate upon this amazing love, and behold the all-glorious Kinsman of the Church endowing her with all His ancient wealth, our souls may well faint for joy.",
+   "from": "am",
+   "day": "06-04"
+  },
+  "ZEC.14.7": {
+   "text": "Oftentimes we look forward with forebodings to the time of old age, forgetful that at eventide it shall be light. To many saints, old age is the choicest season in their lives.",
+   "from": "am",
+   "day": "10-04"
+  },
+  "ZEC.4.10": {
+   "text": "Jesus is evermore watching the erection of His spiritual temple, that it may be built securely and well.",
+   "from": "pm",
+   "day": "11-26"
+  },
+  "ZEP.3.15": {
+   "text": "…the Son has made us free, and we are free indeed.",
+   "from": "cheque",
+   "day": "07-29"
+  },
+  "ZEP.3.17": {
+   "text": "Jehovah Jesus sings a marriage song over His chosen bride. She is to Him His love, His joy, His rest, His song. O LORD Jesus, by Thine immeasurable love to us teach us to love Thee, to rejoice in Thee, and to sing unto Thee our life-psalm.",
+   "from": "cheque",
+   "day": "09-19"
+  }
+ }
+}

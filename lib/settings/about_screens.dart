@@ -57,6 +57,34 @@ class SourcesScreen extends ConsumerWidget {
                 _visit('https://www.openbible.info/labs/cross-references/'),
           ),
         ]),
+        const SettingsLabel('Verses for each day and moment'),
+        const _Words(
+          'The words beside these verses are by the pastor Charles Spurgeon, '
+          'who died in 1892. They are quoted from his three books of daily '
+          'readings and are free of copyright. Most verses of the day are '
+          'ones he chose for his readers.',
+        ),
+        const SizedBox(height: 10),
+        SettingsRows([
+          SettingsRow(
+            title: 'The Cheque Book of the Bank of Faith',
+            detail: 'Charles Spurgeon. Public domain.',
+            onTap: () =>
+                _visit('https://archive.org/details/chequebookofbank00spur'),
+          ),
+          SettingsRow(
+            title: 'Morning by Morning and Evening by Evening',
+            detail: 'Charles Spurgeon. Public domain.',
+            onTap: () => _visit('https://ccel.org/ccel/spurgeon/morneve'),
+          ),
+          SettingsRow(
+            title: 'Bible topics from OpenBible.info',
+            detail:
+                'Creative Commons Attribution. The votes of its readers '
+                'helped to choose verses for moments of life.',
+            onTap: () => _visit('https://www.openbible.info/topics'),
+          ),
+        ]),
         const SettingsLabel('Voices to download'),
         SettingsRows([
           for (final pack in VoicePack.all)

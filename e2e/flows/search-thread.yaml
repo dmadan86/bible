@@ -3,7 +3,7 @@ name: Search finds a verse and the banner opens its thread
 ---
 - runFlow: ../steps/fresh-start.yaml
 - extendedWaitUntil:
-    visible: 'One word, nine places.*'
+    visible: 'Verse (of the day|for tonight).*'
     timeout: 180000
 - tapOn: 'Search'
 - inputText: 'green pastures'
@@ -17,6 +17,10 @@ name: Search finds a verse and the banner opens its thread
     timeout: 180000
 - tapOn: 'Home'
 - tapOn: 'Back'
+- scrollUntilVisible:
+    element: 'One word, nine places.*'
+    direction: DOWN
+    centerElement: true
 - tapOn: 'One word, nine places.*'
 - tapOn: 'Psalm 23:1\. The LORD is my shepherd'
 - extendedWaitUntil:
