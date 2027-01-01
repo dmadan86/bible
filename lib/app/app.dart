@@ -1,11 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../bible/reference.dart';
 import '../content/content_providers.dart';
+import '../device/daily_widget.dart';
 import '../device/notifications.dart';
 import '../listen/mini_view.dart';
 import '../listen/player_link.dart';
 import '../moments/daily_notes.dart';
+import '../moments/widget_verses.dart';
 import '../reader/reader_controller.dart';
 import '../settings/settings.dart';
 import '../shell/destination.dart';
@@ -16,13 +19,19 @@ import '../theme/system_bars.dart';
 import 'app_info.dart';
 import 'router.dart';
 
-/// Opens the verse of a reminder that was tapped.
-final _reminderOpener = Provider<void>((ref) {
-  final opened = ref.watch(notificationsProvider).opened.listen((verse) {
+/// Opens the verse that was tapped in a notification or on the home screen.
+final _verseOpener = Provider<void>((ref) {
+  void open(Reference verse) {
     ref.read(readerProvider.notifier).goTo(verse);
     ref.read(routerProvider).go(Destination.read.path);
-  });
-  ref.onDispose(opened.cancel);
+  }
+
+  for (final opened in [
+    ref.watch(notificationsProvider).opened,
+    ref.watch(dailyWidgetProvider).opened,
+  ]) {
+    ref.onDispose(opened.listen(open).cancel);
+  }
 });
 
 class BibleApp extends ConsumerWidget {
@@ -31,10 +40,11 @@ class BibleApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref
-      ..watch(_reminderOpener)
+      ..watch(_verseOpener)
       ..watch(playerLinkProvider)
       ..watch(contentUpdater)
-      ..watch(dailyNotesPlanner);
+      ..watch(dailyNotesPlanner)
+      ..watch(widgetPlanner);
     final accent = ref.watch(settingsProvider.select((s) => s.accent));
     return MaterialApp.router(
       title: appName,

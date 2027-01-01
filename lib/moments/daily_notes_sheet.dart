@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../device/daily_widget.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
 import '../user/reminders.dart';
@@ -47,6 +48,21 @@ class _DailyNotes extends ConsumerWidget {
             usual: DailyTimes.usualEvening,
             evening: true,
           ),
+          if (ref.watch(canAddWidgetProvider).value ?? false)
+            SheetButton(
+              label: 'Put it on the home screen',
+              spoken: 'Put the verse of the day on the home screen',
+              onTap: () async {
+                final say = appMessenger(context);
+                final navigator = Navigator.of(context);
+                final added = await ref
+                    .read(dailyWidgetProvider)
+                    .add()
+                    .onError<Exception>((_, _) => false);
+                if (navigator.mounted && context.mounted) navigator.pop();
+                if (!added) say("The home screen didn't take the verse.");
+              },
+            ),
         ],
       ),
     );

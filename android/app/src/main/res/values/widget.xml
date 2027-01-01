@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">Verse of the day</string>
+    <string name="widget_about">A verse in the morning and one in the evening</string>
+    <string name="widget_share">Share this verse</string>
+    <string name="widget_empty">Open Bible Waves to see the verse of the day here.</string>
+    <!-- Shown where widgets are chosen, before there is a day. -->
+    <string name="widget_sample">The LORD is my shepherd; I shall not want.</string>
+    <string name="widget_sample_place">Psalm 23:1 · KJV</string>
+</resources>

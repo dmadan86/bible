@@ -8,6 +8,7 @@ import 'package:bible_app/bible/bible_providers.dart';
 import 'package:bible_app/bible/bible_store.dart';
 import 'package:bible_app/device/backup_files.dart';
 import 'package:bible_app/device/calendar.dart';
+import 'package:bible_app/device/daily_widget.dart';
 import 'package:bible_app/device/notifications.dart';
 import 'package:bible_app/device/now_playing.dart';
 import 'package:bible_app/device/sharing.dart';
@@ -92,6 +93,7 @@ Future<ProviderContainer> pumpApp(
         }),
         notificationsProvider.overrideWithValue(device),
         calendarProvider.overrideWithValue(device),
+        dailyWidgetProvider.overrideWithValue(device.widget),
         sharingProvider.overrideWithValue(device),
         backupFilesProvider.overrideWithValue(device),
         adSourceProvider.overrideWithValue(device.ads),
