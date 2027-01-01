@@ -6,6 +6,7 @@ import 'package:bible_app/ads/ad_source.dart';
 import 'package:bible_app/bible/reference.dart';
 import 'package:bible_app/device/backup_files.dart';
 import 'package:bible_app/device/calendar.dart';
+import 'package:bible_app/device/daily_widget.dart';
 import 'package:bible_app/device/notifications.dart';
 import 'package:bible_app/device/now_playing.dart';
 import 'package:bible_app/device/sharing.dart';
@@ -85,6 +86,7 @@ class FakeDevice
   final player = FakePlayer();
   final clips = FakeClips();
   final ads = FakeAds();
+  final widget = FakeDailyWidget();
   DateTime time = DateTime(2026, 12, 28, 9);
   final packs = FakePacks();
 
@@ -140,6 +142,31 @@ class FakeDevice
     required String name,
     required Rect from,
   }) async => sharedImages[name] = png;
+}
+
+/// The widget on the home screen.
+class FakeDailyWidget implements DailyWidget {
+  final taps = StreamController<Reference>();
+  var kept = <WidgetVerse>[];
+  int added = 0;
+
+  @override
+  bool works = false;
+
+  @override
+  Future<void> keep(List<WidgetVerse> verses) async => kept = verses;
+
+  @override
+  Stream<Reference> get opened => taps.stream;
+
+  @override
+  Future<bool> canAdd() async => works;
+
+  @override
+  Future<bool> add() async {
+    added++;
+    return true;
+  }
 }
 
 /// The player of the system. Null while there is none.
