@@ -18,7 +18,9 @@ Some versions of the app for phones and tablets show a few ads from Google AdMob
 
 ## Downloads
 
-If you download a voice or another Bible, your device fetches it from GitHub, Hugging Face or our own storage at Cloudflare. They see your IP address, as any website does. Reading happens on your device, and so does listening with a voice you downloaded. The voice that came with your device belongs to its maker, and some of those voices use the internet.
+Every few hours that you use it, the app looks for new verses, shelves and notices in our own storage at Cloudflare. It sends nothing about you or what you read.
+
+If you download a voice or another Bible, your device fetches it from GitHub, Hugging Face or our own storage at Cloudflare. All of them see your IP address, as any website does. Reading happens on your device, and so does listening with a voice you downloaded. The voice that came with your device belongs to its maker, and some of those voices use the internet.
 
 ## Crash reports
 

@@ -49,6 +49,7 @@ jobs:
           KEYSTORE: ${{ secrets.UPLOAD_KEYSTORE }}
           UPLOAD_KEYSTORE_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
           TRANSLATIONS_URL: ${{ vars.TRANSLATIONS_URL }}
+          CONTENT_URL: ${{ vars.CONTENT_URL }}
           ACCOUNTS_URL: ${{ vars.ACCOUNTS_URL }}
           ACCOUNTS_KEY: ${{ vars.ACCOUNTS_KEY }}
           GOOGLE_LOGIN_SERVER: ${{ vars.GOOGLE_LOGIN_SERVER }}
@@ -69,7 +70,7 @@ jobs:
           trap 'rm -f "$UPLOAD_KEYSTORE"' EXIT
           base64 -d <<< "$KEYSTORE" > "$UPLOAD_KEYSTORE"
           defines=()
-          for name in TRANSLATIONS_URL SENTRY_DSN AD_CARD_UNIT AD_REWARDED_UNIT \
+          for name in TRANSLATIONS_URL CONTENT_URL SENTRY_DSN AD_CARD_UNIT AD_REWARDED_UNIT \
             ACCOUNTS_URL ACCOUNTS_KEY GOOGLE_LOGIN_SERVER EMAIL_LOGIN; do
             [ -n "${!name}" ] && defines+=("--dart-define=$name=${!name}")
           done

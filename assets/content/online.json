@@ -1,0 +1,6 @@
+{
+ "note": "What can be changed without a new release. tool/publish_content.dart raises the version. off: ads, languages. notice: null, or id, title, text and until (a date).",
+ "version": 1,
+ "off": [],
+ "notice": null
+}

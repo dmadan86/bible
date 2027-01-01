@@ -6,6 +6,8 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../ads/ad_rules.dart';
 import '../ads/ad_source.dart';
+import '../content/content.dart';
+import '../content/content_providers.dart';
 import '../settings/settings.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
@@ -66,6 +68,7 @@ class _VoicesSheetState extends ConsumerState<VoicesSheet> {
 
   bool _asksForAd(VoicePack pack) =>
       ref.read(adSourceProvider).available &&
+      !ref.read(offProvider).contains(Feature.ads) &&
       ref.read(adRulesProvider).asksForAd(pack);
 
   /// The packs whose voices are listed.

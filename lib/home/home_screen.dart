@@ -6,6 +6,7 @@ import '../account/settings_button.dart';
 import '../ads/home_ad.dart';
 import '../app/routes.dart';
 import '../bible/reference.dart';
+import '../content/notice_card.dart';
 import '../moments/daily_card.dart';
 import '../moments/moments.dart';
 import '../moments/topic_shelf.dart';
@@ -52,6 +53,7 @@ class HomeScreen extends ConsumerWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const NoticeCard(),
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     spacing: 30,

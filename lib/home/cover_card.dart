@@ -1,8 +1,12 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../bible/book.dart';
 import '../bible/reference.dart';
+import '../content/content_providers.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_type.dart';
 import '../theme/cover_colors.dart';
@@ -146,7 +150,7 @@ class CoverCard extends StatelessWidget {
 }
 
 /// The cover itself, laid out at its design size and grown with the card.
-class CoverFace extends StatelessWidget {
+class CoverFace extends ConsumerWidget {
   const CoverFace({
     required this.section,
     required this.lettering,
@@ -171,7 +175,10 @@ class CoverFace extends StatelessWidget {
   };
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final path = ref.watch(
+      contentProvider.select((content) => content.value?.photoPaths[photo]),
+    );
     final cloth = photo == null
         ? CoverColors.of(section, AppColors.of(context))
         : CoverColors.onPhoto;
@@ -197,7 +204,9 @@ class CoverFace extends StatelessWidget {
                   : DecorationImage(
                       // No larger in memory than on the screen.
                       image: ResizeImage(
-                        AssetImage('assets/$photo.jpg'),
+                        path == null
+                            ? AssetImage('assets/$photo.jpg')
+                            : FileImage(File(path)) as ImageProvider,
                         height:
                             (CoverCard._height *
                                     scale *

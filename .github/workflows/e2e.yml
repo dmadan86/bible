@@ -53,6 +53,7 @@ jobs:
         env:
           AD_FREE_DAYS: ${{ inputs.ad_free_days || '3' }}
           TRANSLATIONS_URL: ${{ vars.TRANSLATIONS_URL }}
+          CONTENT_URL: ${{ vars.CONTENT_URL }}
           ACCOUNTS_URL: ${{ vars.ACCOUNTS_URL }}
           ACCOUNTS_KEY: ${{ vars.ACCOUNTS_KEY }}
           GOOGLE_LOGIN_SERVER: ${{ vars.GOOGLE_LOGIN_SERVER }}
@@ -61,6 +62,7 @@ jobs:
           --dart-define=TEST_ADS=true
           --dart-define=AD_FREE_DAYS="$AD_FREE_DAYS"
           --dart-define=TRANSLATIONS_URL="$TRANSLATIONS_URL"
+          --dart-define=CONTENT_URL="$CONTENT_URL"
           --dart-define=ACCOUNTS_URL="$ACCOUNTS_URL"
           --dart-define=ACCOUNTS_KEY="$ACCOUNTS_KEY"
           --dart-define=GOOGLE_LOGIN_SERVER="$GOOGLE_LOGIN_SERVER"
@@ -186,6 +188,7 @@ jobs:
       # Flutter has no release mode for the simulator.
       - env:
           TRANSLATIONS_URL: ${{ vars.TRANSLATIONS_URL }}
+          CONTENT_URL: ${{ vars.CONTENT_URL }}
           ACCOUNTS_URL: ${{ vars.ACCOUNTS_URL }}
           ACCOUNTS_KEY: ${{ vars.ACCOUNTS_KEY }}
           GOOGLE_LOGIN_SERVER: ${{ vars.GOOGLE_LOGIN_SERVER }}
@@ -194,6 +197,7 @@ jobs:
           flutter build ios --simulator --debug
           --dart-define=TEST_ADS=true
           --dart-define=TRANSLATIONS_URL="$TRANSLATIONS_URL"
+          --dart-define=CONTENT_URL="$CONTENT_URL"
           --dart-define=ACCOUNTS_URL="$ACCOUNTS_URL"
           --dart-define=ACCOUNTS_KEY="$ACCOUNTS_KEY"
           --dart-define=GOOGLE_LOGIN_SERVER="$GOOGLE_LOGIN_SERVER"

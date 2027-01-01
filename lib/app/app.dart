@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../content/content_providers.dart';
 import '../device/notifications.dart';
 import '../listen/mini_view.dart';
 import '../listen/player_link.dart';
@@ -32,6 +33,7 @@ class BibleApp extends ConsumerWidget {
     ref
       ..watch(_reminderOpener)
       ..watch(playerLinkProvider)
+      ..watch(contentUpdater)
       ..watch(dailyNotesPlanner);
     final accent = ref.watch(settingsProvider.select((s) => s.accent));
     return MaterialApp.router(

@@ -39,6 +39,7 @@ jobs:
       - name: Prepare
         env:
           TRANSLATIONS_URL: ${{ vars.TRANSLATIONS_URL }}
+          CONTENT_URL: ${{ vars.CONTENT_URL }}
           ACCOUNTS_URL: ${{ vars.ACCOUNTS_URL }}
           ACCOUNTS_KEY: ${{ vars.ACCOUNTS_KEY }}
           GOOGLE_LOGIN_SERVER: ${{ vars.GOOGLE_LOGIN_SERVER }}
@@ -54,7 +55,7 @@ jobs:
           ATTEMPT: ${{ github.run_attempt }}
         run: |
           defines=()
-          for name in TRANSLATIONS_URL ACCOUNTS_URL ACCOUNTS_KEY GOOGLE_LOGIN_SERVER \
+          for name in TRANSLATIONS_URL CONTENT_URL ACCOUNTS_URL ACCOUNTS_KEY GOOGLE_LOGIN_SERVER \
             GOOGLE_LOGIN_IOS APPLE_LOGIN EMAIL_LOGIN SENTRY_DSN AD_CARD_UNIT AD_REWARDED_UNIT; do
             [ -n "${!name}" ] && defines+=("--dart-define=$name=${!name}")
           done
