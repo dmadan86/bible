@@ -33,6 +33,12 @@
 	<!-- Set in ios/Flutter. -->
 	<key>GADApplicationIdentifier</key>
 	<string>$(ADMOB_APP)</string>
+	<!-- Google measures nothing before the reader was asked. -->
+	<key>GADDelayAppMeasurementInit</key>
+	<true/>
+	<!-- No link from outside opens a screen of the app. -->
+	<key>FlutterDeepLinkingEnabled</key>
+	<false/>
 	<key>SKAdNetworkItems</key>
 	<array>
 		<dict>

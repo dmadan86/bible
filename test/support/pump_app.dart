@@ -13,6 +13,7 @@ import 'package:bible_app/device/now_playing.dart';
 import 'package:bible_app/device/sharing.dart';
 import 'package:bible_app/device/voice.dart';
 import 'package:bible_app/links/link_database.dart';
+import 'package:bible_app/search/search_screen.dart';
 import 'package:bible_app/settings/preference_store.dart';
 import 'package:bible_app/settings/settings.dart';
 import 'package:bible_app/user/user_database.dart';
@@ -82,6 +83,13 @@ Future<ProviderContainer> pumpApp(
           MemoryPreferenceStore(preferences),
         ),
         bibleStoreProvider.overrideWithValue(store),
+        // An isolate never answers within the made-up time of a test.
+        searcherProvider.overrideWithValue((path, words) async {
+          final bible = BibleDatabase.open(path);
+          final found = bible.search(words);
+          bible.close();
+          return found;
+        }),
         notificationsProvider.overrideWithValue(device),
         calendarProvider.overrideWithValue(device),
         sharingProvider.overrideWithValue(device),

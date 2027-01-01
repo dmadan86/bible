@@ -49,13 +49,13 @@ Next: search, then plans. The milestones are in [the build brief](docs/BUILD_BRI
 
 ## Your data
 
-Your place, the chapters you have read, your highlights, bookmarks, notes and reminders, and your settings are stored on your device. The app has no accounts and no analytics.
+Your place, the chapters you have read, your highlights, bookmarks, notes and reminders, and your settings are stored on your device. You need no account, and the app has no analytics.
 
-On phones and tablets the app shows ads from Google AdMob: one labelled card at the end of Home, at most twice a day and never in the first three days, and an ad that you can choose to watch to download the Supertonic voices. Ads are rated for everyone and not personalised, and the Android app does not ask for the advertising ID. Google does receive what it needs to send an ad, such as your IP address, but never what you read, mark or write. `lib/ads` holds all of it. The app asks for Google's test ads unless it is built with `--dart-define=AD_CARD_UNIT=<id> --dart-define=AD_REWARDED_UNIT=<id>`.
+On phones and tablets the app shows ads from Google AdMob: one labelled card at the end of Home, at most twice a day and never in the first three days, and an ad that you can choose to watch to download the Supertonic voices. Ads are rated for everyone and not personalised, and the Android app does not ask for the advertising ID. Google does receive what it needs to send an ad, such as your IP address, but never what you read, mark or write. `lib/ads` holds all of it. A build has ads only with `--dart-define=AD_CARD_UNIT=<id> --dart-define=AD_REWARDED_UNIT=<id>`.
 
 Listen can use voices that you choose to download. They come from GitHub and Hugging Face, are checked against a known checksum, and then speak on your device without a connection. `lib/voices/voice_pack.dart` lists them with their licences, and `tool/voices` holds the scripts that make their word list and samples.
 
-Releases can send crash reports to [Sentry](https://sentry.io), and do so only after you turn that on in the reading settings. A report says where in the code the app stopped and on what kind of device. It leaves out the text of the error, since that could quote a note. Builds without a `SENTRY_DSN` can't send anything, and that includes the ones made from this repository as it is: `flutter build <target> --dart-define=SENTRY_DSN=<address>` adds it.
+Releases can send crash reports to [Sentry](https://sentry.io), and do so only after you turn that on in the reading settings. A report says where in the code the app stopped and on what kind of device. It leaves out the text of the error, since that could quote a note, and crashes outside the app's own Dart code are not reported at all. Builds without a `SENTRY_DSN` can't send anything, and that includes the ones made from this repository as it is: `flutter build <target> --dart-define=SENTRY_DSN=<address>` adds it.
 
 ## The Bible text
 

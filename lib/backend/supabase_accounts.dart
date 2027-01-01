@@ -126,13 +126,16 @@ class SupabaseAccounts implements AccountGateway {
   /// Google takes it only once in the life of the app.
   static final _googleNonce = _nonce();
 
-  Future<void> _google() async {
-    try {
-      await (_googleReady ??= GoogleSignIn.instance.initialize(
+  static Future<void> _prepareGoogle() =>
+      _googleReady ??= GoogleSignIn.instance.initialize(
         clientId: Platform.isIOS ? _googleApple : null,
         serverClientId: _googleServer,
         nonce: _hashed(_googleNonce),
-      ));
+      );
+
+  Future<void> _google() async {
+    try {
+      await _prepareGoogle();
       final account = await GoogleSignIn.instance.authenticate();
       final token = account.authentication.idToken;
       if (token == null) throw AccountProblem.other;
@@ -200,8 +203,25 @@ class SupabaseAccounts implements AccountGateway {
 
   @override
   Future<void> delete() async {
+    final providers = _client.auth.currentUser?.appMetadata['providers'];
     await _try(() => _client.rpc<void>('delete_my_account'));
     await signOut();
+    if (ways.contains(SignInWay.google) &&
+        providers is List &&
+        providers.contains('google')) {
+      await _leaveGoogle();
+    }
+  }
+
+  /// Takes the app off the list of apps that the reader's Google account is
+  /// used with.
+  static Future<void> _leaveGoogle() async {
+    try {
+      await _prepareGoogle();
+      await GoogleSignIn.instance.disconnect();
+    } on Exception {
+      // The account here is gone, and that is what was asked for.
+    }
   }
 
   static Future<void> _try(Future<Object?> Function() work) async {

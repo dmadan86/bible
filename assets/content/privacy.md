@@ -8,7 +8,7 @@ The chapters you have read, your highlights, bookmarks, notes, reminders and set
 
 ## Your account
 
-You need no account. If you sign in with Google, Apple or your email address, we keep your email address and, if you gave one, your name. They are only used to sign you in, and are kept for us by Supabase in Ireland. If you sign in by email, Resend sends the message with the code. What you read, mark or write is not sent to us.
+You need no account. If you sign in with Google, Apple or your email address, we keep your email address and, if they were given, your name and the address of your profile picture. They are only used to sign you in, and are kept for us by Supabase in Ireland. If you sign in by email, Resend sends the message with the code. What you read, mark or write is not sent to us.
 
 You can delete your account at any time in the app: open Profile and settings, then your profile, then Delete account. Your email address and name are removed at once.
 
@@ -18,7 +18,7 @@ Some versions of the app for phones and tablets show a few ads from Google AdMob
 
 ## Downloads
 
-If you download a voice or another Bible, your device fetches it from GitHub, Hugging Face or our own storage at Cloudflare. They see your IP address, as any website does. Listening and reading happen on your device.
+If you download a voice or another Bible, your device fetches it from GitHub, Hugging Face or our own storage at Cloudflare. They see your IP address, as any website does. Reading happens on your device, and so does listening with a voice you downloaded. The voice that came with your device belongs to its maker, and some of those voices use the internet.
 
 ## Crash reports
 

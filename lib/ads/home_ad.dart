@@ -27,18 +27,45 @@ class _HomeAdState extends ConsumerState<HomeAd> {
   CardAd? _ad;
   bool _loading = false;
   bool _seen = false;
+  bool _inFront = false;
+  ScrollPosition? _scroll;
+
+  /// How far below the screen an ad begins to load.
+  static const _ahead = 900.0;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final scroll = Scrollable.maybeOf(context)?.position;
+    if (scroll != _scroll) {
+      _scroll?.removeListener(_loadIfNear);
+      _scroll = scroll?..addListener(_loadIfNear);
+    }
     // Tabs that are not in front stay alive with their animations off.
-    if (TickerMode.valuesOf(context).enabled) {
-      if (_ad == null && !_loading) _load().ignore();
+    _inFront = TickerMode.valuesOf(context).enabled;
+    if (_inFront) {
+      // The length of the page is known after it was laid out.
+      WidgetsBinding.instance.addPostFrameCallback((_) => _loadIfNear());
     } else if (_seen) {
       _ad?.dispose();
       _ad = null;
       _seen = false;
     }
+  }
+
+  /// An ad takes some 45 MB of memory, so it waits until the reader comes
+  /// close to the end of the page.
+  void _loadIfNear() {
+    if (!mounted || !_inFront || _loading || _ad != null) return;
+    final scroll = _scroll;
+    // While Home is still filling up, its end is near without any scrolling.
+    if (scroll == null ||
+        !scroll.hasContentDimensions ||
+        scroll.pixels <= 0 ||
+        scroll.extentAfter > _ahead) {
+      return;
+    }
+    _load().ignore();
   }
 
   Future<void> _load() async {
@@ -68,6 +95,7 @@ class _HomeAdState extends ConsumerState<HomeAd> {
 
   @override
   void dispose() {
+    _scroll?.removeListener(_loadIfNear);
     _ad?.dispose();
     super.dispose();
   }

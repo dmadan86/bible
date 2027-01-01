@@ -195,7 +195,15 @@ class CoverFace extends StatelessWidget {
               image: photo == null
                   ? null
                   : DecorationImage(
-                      image: AssetImage('assets/$photo.jpg'),
+                      // No larger in memory than on the screen.
+                      image: ResizeImage(
+                        AssetImage('assets/$photo.jpg'),
+                        height:
+                            (CoverCard._height *
+                                    scale *
+                                    MediaQuery.devicePixelRatioOf(context))
+                                .ceil(),
+                      ),
                       fit: BoxFit.cover,
                     ),
             ),

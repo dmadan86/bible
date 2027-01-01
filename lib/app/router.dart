@@ -73,6 +73,12 @@ final routerProvider = Provider<GoRouter>((ref) {
                       ),
                       GoRoute(
                         path: 'progress/:book',
+                        redirect: (context, state) =>
+                            Book.values.asNameMap().containsKey(
+                              state.pathParameters['book'],
+                            )
+                            ? null
+                            : Destination.home.path,
                         pageBuilder: (context, state) => FadePage(
                           key: state.pageKey,
                           child: ProgressScreen(

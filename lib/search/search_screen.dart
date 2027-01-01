@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:isolate';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -18,20 +19,34 @@ import 'reference_query.dart';
 
 typedef _Found = ({Reference? place, SearchResults verses});
 
-/// What was found for some words in the current translation. Null while a
-/// translation is being opened.
-final _searchProvider = Provider.autoDispose.family<_Found?, String>((
+/// Searches the translation in the file at [path]. Common words take long to
+/// rank, so this is done beside the app and not in it.
+typedef Searcher = Future<SearchResults> Function(String path, String words);
+
+Future<SearchResults> _searchBeside(String path, String words) =>
+    Isolate.run(() {
+      final bible = BibleDatabase.open(path);
+      try {
+        return bible.search(words);
+      } finally {
+        bible.close();
+      }
+    });
+
+final searcherProvider = Provider<Searcher>((ref) => _searchBeside);
+
+/// What was found for some words in the current translation.
+final _searchProvider = FutureProvider.autoDispose.family<_Found, String>((
   ref,
   words,
-) {
-  final bible = ref.watch(bibleProvider);
-  if (bible.isLoading || !bible.hasValue) return null;
-  final database = bible.requireValue;
+) async {
+  final database = await ref.watch(bibleProvider.future);
   var place = parseTypedReference(words);
   if (place?.verse != null && database.verseText(place!) == null) {
     place = place.wholeChapter;
   }
-  return (place: place, verses: database.search(words));
+  final search = ref.watch(searcherProvider);
+  return (place: place, verses: await search(database.path, words));
 });
 
 /// Finds verses by their words, and places by their name.
@@ -48,6 +63,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
 
   /// The words searched for, which trail the typing a little.
   String _words = '';
+
+  /// What was found before, which stays until there is something newer.
+  _Found? _found;
 
   @override
   void dispose() {
@@ -77,7 +95,9 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final found = _words.isEmpty ? null : ref.watch(_searchProvider(_words));
+    final found = _found = _words.isEmpty
+        ? null
+        : ref.watch(_searchProvider(_words)).value ?? _found;
     return SafeArea(
       bottom: false,
       child: Align(

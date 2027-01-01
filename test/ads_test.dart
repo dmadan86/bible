@@ -1,5 +1,6 @@
 import 'package:bible_app/ads/ad_rules.dart';
 import 'package:bible_app/ads/ad_source.dart';
+import 'package:bible_app/home/home_screen.dart';
 import 'package:bible_app/settings/preference_store.dart';
 import 'package:bible_app/shell/navigation_item.dart';
 import 'package:bible_app/voices/voice_pack.dart';
@@ -64,9 +65,23 @@ void main() {
     const oldReader = {'first_opened': '2026-12-01T09:00:00.000'};
     Finder tab(String name) => find.widgetWithText(NavigationItem, name);
 
+    Future<void> scrollToEnd(WidgetTester tester) async {
+      for (var i = 0; i < 8; i++) {
+        await tester.fling(
+          find.byType(HomeScreen),
+          const Offset(0, -500),
+          4000,
+        );
+        await tester.pumpAndSettle();
+      }
+    }
+
     testWidgets('one labelled ad, gone on the next visit', (tester) async {
       final device = FakeDevice()..ads.available = true;
       await pumpApp(tester, device: device, preferences: oldReader);
+      // Nothing is fetched for a reader who stays at the top.
+      expect(device.ads.cards, isEmpty);
+      await scrollToEnd(tester);
       expect(find.text('Advertisement'), findsOneWidget);
       device.ads.cards.single.see();
       await tester.tap(tab('Read'));
@@ -90,14 +105,17 @@ void main() {
         ..ads.available = true
         ..ads.hasCard = false;
       await pumpApp(tester, device: device, preferences: oldReader);
+      await scrollToEnd(tester);
       expect(find.text('Advertisement'), findsNothing);
     });
 
     testWidgets('never for a new reader or on a computer', (tester) async {
       final device = FakeDevice()..ads.available = true;
       await pumpApp(tester, device: device);
+      await scrollToEnd(tester);
       expect(device.ads.cards, isEmpty);
       await pumpApp(tester, preferences: oldReader);
+      await scrollToEnd(tester);
       expect(find.text('Advertisement'), findsNothing);
     });
 
@@ -110,6 +128,7 @@ void main() {
         size: const Size(320, 640),
         textScale: 2,
       );
+      await scrollToEnd(tester);
       expect(find.text('Advertisement'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

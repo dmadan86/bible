@@ -80,6 +80,8 @@ jobs:
           key="$RUNNER_TEMP/app-store-key.p8"
           trap 'rm -f "$key"' EXIT
           (umask 077 && printf '%s\n' "$APP_STORE_KEY" > "$key")
+          # What is built below needs to know nothing of it.
+          unset APP_STORE_KEY
           # Apple keeps the certificate and signs in its cloud, so none is stored here.
           login=(-allowProvisioningUpdates -authenticationKeyPath "$key"
             -authenticationKeyID "$APP_STORE_KEY_ID"

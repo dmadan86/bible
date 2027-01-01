@@ -214,12 +214,25 @@ void main() {
     tester,
   ) async {
     final device = FakeDevice();
-    await pumpApp(
+    final app = await pumpApp(
       tester,
       device: device,
       preferences: {'daily_evening': '1200', 'daily_morning': 'x'},
     );
+    // Not while the app is opening.
+    expect(device.planned, isEmpty);
+    await tester.pump(const Duration(seconds: 6));
+    await tester.pumpAndSettle();
     expect(device.planned.first.at, DateTime(2026, 12, 28, 20));
+
+    // Once a day is enough.
+    final notes = app.read(dailyNotesProvider.notifier);
+    device.planned = [];
+    await notes.refresh();
+    expect(device.planned, isEmpty);
+    device.time = device.time.add(const Duration(days: 1));
+    await notes.refresh();
+    expect(device.planned.first.at, DateTime(2026, 12, 29, 20));
     expect(find.bySemanticsLabel('Get a verse every day'), findsNothing);
   });
 

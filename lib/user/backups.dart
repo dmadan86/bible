@@ -65,6 +65,10 @@ class BackupsController extends Notifier<DateTime?> {
     return (marks: marks, reminders: count, remindersRefused: refused);
   }
 
+  /// An iPhone keeps 64 at most, and nobody waits for more than this. A file
+  /// made to do harm could hold a million.
+  static const _mostReminders = 64;
+
   Future<(int, bool)> _restoreReminders(Backup backup) async {
     final reminders = ref.read(remindersProvider.notifier);
     final here = {
@@ -74,11 +78,11 @@ class BackupsController extends Notifier<DateTime?> {
     final missing = [
       for (final reminder in backup.reminders)
         if (reminder.$2.isAfter(DateTime.now()) && here.add(reminder)) reminder,
-    ];
+    ]..sort((a, b) => a.$2.compareTo(b.$2));
     if (missing.isEmpty) return (0, false);
     final bible = await ref.read(bibleProvider.future);
     var count = 0;
-    for (final (verse, at) in missing) {
+    for (final (verse, at) in missing.take(_mostReminders)) {
       final result = await reminders.add(
         verse,
         at,
