@@ -72,7 +72,7 @@ abstract interface class DailyWidget {
   Future<bool> add();
 }
 
-/// So far only Android has it.
+/// Android and iPhones have it. On an iPhone only people can put it there.
 class DeviceDailyWidget implements DailyWidget {
   DeviceDailyWidget() {
     if (!works) return;
@@ -94,7 +94,7 @@ class DeviceDailyWidget implements DailyWidget {
   }
 
   @override
-  bool get works => Platform.isAndroid;
+  bool get works => Platform.isAndroid || Platform.isIOS;
 
   @override
   Future<void> keep(List<WidgetVerse> verses) =>
