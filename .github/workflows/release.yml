@@ -53,6 +53,7 @@ jobs:
           ACCOUNTS_URL: ${{ vars.ACCOUNTS_URL }}
           ACCOUNTS_KEY: ${{ vars.ACCOUNTS_KEY }}
           GOOGLE_LOGIN_SERVER: ${{ vars.GOOGLE_LOGIN_SERVER }}
+          APPLE_LOGIN_WEB: ${{ vars.APPLE_LOGIN_WEB }}
           SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           AD_CARD_UNIT: ${{ vars.AD_CARD_UNIT }}
           AD_REWARDED_UNIT: ${{ vars.AD_REWARDED_UNIT }}
@@ -71,7 +72,7 @@ jobs:
           base64 -d <<< "$KEYSTORE" > "$UPLOAD_KEYSTORE"
           defines=()
           for name in TRANSLATIONS_URL CONTENT_URL SENTRY_DSN AD_CARD_UNIT AD_REWARDED_UNIT \
-            ACCOUNTS_URL ACCOUNTS_KEY GOOGLE_LOGIN_SERVER EMAIL_LOGIN; do
+            ACCOUNTS_URL ACCOUNTS_KEY GOOGLE_LOGIN_SERVER APPLE_LOGIN_WEB EMAIL_LOGIN; do
             [ -n "${!name}" ] && defines+=("--dart-define=$name=${!name}")
           done
           flutter build appbundle --release \

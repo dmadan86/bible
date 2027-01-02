@@ -21,6 +21,10 @@ enabled = false
 [edge_runtime]
 enabled = false
 
+# Apple calls it from the browser of the reader, without a key.
+[functions.apple-return]
+verify_jwt = false
+
 [analytics]
 enabled = false
 
