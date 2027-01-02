@@ -6,6 +6,7 @@ import 'dart:math';
 import 'package:crypto/crypto.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:http/http.dart' show ClientException;
+import 'package:meta/meta.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:supabase/supabase.dart';
 
@@ -86,6 +87,22 @@ class SupabaseAccounts implements AccountGateway {
       id: user.id,
       email: user.email ?? '',
       name: names.firstOrNull,
+      photo: googlePhoto(about['avatar_url'] ?? about['picture']),
+    );
+  }
+
+  /// The picture at [address], sharp enough for the profile. Null unless it is
+  /// with Google, so that an account can't send the app anywhere else.
+  @visibleForTesting
+  static Uri? googlePhoto(Object? address) {
+    final photo = address is String ? Uri.tryParse(address) : null;
+    if (photo == null ||
+        !photo.isScheme('https') ||
+        !photo.host.endsWith('.googleusercontent.com')) {
+      return null;
+    }
+    return photo.replace(
+      path: photo.path.replaceFirst(RegExp(r'=s\d+-c$'), '=s256-c'),
     );
   }
 

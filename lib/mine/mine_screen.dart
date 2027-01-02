@@ -115,7 +115,7 @@ class MineScreen extends ConsumerWidget {
                       SettingsRows([
                         SettingsRow(
                           shapes: StrokeIcon.backup,
-                          title: 'Backup',
+                          title: 'Backup and restore',
                           value: backup == null
                               ? 'Never'
                               : MaterialLocalizations.of(context)

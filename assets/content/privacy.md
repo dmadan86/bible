@@ -8,7 +8,7 @@ The chapters you have read, your highlights, bookmarks, notes, reminders and set
 
 ## Your account
 
-You need no account. If you sign in with Google, Apple or your email address, we keep your email address and, if they were given, your name and the address of your profile picture. They are only used to sign you in, and are kept for us by Supabase in Ireland. If you sign in by email, Resend sends the message with the code. What you read, mark or write is not sent to us.
+You need no account. If you sign in with Google, Apple or your email address, we keep your email address and, if they were given, your name and the address of your profile picture. They are only used to sign you in and to show you your profile, and are kept for us by Supabase in Ireland. The picture itself stays with Google, and the app gets it from there. If you sign in by email, Resend sends the message with the code. What you read, mark or write is not sent to us.
 
 You can delete your account at any time in the app: open Profile and settings, then your profile, then Delete account. Your email address and name are removed at once.
 

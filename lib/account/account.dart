@@ -6,13 +6,16 @@ import '../backend/supabase_accounts.dart';
 /// Someone who is signed in to Bible Waves.
 @immutable
 class Account {
-  const Account({required this.id, required this.email, this.name});
+  const Account({required this.id, required this.email, this.name, this.photo});
 
   final String id;
 
   /// Empty where Apple or Google kept it back.
   final String email;
   final String? name;
+
+  /// Where the picture of their Google account is.
+  final Uri? photo;
 
   /// What to call them. Empty where nothing is known.
   String get title => name ?? email;
@@ -22,10 +25,11 @@ class Account {
       other is Account &&
       other.id == id &&
       other.email == email &&
-      other.name == name;
+      other.name == name &&
+      other.photo == photo;
 
   @override
-  int get hashCode => Object.hash(id, email, name);
+  int get hashCode => Object.hash(id, email, name, photo);
 }
 
 enum SignInWay { google, apple, email }

@@ -150,8 +150,8 @@ void main() {
   Future<void> openBackup(WidgetTester tester) async {
     await tester.tap(find.widgetWithText(NavigationItem, 'Mine'));
     await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Backup'));
-    await tester.tap(find.text('Backup'));
+    await tester.ensureVisible(find.text('Backup and restore'));
+    await tester.tap(find.text('Backup and restore'));
     await tester.pumpAndSettle();
   }
 
@@ -218,8 +218,8 @@ void main() {
     await press(tester, 'Save a backup');
     expect(find.text("The backup couldn't be saved."), findsOneWidget);
     device.files['holiday.jpg'] = Uint8List.fromList([0xff, 0xd8, 0xff]);
-    await tester.ensureVisible(find.text('Backup'));
-    await tester.tap(find.text('Backup'));
+    await tester.ensureVisible(find.text('Backup and restore'));
+    await tester.tap(find.text('Backup and restore'));
     await tester.pumpAndSettle();
     await press(tester, 'Restore from a backup');
     expect(find.text("That file isn't a backup of this app."), findsOneWidget);
