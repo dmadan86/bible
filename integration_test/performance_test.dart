@@ -1,3 +1,5 @@
+import 'dart:ui' as ui;
+
 import 'package:bible_app/app/app.dart';
 import 'package:bible_app/bible/book.dart';
 import 'package:bible_app/bible/reference.dart';
@@ -38,6 +40,26 @@ void main() {
     }
   }
 
+  /// How long this machine takes, in milliseconds, for a fixed piece of work
+  /// that uses none of the app's code: laying out the same long text. The
+  /// middle of many tries, so that one interruption does not count.
+  double yardstick() {
+    final text = 'In the beginning God created the heaven and the earth. ' * 40;
+    final tries = <int>[];
+    for (var i = 0; i < 41; i++) {
+      final watch = Stopwatch()..start();
+      final builder = ui.ParagraphBuilder(ui.ParagraphStyle(fontSize: 18))
+        // A different start each time, or the engine reuses the last layout.
+        ..addText('$i $text');
+      builder.build()
+        ..layout(const ui.ParagraphConstraints(width: 360))
+        ..dispose();
+      tries.add(watch.elapsedMicroseconds);
+    }
+    tries.sort();
+    return tries[tries.length ~/ 2] / 1000;
+  }
+
   /// Scrolls [list] three times. Whatever else the machine does only adds to
   /// the times, by up to four times as much on GitHub, so the calmest round
   /// says most about the app.
@@ -51,11 +73,13 @@ void main() {
         (round! as Map)['90th_percentile_frame_build_time_millis'] as num;
     Object? best;
     for (var round = 0; round < 3; round++) {
+      final before = yardstick();
       await binding.watchPerformance(
         () => flingThrough(tester, list, times: times),
         reportKey: key,
       );
-      final now = binding.reportData![key];
+      final now = binding.reportData![key] as Map<String, dynamic>;
+      now['yardstick_millis'] = (before + yardstick()) / 2;
       if (best == null || late(now) < late(best)) best = now;
     }
     binding.reportData![key] = best;
