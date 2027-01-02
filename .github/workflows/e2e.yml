@@ -57,6 +57,7 @@ jobs:
           ACCOUNTS_URL: ${{ vars.ACCOUNTS_URL }}
           ACCOUNTS_KEY: ${{ vars.ACCOUNTS_KEY }}
           GOOGLE_LOGIN_SERVER: ${{ vars.GOOGLE_LOGIN_SERVER }}
+          APPLE_LOGIN_WEB: ${{ vars.APPLE_LOGIN_WEB }}
         run: >-
           flutter build apk --release --target-platform android-x64,android-arm64
           --dart-define=TEST_ADS=true
@@ -66,6 +67,7 @@ jobs:
           --dart-define=ACCOUNTS_URL="$ACCOUNTS_URL"
           --dart-define=ACCOUNTS_KEY="$ACCOUNTS_KEY"
           --dart-define=GOOGLE_LOGIN_SERVER="$GOOGLE_LOGIN_SERVER"
+          --dart-define=APPLE_LOGIN_WEB="$APPLE_LOGIN_WEB"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: android-app

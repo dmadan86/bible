@@ -62,6 +62,18 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+        <!-- Apple's page in the browser comes back here with its answer. -->
+        <activity
+            android:name="com.aboutyou.dart_packages.sign_in_with_apple.SignInWithAppleCallback"
+            android:exported="true"
+            tools:ignore="Instantiatable">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="signinwithapple" android:host="callback"/>
+            </intent-filter>
+        </activity>
         <!-- The player in the notifications and on the lock screen. The
              system reaches it through the app, so other apps need no way in. -->
         <service

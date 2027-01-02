@@ -38,6 +38,9 @@ class SupabaseAccounts implements AccountGateway {
   static const _googleApple = String.fromEnvironment('GOOGLE_LOGIN_IOS');
   static const _apple = bool.fromEnvironment('APPLE_LOGIN');
 
+  /// What Apple calls this app on Android, where its page opens in the browser.
+  static const _appleWeb = String.fromEnvironment('APPLE_LOGIN_WEB');
+
   /// Needs a mail service that reaches everyone, so it is turned on by itself.
   static const _email = bool.fromEnvironment('EMAIL_LOGIN');
 
@@ -46,7 +49,8 @@ class SupabaseAccounts implements AccountGateway {
       if (_googleServer != '' &&
           (Platform.isAndroid || Platform.isIOS && _googleApple != ''))
         SignInWay.google,
-      if (_apple && Platform.isIOS) SignInWay.apple,
+      if (_apple && Platform.isIOS || _appleWeb != '' && Platform.isAndroid)
+        SignInWay.apple,
       if (_email) SignInWay.email,
     };
     return _address == '' || ways.isEmpty
@@ -185,6 +189,12 @@ class SupabaseAccounts implements AccountGateway {
           AppleIDAuthorizationScopes.fullName,
         ],
         nonce: _hashed(nonce),
+        webAuthenticationOptions: Platform.isAndroid
+            ? WebAuthenticationOptions(
+                clientId: _appleWeb,
+                redirectUri: Uri.parse('$_address/functions/v1/apple-return'),
+              )
+            : null,
       );
       final token = credential.identityToken;
       if (token == null) throw AccountProblem.other;
