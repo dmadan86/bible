@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:bible_app/account/account.dart';
 import 'package:bible_app/account/account_screen.dart';
+import 'package:bible_app/backend/supabase_accounts.dart';
 import 'package:bible_app/user/user_database.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -103,7 +104,7 @@ void main() {
     await pumpApp(tester);
     await tester.tap(find.bySemanticsLabel('Profile and settings').first);
     await tester.pumpAndSettle();
-    expect(find.text('Accent'), findsOneWidget);
+    expect(find.text('Text and colours'), findsOneWidget);
     expect(find.text('Sign in'), findsNothing);
   });
 
@@ -148,6 +149,42 @@ void main() {
     await _open(tester, FakeAccounts()..ways = {});
     expect(find.textContaining('Continue with'), findsNothing);
     expect(find.byType(TextField), findsNothing);
+  });
+
+  testWidgets('the Google picture is shown, and a letter while it is missing', (
+    tester,
+  ) async {
+    final photo = Uri.https('lh3.googleusercontent.com', '/a/ruth=s256-c');
+    await _open(
+      tester,
+      FakeAccounts(
+        current: Account(id: '1', email: '', name: 'Ruth', photo: photo),
+      ),
+    );
+    final image = tester.widget<Image>(find.byType(Image).last).image;
+    expect((image as NetworkImage).url, '$photo');
+    // Tests have no connection.
+    expect(find.text('R'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('a picture comes from Google only, and sharp enough', () {
+    expect(
+      SupabaseAccounts.googlePhoto(
+        'https://lh3.googleusercontent.com/a/x=s96-c',
+      ),
+      Uri.parse('https://lh3.googleusercontent.com/a/x=s256-c'),
+    );
+    for (final other in [
+      null,
+      7,
+      '',
+      'http://lh3.googleusercontent.com/a/x',
+      'https://example.org/a.png',
+      'https://googleusercontent.com.example.org/a.png',
+    ]) {
+      expect(SupabaseAccounts.googlePhoto(other), isNull);
+    }
   });
 
   testWidgets('no connection is told, and can be tried again', (tester) async {

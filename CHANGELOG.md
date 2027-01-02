@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Mine is the place for the profile and all settings. Each row shows what it is set to. Highlights, bookmarks and notes are counted there, and each count opens its list.
 - The verse of the day can be put on the home screen of Android phones and iPhones. It changes in the morning and the evening, opens its chapter when tapped, and on Android can be shared from there.
 - The back button of Android returns to the screen a chapter was opened from, then to Home. On Home the app asks before it closes.
 - Several verses can be selected at once, to highlight, bookmark, copy or share them together.

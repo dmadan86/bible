@@ -9,13 +9,19 @@ name: Settings lead to the way to sign in, the policy and the sources
 - tapOn: 'Back'
 - scrollUntilVisible:
     element: 'Privacy policy'
+    timeout: 60000
 - tapOn: 'Privacy policy'
 - assertVisible: 'What stays on your device'
 - tapOn: 'Back'
 - scrollUntilVisible:
     element: 'Sources and licences'
+    timeout: 60000
 - tapOn: 'Sources and licences'
 - assertVisible: 'King James Version.*'
 - tapOn: 'Back'
-- tapOn: 'Back'
-- assertVisible: 'Reminders'
+# Mine stays where it was scrolled to.
+- scrollUntilVisible:
+    element: 'Highlights, 0'
+    direction: UP
+    timeout: 60000
+- takeScreenshot: e2e-report/mine-settings

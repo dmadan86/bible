@@ -1,17 +1,19 @@
 import '../bible/book.dart';
+import '../mine/marked_screen.dart';
 import '../shell/destination.dart';
 
 /// Screens that open over a tab.
 abstract final class AppRoutes {
   static final search = '${Destination.home.path}/search';
 
-  static String settings(Destination from) => '${from.path}/settings';
+  static final account = '${Destination.mine.path}/account';
 
-  static String account(Destination from) => '${settings(from)}/account';
+  static final sources = '${Destination.mine.path}/sources';
 
-  static String sources(Destination from) => '${settings(from)}/sources';
+  static final privacy = '${Destination.mine.path}/privacy';
 
-  static String privacy(Destination from) => '${settings(from)}/privacy';
+  static String verses(MarkKind kind) =>
+      '${Destination.mine.path}/verses/${kind.name}';
 
   static String thread(String id) => '${Destination.home.path}/thread/$id';
 

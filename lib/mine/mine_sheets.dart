@@ -107,7 +107,7 @@ class _Backup extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
-          const SheetTitle('Backup'),
+          const SheetTitle('Backup and restore'),
           Text(
             'Saves your highlights, bookmarks, notes, reminders and reading '
             'places to one file. Anyone who opens it can read your notes, so '

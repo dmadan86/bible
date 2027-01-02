@@ -6,6 +6,7 @@ name: A book on Home opens its chapters
     element: 'Genesis, .*'
     direction: DOWN
     centerElement: true
+    timeout: 60000
 - takeScreenshot: e2e-report/books
 - tapOn: 'Genesis, .*'
 - extendedWaitUntil:
@@ -16,6 +17,7 @@ name: A book on Home opens its chapters
     element: 'Chapter 3, not read'
     direction: DOWN
     centerElement: true
+    timeout: 60000
 - tapOn: 'Chapter 3, not read'
 - extendedWaitUntil:
     visible: 'Genesis 3\sKJV.*'

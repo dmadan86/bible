@@ -17,12 +17,16 @@ name: A bookmark keeps its look and can be found by it
 - tapOn: 'Done'
 - assertVisible: 'Verse 1\. The LORD.* Bookmarked, Blue\.'
 - tapOn: 'Mine'
-- tapOn: 'Bookmarks'
+- tapOn: 'Bookmarks, 2'
 - assertVisible: 'Psalm 23:4\..*'
 - takeScreenshot: e2e-report/bookmarks
 - tapOn: 'Only Blue'
 - assertVisible: 'Psalm 23:1\..*'
 - assertNotVisible: 'Psalm 23:4\..*'
-- tapOn: 'Backup'
+- tapOn: 'Back'
+- scrollUntilVisible:
+    element: 'Backup.*'
+    timeout: 60000
+- tapOn: 'Backup.*'
 - assertVisible: 'Save a backup'
 - takeScreenshot: e2e-report/backup
