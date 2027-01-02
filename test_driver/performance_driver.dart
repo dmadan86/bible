@@ -14,9 +14,9 @@ Future<void> main() => integrationDriver(
     const limit = 16.0;
     final table = StringBuffer()
       ..writeln(
-        '| Scrolling | Frames | Build, typical | Build, 90th | Build, worst | Draw, 90th |',
+        '| Scrolling | Frames | Build, typical | Build, 90th | Build, worst | Draw, 90th | Yardstick |',
       )
-      ..writeln('| --- | --- | --- | --- | --- | --- |');
+      ..writeln('| --- | --- | --- | --- | --- | --- | --- |');
     final slow = <String>[];
     for (final (key, name) in [('home', 'Home'), ('reader', 'Psalm 119')]) {
       final times = data![key] as Map<String, dynamic>;
@@ -27,7 +27,8 @@ Future<void> main() => integrationDriver(
         '| ${ms('average_frame_build_time_millis')} '
         '| ${ms('90th_percentile_frame_build_time_millis')} '
         '| ${ms('worst_frame_build_time_millis')} '
-        '| ${ms('90th_percentile_frame_rasterizer_time_millis')} |',
+        '| ${ms('90th_percentile_frame_rasterizer_time_millis')} '
+        '| ${(times['yardstick_millis'] as num).toStringAsFixed(2)} ms |',
       );
       final late = times['90th_percentile_frame_build_time_millis'] as num;
       if (late > limit) slow.add('$name takes $late ms to build a frame');
